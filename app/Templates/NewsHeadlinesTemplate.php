@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Templates;
 
+use App\Enums\NewsOrder;
+use App\Enums\NewsRotation;
+use App\Enums\NewsTimingMode;
 use App\Models\NewsSource;
 use App\Models\User;
 use App\SlideData\News\NewsHeadlinesData;
@@ -32,7 +35,7 @@ final class NewsHeadlinesTemplate extends Template
     public function summary(array $settings): string
     {
         $count = count($settings['news_source_ids'] ?? []);
-        $timing = ($settings['timing']['mode'] ?? 'reading') === 'fixed'
+        $timing = NewsTimingMode::tryFrom($settings['timing']['mode'] ?? '') === NewsTimingMode::Fixed
             ? ($settings['timing']['seconds'] ?? 15).' s per headline'
             : 'timed by length';
 
@@ -98,16 +101,16 @@ final class NewsHeadlinesTemplate extends Template
         return [
             'news_source_ids' => [],
             'max_per_source' => 5,
-            'order' => 'by_source',
+            'order' => NewsOrder::BySource->value,
             'timing' => [
-                'mode' => 'reading',
+                'mode' => NewsTimingMode::Reading->value,
                 'seconds' => 15,
                 'words_per_minute' => 180,
                 'base_s' => 4,
                 'min_s' => 8,
                 'max_s' => 20,
             ],
-            'rotation' => 'continue',
+            'rotation' => NewsRotation::Continue->value,
             'max_age_h' => 24,
             'slide_ms' => 700,
             'show_position' => true,
@@ -126,15 +129,15 @@ final class NewsHeadlinesTemplate extends Template
                 Rule::exists('news_sources', 'id')->where('user_id', $owner->id),
             ],
             'max_per_source' => ['required', 'integer', 'between:1,20'],
-            'order' => ['required', 'in:by_source,interleave'],
+            'order' => ['required', Rule::enum(NewsOrder::class)],
             'timing' => ['required', 'array'],
-            'timing.mode' => ['required', 'in:fixed,reading'],
+            'timing.mode' => ['required', Rule::enum(NewsTimingMode::class)],
             'timing.seconds' => ['required', 'integer', 'between:3,120'],
             'timing.words_per_minute' => ['required', 'integer', 'between:60,600'],
             'timing.base_s' => ['required', 'integer', 'between:0,30'],
             'timing.min_s' => ['required', 'integer', 'between:1,120'],
             'timing.max_s' => ['required', 'integer', 'between:1,120', 'gte:timing.min_s'],
-            'rotation' => ['required', 'in:continue,restart'],
+            'rotation' => ['required', Rule::enum(NewsRotation::class)],
             'max_age_h' => ['required', 'integer', 'between:1,720'],
             'slide_ms' => ['required', 'integer', 'between:0,5000'],
             'show_position' => ['required', 'boolean'],

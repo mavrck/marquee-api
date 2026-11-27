@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\SlideData\Weather;
 
+use App\Enums\WeatherUnits;
 use App\SlideData\SlideDataUnavailable;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
@@ -32,9 +33,9 @@ final class OpenMeteoClient
      *
      * @throws SlideDataUnavailable
      */
-    public function forecast(float $latitude, float $longitude, string $units, string $timezone): array
+    public function forecast(float $latitude, float $longitude, WeatherUnits $units, string $timezone): array
     {
-        $key = 'open-meteo:'.md5(json_encode([round($latitude, 4), round($longitude, 4), $units, $timezone], JSON_THROW_ON_ERROR));
+        $key = 'open-meteo:'.md5(json_encode([round($latitude, 4), round($longitude, 4), $units->value, $timezone], JSON_THROW_ON_ERROR));
 
         if (is_array($cached = Cache::get($key))) {
             return [...$this->unpack($cached), 'stale' => false];
@@ -49,9 +50,7 @@ final class OpenMeteoClient
                     'longitude' => round($longitude, 4),
                     'current' => self::CURRENT,
                     'daily' => self::DAILY,
-                    'temperature_unit' => $units === 'metric' ? 'celsius' : 'fahrenheit',
-                    'wind_speed_unit' => $units === 'metric' ? 'kmh' : 'mph',
-                    'precipitation_unit' => $units === 'metric' ? 'mm' : 'inch',
+                    ...$units->openMeteoParameters(),
                     'timezone' => $timezone,
                     'forecast_days' => 8,
                 ]);

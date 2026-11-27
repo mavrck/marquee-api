@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\NewsSources;
 
+use App\Enums\LogoSource;
 use App\Models\Device;
 use App\Models\NewsSource;
 use App\Models\Screen;
@@ -55,7 +56,7 @@ final class NewsSourceLogoTest extends TestCase
         $this->actingAs($user)->post('/news-sources', ['feed_url' => 'https://news.example.com/feed', 'accent_color' => '#FF5A23'])->assertSessionHasNoErrors();
 
         $source = $user->newsSources()->sole();
-        $this->assertSame('site', $source->logo_source);
+        $this->assertSame(LogoSource::Site, $source->logo_source);
         $this->assertNotNull($source->logo_hash);
         Http::assertNotSent(fn ($request): bool => str_ends_with($request->url(), '.svg'));
     }
@@ -84,7 +85,7 @@ final class NewsSourceLogoTest extends TestCase
 
         $hash = $source->refresh()->logo_hash;
         $this->assertNotNull($hash);
-        $this->assertSame('upload', $source->logo_source);
+        $this->assertSame(LogoSource::Upload, $source->logo_source);
 
         $this->actingAs($source->user)->get("/news-sources/{$source->sqid}/logo")
             ->assertOk()
@@ -111,7 +112,7 @@ final class NewsSourceLogoTest extends TestCase
         $source = NewsSource::factory()->create();
 
         $this->actingAs($source->user)->post("/news-sources/{$source->sqid}/logo/from-url", ['logo_url' => 'https://cdn.example.com/brand.png'])->assertSessionHasNoErrors();
-        $this->assertSame('url', $source->refresh()->logo_source);
+        $this->assertSame(LogoSource::Url, $source->refresh()->logo_source);
 
         $this->actingAs($source->user)->post("/news-sources/{$source->sqid}/logo/from-url", ['logo_url' => 'http://127.0.0.1/logo.png'])->assertSessionHasErrors('logo_url');
     }
@@ -132,7 +133,7 @@ final class NewsSourceLogoTest extends TestCase
 
         // "Find automatically" in the web UI is the user asking.
         $this->actingAs($source->user)->post("/news-sources/{$source->sqid}/logo/automatic")->assertSessionHas('success', 'Using the feed\'s image as the logo.');
-        $this->assertSame('feed', $source->refresh()->logo_source);
+        $this->assertSame(LogoSource::Feed, $source->refresh()->logo_source);
         $this->assertNotSame($chosen, $source->logo_hash);
     }
 
@@ -179,7 +180,7 @@ final class NewsSourceLogoTest extends TestCase
 
         $source->refresh();
         $this->assertNotSame($oldHash, $source->logo_hash, 'Devices see a new asset ID.');
-        $this->assertSame('upload', $source->logo_source, 'Still the user\'s own logo.');
+        $this->assertSame(LogoSource::Upload, $source->logo_source, 'Still the user\'s own logo.');
         Storage::disk('local')->assertMissing("logos/{$oldHash}.rgb565");
 
         $device = Device::factory()->for(Screen::factory()->for($source->user))->create();
@@ -200,7 +201,7 @@ final class NewsSourceLogoTest extends TestCase
 
         $source->refresh();
         $this->assertSame(64, $source->logo_black_level);
-        $this->assertSame('upload', $source->logo_source);
+        $this->assertSame(LogoSource::Upload, $source->logo_source);
         $this->assertNotNull($source->logo_hash);
         $this->assertSame($before, $source->logo_hash, 'This test image has no near-black pixels, so nothing changes.');
 
@@ -221,9 +222,9 @@ final class NewsSourceLogoTest extends TestCase
 
         $this->artisan('logo:find')->expectsOutputToContain('Queued 2 news sources.')->assertSuccessful();
 
-        $this->assertSame('feed', $found->refresh()->logo_source);
+        $this->assertSame(LogoSource::Feed, $found->refresh()->logo_source);
         $this->assertNotNull($found->logo_checked_at);
-        $this->assertSame('feed', $none->refresh()->logo_source);
+        $this->assertSame(LogoSource::Feed, $none->refresh()->logo_source);
         $this->assertSame($chosenHash, $chosen->refresh()->logo_hash);
         $this->assertNull($chosen->logo_checked_at);
 

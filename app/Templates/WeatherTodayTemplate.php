@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Templates;
 
+use App\Enums\WeatherDetail;
+use App\Enums\WeatherUnits;
 use App\Models\User;
 use App\SlideData\Weather\WeatherTodayData;
 use Illuminate\Validation\Rule;
@@ -13,11 +15,6 @@ use Illuminate\Validation\Rule;
  */
 final class WeatherTodayTemplate extends WeatherTemplate
 {
-    /**
-     * The details that can rotate on the detail line, in the order they're shown.
-     */
-    private const array DETAILS = ['feels_like', 'humidity', 'precip_chance', 'uv_index', 'wind_gust'];
-
     public function key(): string
     {
         return 'weather.today';
@@ -35,7 +32,7 @@ final class WeatherTodayTemplate extends WeatherTemplate
 
     public function summary(array $settings): string
     {
-        return $this->locationSummary($settings).' · '.($settings['units'] === 'metric' ? '°C' : '°F');
+        return $this->locationSummary($settings).' · '.WeatherUnits::from($settings['units'])->temperatureSymbol();
     }
 
     public function attributes(): array
@@ -65,7 +62,7 @@ final class WeatherTodayTemplate extends WeatherTemplate
             ...$this->locationDefaults(),
             'accent_day' => '#FFAA28',
             'accent_night' => '#AA96FF',
-            'details' => ['feels_like', 'humidity', 'precip_chance'],
+            'details' => [WeatherDetail::FeelsLike->value, WeatherDetail::Humidity->value, WeatherDetail::PrecipChance->value],
             'detail_cycle_s' => 4,
             'show_clock' => true,
             'animate_icon' => true,
@@ -79,7 +76,7 @@ final class WeatherTodayTemplate extends WeatherTemplate
             'accent_day' => ['required', self::COLOR],
             'accent_night' => ['required', self::COLOR],
             'details' => ['required', 'array', 'min:1'],
-            'details.*' => ['distinct', Rule::in(self::DETAILS)],
+            'details.*' => ['distinct', Rule::enum(WeatherDetail::class)],
             'detail_cycle_s' => ['required', 'integer', 'between:1,60'],
             'show_clock' => ['required', 'boolean'],
             'animate_icon' => ['required', 'boolean'],
@@ -93,9 +90,10 @@ final class WeatherTodayTemplate extends WeatherTemplate
     {
         if (isset($input['details']) && is_array($input['details'])) {
             $chosen = $input['details'];
-            $known = array_values(array_filter(self::DETAILS, fn (string $detail): bool => in_array($detail, $chosen, true)));
+            $order = array_column(WeatherDetail::cases(), 'value');
+            $known = array_values(array_filter($order, fn (string $detail): bool => in_array($detail, $chosen, true)));
             // Unknown values stay at the end so validation can still reject them.
-            $input['details'] = [...$known, ...array_values(array_diff($chosen, self::DETAILS))];
+            $input['details'] = [...$known, ...array_values(array_diff($chosen, $order))];
         }
 
         return $input;

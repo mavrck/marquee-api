@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\SlideData\Weather;
 
+use App\Enums\WeatherUnits;
 use App\Models\PlaylistItem;
 use App\Models\Screen;
 use App\SlideData\SlideContent;
@@ -22,7 +23,7 @@ final class WeatherTodayData implements SlideDataProvider
     public function content(PlaylistItem $item, Screen $screen): SlideContent
     {
         $settings = $item->slide->settings;
-        $units = $settings['units'];
+        $units = WeatherUnits::from($settings['units']);
         $result = $this->weather->forecast($settings['location']['latitude'], $settings['location']['longitude'], $units, $screen->timezone);
         $current = $result['data']['current'];
         $daily = $result['data']['daily'];
@@ -32,11 +33,11 @@ final class WeatherTodayData implements SlideDataProvider
         return new SlideContent(
             content: [
                 'location' => ['name' => $settings['location']['name']],
-                'units' => DisplayFormat::weatherUnits($units),
+                'units' => $units->labels(),
                 'current' => [
                     'temp' => DisplayFormat::round($current['temperature_2m']),
                     'feels_like' => DisplayFormat::round($current['apparent_temperature']),
-                    'condition' => $condition['condition'],
+                    'condition' => $condition['condition']->value,
                     'label' => $condition['label'],
                     'is_day' => $isDay,
                     'humidity' => DisplayFormat::round($current['relative_humidity_2m']),

@@ -101,7 +101,8 @@ app/Http/Controllers/Api/V1/   API controllers (thin)
 app/Http/Resources/            JSON:API resources
 app/Exceptions/                JSON:API error rendering for /api routes
 app/Services/                  business logic (ownership and compatibility rules live here)
-app/Templates/                 the template catalog: sizes, defaults, settings rules
+app/Templates/                 the template catalog: defaults, settings rules
+app/Enums/                     fixed sets of values (weather units, news timing, logo source, …)
 app/Console/Commands/          app:* commands
 resources/js/Pages/            Inertia pages
 resources/js/Components/       Atoms / Molecules / Organisms / Templates

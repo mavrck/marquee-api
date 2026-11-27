@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Enums\LogoSource;
 use App\Jobs\FindNewsSourceLogo;
 use App\Models\NewsSource;
-use App\Services\Logos\NewsSourceLogos;
 use Illuminate\Console\Command;
 
 /**
@@ -31,7 +31,7 @@ final class FindLogos extends Command
     {
         $query = NewsSource::query()->where(fn ($query) => $query
             ->whereNull('logo_source')
-            ->orWhereIn('logo_source', [NewsSourceLogos::FROM_FEED, NewsSourceLogos::FROM_SITE]));
+            ->orWhereIn('logo_source', [LogoSource::Feed, LogoSource::Site]));
 
         if ($this->option('source') !== null) {
             $query->whereKey(NewsSource::query()->findBySqid((string) $this->option('source'))?->id ?? 0);

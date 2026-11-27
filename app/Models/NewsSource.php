@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\LogoSource;
 use App\Models\Concerns\HasPublicId;
 use Database\Factories\NewsSourceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -61,6 +62,7 @@ final class NewsSource extends Model
             'failure_count' => 'integer',
             'logo_black_level' => 'integer',
             'logo_checked_at' => 'immutable_datetime',
+            'logo_source' => LogoSource::class,
         ];
     }
 }

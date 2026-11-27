@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Logos;
 
+use App\Enums\LogoSource;
 use App\Models\NewsSource;
 use App\Support\Http\FetchFailedException;
 use App\Support\Http\SafeHttpClient;
@@ -26,14 +27,6 @@ use Uri\WhatWg\Url;
  */
 final class NewsSourceLogos
 {
-    public const string FROM_FEED = 'feed';
-
-    public const string FROM_SITE = 'site';
-
-    public const string FROM_UPLOAD = 'upload';
-
-    public const string FROM_URL = 'url';
-
     private const string IMAGE_ACCEPT = 'image/png, image/webp, image/jpeg, image/gif;q=0.8, image/*;q=0.5';
 
     public function __construct(
@@ -46,7 +39,7 @@ final class NewsSourceLogos
      */
     public function upload(NewsSource $source, UploadedFile $file): void
     {
-        $this->save($source, (string) $file->get(), self::FROM_UPLOAD, 'logo');
+        $this->save($source, (string) $file->get(), LogoSource::Upload, 'logo');
     }
 
     /**
@@ -62,16 +55,16 @@ final class NewsSourceLogos
             throw ValidationException::withMessages(['logo_url' => 'Couldn\'t download an image from that URL.']);
         }
 
-        $this->save($source, $image, self::FROM_URL, 'logo_url');
+        $this->save($source, $image, LogoSource::Url, 'logo_url');
     }
 
     /**
      * Find a logo without the user: the feed's image, then the website's icons. A logo
      * the user chose is kept unless $replaceChosen.
      *
-     * @return string|null Where the logo came from (FROM_FEED or FROM_SITE), or null if none was found.
+     * @return LogoSource|null Where the logo came from (Feed or Site), or null if none was found.
      */
-    public function findAutomatically(NewsSource $source, ?string $feedImageUrl, bool $replaceChosen = false): ?string
+    public function findAutomatically(NewsSource $source, ?string $feedImageUrl, bool $replaceChosen = false): ?LogoSource
     {
         if (! $replaceChosen && $this->isChosenByUser($source)) {
             return null;
@@ -80,8 +73,8 @@ final class NewsSourceLogos
         $source->forceFill(['logo_checked_at' => now()])->save();
 
         $candidates = [
-            ...($feedImageUrl ? [[$feedImageUrl, self::FROM_FEED]] : []),
-            ...array_map(fn (string $url): array => [$url, self::FROM_SITE], $this->siteIcons($source->site_url ?? $source->feed_url)),
+            ...($feedImageUrl ? [[$feedImageUrl, LogoSource::Feed]] : []),
+            ...array_map(fn (string $url): array => [$url, LogoSource::Site], $this->siteIcons($source->site_url ?? $source->feed_url)),
         ];
 
         foreach ($candidates as [$url, $from]) {
@@ -134,14 +127,14 @@ final class NewsSourceLogos
             return false;
         }
 
-        $this->save($source, (string) Storage::disk('local')->get($source->logo_path), $source->logo_source ?? self::FROM_UPLOAD, 'logo');
+        $this->save($source, (string) Storage::disk('local')->get($source->logo_path), $source->logo_source ?? LogoSource::Upload, 'logo');
 
         return true;
     }
 
     public function isChosenByUser(NewsSource $source): bool
     {
-        return in_array($source->logo_source, [self::FROM_UPLOAD, self::FROM_URL], true);
+        return $source->logo_source?->isChosenByUser() ?? false;
     }
 
     public function remove(NewsSource $source): void
@@ -229,7 +222,7 @@ final class NewsSourceLogos
     /**
      * @throws ValidationException
      */
-    private function save(NewsSource $source, string $image, string $from, string $field): void
+    private function save(NewsSource $source, string $image, LogoSource $from, string $field): void
     {
         try {
             $converted = $this->converter->convert($image, (int) $source->logo_black_level);

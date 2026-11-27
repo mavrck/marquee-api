@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\SlideData\News;
 
+use App\Enums\NewsOrder;
+use App\Enums\NewsRotation;
+use App\Enums\NewsTimingMode;
 use App\Models\NewsItem;
 use App\Models\NewsSource;
 use App\Models\PlaylistItem;
@@ -57,7 +60,7 @@ final class NewsHeadlinesData implements SlideDataProvider
             $stale = $stale || $source->failure_count > 0;
         }
 
-        $ordered = $this->order($lists, $settings['order']);
+        $ordered = $this->order($lists, NewsOrder::from($settings['order']));
 
         if ($ordered === []) {
             throw new SlideDataUnavailable('None of this slide\'s news sources have headlines right now.');
@@ -101,11 +104,11 @@ final class NewsHeadlinesData implements SlideDataProvider
      * @param  array<int, list<Headline>>  $lists  Keyed by source ID.
      * @return list<array{source_id: int, index: int, headline: Headline}>
      */
-    private function order(array $lists, string $order): array
+    private function order(array $lists, NewsOrder $order): array
     {
         $ordered = [];
 
-        if ($order === 'interleave') {
+        if ($order === NewsOrder::Interleave) {
             for ($i = 0; $i < max([0, ...array_map('count', $lists)]); $i++) {
                 foreach ($lists as $sourceId => $headlines) {
                     if (isset($headlines[$i])) {
@@ -142,7 +145,7 @@ final class NewsHeadlinesData implements SlideDataProvider
 
         $start = 0;
 
-        if ($settings['rotation'] === 'continue') {
+        if (NewsRotation::from($settings['rotation']) === NewsRotation::Continue) {
             $perShowing = $this->countFitting($times, 0, $budget);
             $start = ($this->showingNumber($item) * $perShowing) % $count;
         }
@@ -191,7 +194,7 @@ final class NewsHeadlinesData implements SlideDataProvider
     {
         $timing = $settings['timing'];
 
-        if ($timing['mode'] === 'fixed') {
+        if (NewsTimingMode::from($timing['mode']) === NewsTimingMode::Fixed) {
             return max(1, (int) $timing['seconds']);
         }
 

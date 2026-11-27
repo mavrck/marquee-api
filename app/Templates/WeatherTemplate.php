@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Templates;
 
+use App\Enums\WeatherUnits;
 use App\Models\User;
+use Illuminate\Validation\Rule;
 
 /**
  * Settings shared by the weather templates: where, and in which units.
@@ -19,7 +21,7 @@ abstract class WeatherTemplate extends Template
     protected function locationDefaults(): array
     {
         return [
-            'units' => 'imperial',
+            'units' => WeatherUnits::Imperial->value,
         ];
     }
 
@@ -63,7 +65,7 @@ abstract class WeatherTemplate extends Template
             'location.name' => ['required', 'string', 'max:12'],
             'location.latitude' => ['required', 'numeric', 'between:-90,90'],
             'location.longitude' => ['required', 'numeric', 'between:-180,180'],
-            'units' => ['required', 'in:imperial,metric'],
+            'units' => ['required', Rule::enum(WeatherUnits::class)],
         ];
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\SlideData\Weather;
 
+use App\Enums\WeatherUnits;
 use App\Models\PlaylistItem;
 use App\Models\Screen;
 use App\SlideData\SlideContent;
@@ -23,7 +24,8 @@ final class WeatherForecastData implements SlideDataProvider
     public function content(PlaylistItem $item, Screen $screen): SlideContent
     {
         $settings = $item->slide->settings;
-        $result = $this->weather->forecast($settings['location']['latitude'], $settings['location']['longitude'], $settings['units'], $screen->timezone);
+        $units = WeatherUnits::from($settings['units']);
+        $result = $this->weather->forecast($settings['location']['latitude'], $settings['location']['longitude'], $units, $screen->timezone);
         $daily = $result['data']['daily'];
         $first = $settings['include_today'] ? 0 : 1;
         $days = [];
@@ -39,7 +41,7 @@ final class WeatherForecastData implements SlideDataProvider
                 'date' => $daily['time'][$i],
                 'label' => $label,
                 'is_today' => $isToday,
-                'condition' => $condition['condition'],
+                'condition' => $condition['condition']->value,
                 'high' => DisplayFormat::round($daily['temperature_2m_max'][$i]),
                 'low' => DisplayFormat::round($daily['temperature_2m_min'][$i]),
                 'precip_chance' => DisplayFormat::round($daily['precipitation_probability_max'][$i] ?? null) ?? 0,
@@ -49,7 +51,7 @@ final class WeatherForecastData implements SlideDataProvider
         return new SlideContent(
             content: [
                 'location' => ['name' => $settings['location']['name']],
-                'units' => ['temp' => DisplayFormat::weatherUnits($settings['units'])['temp']],
+                'units' => ['temp' => $units->labels()['temp']],
                 'days' => $days,
             ],
             dataAsOf: $result['fetched_at'],

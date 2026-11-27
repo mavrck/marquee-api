@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\SlideData;
 
+use App\Enums\WeatherCondition;
 use App\SlideData\Weather\WeatherConditions;
 use App\Support\DisplayFormat;
 use PHPUnit\Framework\TestCase;
@@ -27,10 +28,10 @@ final class DisplayFormatTest extends TestCase
 
     public function test_weather_conditions_and_compass(): void
     {
-        $this->assertSame(['condition' => 'clear', 'label' => 'Sunny'], WeatherConditions::for(0, true));
-        $this->assertSame(['condition' => 'clear', 'label' => 'Clear'], WeatherConditions::for(0, false));
-        $this->assertSame('thunderstorm', WeatherConditions::for(99)['condition']);
-        $this->assertSame('cloudy', WeatherConditions::for(12345)['condition'], 'Unknown codes fall back to cloudy.');
+        $this->assertSame(['condition' => WeatherCondition::Clear, 'label' => 'Sunny'], WeatherConditions::for(0, true));
+        $this->assertSame(['condition' => WeatherCondition::Clear, 'label' => 'Clear'], WeatherConditions::for(0, false));
+        $this->assertSame(WeatherCondition::Thunderstorm, WeatherConditions::for(99)['condition']);
+        $this->assertSame(WeatherCondition::Cloudy, WeatherConditions::for(12345)['condition'], 'Unknown codes fall back to cloudy.');
         $this->assertSame('N', WeatherConditions::compass(359));
         $this->assertSame('W', WeatherConditions::compass(268));
         $this->assertSame('NE', WeatherConditions::compass(45));

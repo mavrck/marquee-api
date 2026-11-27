@@ -29,16 +29,6 @@ final class DisplayFormat
     }
 
     /**
-     * @return array{temp: string, speed: string, precip: string}
-     */
-    public static function weatherUnits(string $units): array
-    {
-        return $units === 'metric'
-            ? ['temp' => 'C', 'speed' => 'km/h', 'precip' => 'mm']
-            : ['temp' => 'F', 'speed' => 'mph', 'precip' => 'in'];
-    }
-
-    /**
      * Printable ASCII only (0x20–0x7E): accents and curly quotes become their plain
      * equivalents, anything else is dropped, whitespace is collapsed.
      */

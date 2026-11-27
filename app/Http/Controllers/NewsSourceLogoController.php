@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\LogoSource;
 use App\Http\Requests\NewsSourceLogoRequest;
 use App\Models\NewsSource;
 use App\Services\Feeds\FeedLookupException;
@@ -64,8 +65,8 @@ final class NewsSourceLogoController extends Controller
         }
 
         return match ($this->logos->findAutomatically($newsSource, $feedImage, replaceChosen: true)) {
-            NewsSourceLogos::FROM_FEED => back()->with('success', 'Using the feed\'s image as the logo.'),
-            NewsSourceLogos::FROM_SITE => back()->with('success', 'Using the website\'s icon as the logo.'),
+            LogoSource::Feed => back()->with('success', 'Using the feed\'s image as the logo.'),
+            LogoSource::Site => back()->with('success', 'Using the website\'s icon as the logo.'),
             default => back()->withErrors(['logo' => 'Couldn\'t find a logo in the feed or on the website. Upload one instead.']),
         };
     }
