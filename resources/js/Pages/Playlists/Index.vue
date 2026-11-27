@@ -93,9 +93,10 @@ export default defineComponent({
     >
         <p v-if="deleting?.screens.length">
             {{ listOf(deleting.screens, 10) }} will show nothing until you give
-            {{ deleting.screens.length === 1 ? 'it' : 'them' }} another playlist. Its slides aren't deleted.
+            {{ deleting.screens.length === 1 ? 'it' : 'them' }} another playlist or restore this one. Its slides aren't deleted.
         </p>
-        <p v-else>Its slides aren't deleted. This can't be undone.</p>
+        <p v-else>Its slides aren't deleted.</p>
+        <p>You can restore it from Recently deleted for 30 days.</p>
     </ConfirmDialog>
 </template>
 

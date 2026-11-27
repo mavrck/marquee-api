@@ -195,10 +195,10 @@ final class WeatherAlertSourcesTest extends TestCase
 
         $this->actingAs($source->user)
             ->delete("/weather-alert-sources/{$source->sqid}")
-            ->assertSessionHas('success', 'Deleted "Cincinnati" and its alerts.');
+            ->assertSessionHas('success', 'Deleted "Cincinnati" and its alerts. You can restore it from Recently deleted.');
 
-        $this->assertModelMissing($source);
-        $this->assertSame(0, Interruption::query()->count());
+        $this->assertSoftDeleted($source);
+        $this->assertSame(0, Interruption::query()->count(), 'Its alerts stop at once.');
     }
 
     public function test_check_now_fetches_straight_away(): void

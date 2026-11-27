@@ -163,10 +163,10 @@ final class NewsSourceControllerTest extends TestCase
             ->delete("/news-sources/{$source->sqid}")
             ->assertRedirect('/news-sources');
 
-        $this->assertModelMissing($source);
+        $this->assertSoftDeleted($source);
     }
 
-    public function test_deleting_a_source_removes_its_logo_files(): void
+    public function test_deleting_a_source_for_good_removes_its_logo_files(): void
     {
         Storage::fake('local');
         $source = NewsSource::factory()->create();
@@ -176,6 +176,13 @@ final class NewsSourceControllerTest extends TestCase
         $files = [$source->logo_path, $logos->bitmapPath($source->logo_hash), $logos->previewPath($source->logo_hash)];
 
         $this->actingAs($source->user)->delete("/news-sources/{$source->sqid}")->assertRedirect('/news-sources');
+
+        // Kept while it can be restored.
+        foreach ($files as $file) {
+            Storage::disk('local')->assertExists($file);
+        }
+
+        $source->forceDelete();
 
         foreach ($files as $file) {
             Storage::disk('local')->assertMissing($file);

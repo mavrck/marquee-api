@@ -12,11 +12,13 @@ use App\Http\Controllers\NewsSourceController;
 use App\Http\Controllers\NewsSourceLogoController;
 use App\Http\Controllers\PlaceSearchController;
 use App\Http\Controllers\PlaylistController;
+use App\Http\Controllers\RecentlyDeletedController;
 use App\Http\Controllers\ScheduleBlockController;
 use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\SlideController;
 use App\Http\Controllers\WeatherAlertSourceController;
+use App\Services\RecentlyDeletedService;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
 
@@ -60,6 +62,14 @@ Route::middleware(['auth', AuthenticateSession::class])->group(function (): void
     Route::resource('slides', SlideController::class)->except('show');
 
     Route::resource('interruptions', InterruptionController::class)->except('show');
+
+    Route::get('recently-deleted', [RecentlyDeletedController::class, 'index'])->name('recently-deleted.index');
+    Route::prefix('recently-deleted/{type}/{id}')->name('recently-deleted.')
+        ->whereIn('type', array_keys(RecentlyDeletedService::TYPES))
+        ->group(function (): void {
+            Route::post('restore', [RecentlyDeletedController::class, 'restore'])->name('restore');
+            Route::delete('/', [RecentlyDeletedController::class, 'destroy'])->name('destroy');
+        });
     Route::post('interruptions/{interruption}/clear', [InterruptionController::class, 'clear'])->name('interruptions.clear');
     Route::resource('weather-alert-sources', WeatherAlertSourceController::class)->except(['index', 'show']);
     Route::resource('calendar-sources', CalendarSourceController::class)->except(['index', 'show']);

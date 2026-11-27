@@ -89,6 +89,13 @@ export default defineComponent({
 
                 <div class="app-header__account">
                     <Link
+                        href="/recently-deleted"
+                        class="app-header__link"
+                        :aria-current="$page.url.startsWith('/recently-deleted') ? 'page' : undefined"
+                    >
+                        Recently deleted
+                    </Link>
+                    <Link
                         href="/settings/profile"
                         class="app-header__link"
                         :aria-current="$page.url.startsWith('/settings') ? 'page' : undefined"

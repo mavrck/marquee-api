@@ -120,7 +120,7 @@ final class ScreenController extends Controller
 
         $this->screens->delete($screen);
 
-        return to_route('screens.index')->with('success', "Deleted \"{$screen->name}\".");
+        return to_route('screens.index')->with('success', "Deleted \"{$screen->name}\". You can restore it from Recently deleted.");
     }
 
     /**

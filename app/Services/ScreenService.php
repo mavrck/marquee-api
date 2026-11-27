@@ -14,7 +14,6 @@ use Illuminate\Validation\ValidationException;
 final class ScreenService
 {
     public function __construct(
-        private readonly DeviceService $devices,
     ) {}
 
     /**
@@ -64,17 +63,12 @@ final class ScreenService
     }
 
     /**
-     * Delete the screen with its devices and their API tokens.
+     * Delete the screen. It can be restored for 30 days; meanwhile its devices can't
+     * sign in. Its devices and their tokens go when it's deleted for good.
      */
     public function delete(Screen $screen): void
     {
-        DB::transaction(function () use ($screen): void {
-            foreach ($screen->devices as $device) {
-                $this->devices->delete($device);
-            }
-
-            $screen->delete();
-        });
+        $screen->delete();
     }
 
     /**
@@ -102,7 +96,8 @@ final class ScreenService
         $base = Str::slug($name) ?: 'screen';
         $slug = $base;
 
-        for ($i = 2; $owner->screens()->where('slug', $slug)->exists(); $i++) {
+        // Deleted screens keep their slug, so they can be restored.
+        for ($i = 2; $owner->screens()->withTrashed()->where('slug', $slug)->exists(); $i++) {
             $slug = "{$base}-{$i}";
         }
 

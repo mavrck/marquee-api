@@ -58,7 +58,8 @@ final class PlaylistService
     }
 
     /**
-     * Delete the playlist. Screens showing it are left with no playlist.
+     * Delete the playlist. Screens showing it show nothing while it's deleted, and get it
+     * back if it's restored; they're left with no playlist when it's deleted for good.
      */
     public function delete(Playlist $playlist): void
     {

@@ -43,6 +43,10 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
 - Calendar sources: an ICS link with minutes of notice, a level and its screens; events in
   the next 24 hours become interruptions from the notice until they start, with repeats,
   exceptions and time zones handled by sabre/vobject (`calendars:sync`).
+- Soft deletes: screens, playlists, slides, news sources, weather and calendar sources
+  can be restored from "Recently deleted" for 30 days, then `model:prune` deletes them
+  for good. While deleted, a screen's devices can't sign in and a slide is hidden from
+  its playlists.
 - Realistic examples for every response in the API reference (a weather today, forecast
   and news slide, a playlist, errors), checked against the spec's schemas by a test.
 - API documentation: spec-first OpenAPI 3.1 (`openapi/openapi.yaml`), checked against
@@ -50,21 +54,6 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
   collection.
 
 ## Next
-
-### Soft deletes and a "Recently deleted" page
-
-Deleting by mistake shouldn't lose hand-built work. Soft delete playlists, slides, screens,
-news sources (and weather and calendar sources once they exist), with a "Recently
-deleted" page to restore them, and remove anything deleted more than 30 days ago.
-
-- Screens: their devices stop working while the screen is deleted, and its slug stays
-  reserved.
-- Slides: restoring puts them back in their playlists.
-- News sources: logo files stay until the source is deleted for good; slides keep its ID.
-- Database cascades and "set null" don't run on a soft delete, so each of these needs
-  handling in code.
-- Not for devices (a deleted token shouldn't come back), playlist items, schedule
-  blocks, interruptions, news items or users.
 
 ### API documentation polish
 

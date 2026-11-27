@@ -61,9 +61,9 @@ export default defineComponent({
         @close="deleting = null"
     >
         <p v-if="deleting?.used_in.length">
-            It will also be removed from {{ listOf(deleting.used_in, 10) }}. This can't be undone.
+            It will also be taken out of {{ listOf(deleting.used_in, 10) }}, and put back if you restore it.
         </p>
-        <p v-else>This can't be undone.</p>
+        <p>You can restore it from Recently deleted for 30 days.</p>
     </ConfirmDialog>
 </template>
 

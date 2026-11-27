@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\RestorableForThirtyDays;
 use Database\Factories\ScreenFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,12 +23,25 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class Screen extends Model
 {
     /** @use HasFactory<ScreenFactory> */
-    use HasFactory, HasPublicId;
+    use HasFactory, HasPublicId, RestorableForThirtyDays;
 
     /**
      * Public ID prefix, as in "scr_k3j9mq".
      */
     protected string $sqidPrefix = 'scr';
+
+    /**
+     * Its devices' tokens have no database foreign key, so they go when the screen is
+     * deleted for good. (While it's only soft deleted, its devices can't sign in.)
+     */
+    protected static function booted(): void
+    {
+        self::forceDeleting(function (Screen $screen): void {
+            foreach ($screen->devices as $device) {
+                $device->tokens()->delete();
+            }
+        });
+    }
 
     /**
      * Defaults matching the database's, so a new model has them before it's reloaded.

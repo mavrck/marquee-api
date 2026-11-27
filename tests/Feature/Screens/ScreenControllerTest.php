@@ -172,17 +172,43 @@ final class ScreenControllerTest extends TestCase
         $this->assertNull($screen->playlist_id);
     }
 
-    public function test_deleting_a_screen_removes_its_devices_and_their_tokens(): void
+    public function test_a_deleted_screens_devices_cannot_sign_in_until_it_is_restored(): void
+    {
+        $screen = Screen::factory()->create();
+        $device = Device::factory()->for($screen)->create();
+        $token = $device->createToken('device')->plainTextToken;
+
+        $this->actingAs($screen->user)->delete("/screens/{$screen->sqid}")->assertRedirect('/screens');
+
+        $this->assertSoftDeleted($screen);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/v1/screen')->assertUnauthorized();
+
+        $screen->restore();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/v1/screen')->assertOk();
+    }
+
+    public function test_deleting_a_screen_for_good_removes_its_devices_and_their_tokens(): void
     {
         $screen = Screen::factory()->create();
         $device = Device::factory()->for($screen)->create();
         $device->createToken('device');
 
-        $this->actingAs($screen->user)->delete("/screens/{$screen->sqid}")->assertRedirect('/screens');
+        $screen->forceDelete();
 
-        $this->assertModelMissing($screen);
         $this->assertModelMissing($device);
         $this->assertSame(0, PersonalAccessToken::query()->count());
+    }
+
+    public function test_a_deleted_screens_slug_stays_reserved(): void
+    {
+        $user = User::factory()->create();
+        Screen::factory()->for($user)->create(['slug' => 'office'])->delete();
+
+        $this->actingAs($user)->post('/screens', $this->input(['name' => 'Office']))->assertSessionHasNoErrors();
+
+        $this->assertSame('office-2', $user->screens()->sole()->slug);
     }
 
     public function test_other_users_screens_cannot_be_edited_or_deleted(): void

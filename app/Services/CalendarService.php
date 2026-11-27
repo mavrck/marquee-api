@@ -62,11 +62,30 @@ final class CalendarService
     }
 
     /**
-     * Delete the source and the interruptions it made.
+     * Delete the source (it can be restored for 30 days) and the interruptions it made,
+     * so its events stop at once.
      */
     public function delete(CalendarSource $source): void
     {
-        $source->delete();
+        DB::transaction(function () use ($source): void {
+            $source->interruptions()->delete();
+            $source->delete();
+        });
+    }
+
+    /**
+     * Bring a deleted calendar back and read it again. A failed read is recorded on the
+     * source; the five-minute sync tries again.
+     */
+    public function restore(CalendarSource $source): void
+    {
+        $source->restore();
+
+        try {
+            $this->sync($source);
+        } catch (CalendarUnavailable) {
+            // Recorded on the source by sync().
+        }
     }
 
     /**

@@ -335,6 +335,9 @@ document:
 }
 ```
 
+A `401` also means the device's screen was deleted. If the screen is restored within 30
+days, the same token works again.
+
 Validation errors (422) list one error per problem, with
 `source.pointer` set to `/data/attributes/<field>`. In debug mode, 500 errors add `meta`
 with the exception class, file and line. See `app/Exceptions/JsonApiExceptionRenderer.php`.

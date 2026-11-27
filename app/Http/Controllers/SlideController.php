@@ -122,7 +122,7 @@ final class SlideController extends Controller
 
         $this->slides->delete($slide);
 
-        return to_route('slides.index')->with('success', "Deleted \"{$slide->name}\".");
+        return to_route('slides.index')->with('success', "Deleted \"{$slide->name}\". You can restore it from Recently deleted.");
     }
 
     /**

@@ -100,7 +100,7 @@ final class NewsSourceService
             ]);
         }
 
-        $this->logos->remove($source);
+        // Logo files stay until it's deleted for good (see NewsSource).
         $source->delete();
     }
 

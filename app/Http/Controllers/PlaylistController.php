@@ -103,6 +103,6 @@ final class PlaylistController extends Controller
 
         $this->playlists->delete($playlist);
 
-        return to_route('playlists.index')->with('success', "Deleted \"{$playlist->name}\".");
+        return to_route('playlists.index')->with('success', "Deleted \"{$playlist->name}\". You can restore it from Recently deleted.");
     }
 }

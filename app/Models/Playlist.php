@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\RestorableForThirtyDays;
 use Database\Factories\PlaylistFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class Playlist extends Model
 {
     /** @use HasFactory<PlaylistFactory> */
-    use HasFactory, HasPublicId;
+    use HasFactory, HasPublicId, RestorableForThirtyDays;
 
     /**
      * Public ID prefix, as in "pls_k3j9mq".

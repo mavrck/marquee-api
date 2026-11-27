@@ -78,7 +78,7 @@ export default defineComponent({
         @confirm="destroy"
         @close="confirmingDelete = false"
     >
-        <p>This can't be undone.</p>
+        <p>It's taken out of its playlists, and put back if you restore it. You can restore it from Recently deleted for 30 days.</p>
     </ConfirmDialog>
 </template>
 

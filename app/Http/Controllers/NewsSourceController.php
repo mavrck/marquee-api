@@ -78,7 +78,7 @@ final class NewsSourceController extends Controller
 
         $this->sources->delete($newsSource);
 
-        return to_route('news-sources.index')->with('success', "Deleted \"{$newsSource->name}\".");
+        return to_route('news-sources.index')->with('success', "Deleted \"{$newsSource->name}\". You can restore it from Recently deleted.");
     }
 
     /**

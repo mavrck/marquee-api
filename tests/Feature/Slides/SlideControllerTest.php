@@ -229,15 +229,15 @@ final class SlideControllerTest extends TestCase
         $this->assertSame('metric', $slide->settings['units']);
     }
 
-    public function test_deleting_a_slide_removes_it_from_playlists(): void
+    public function test_deleting_a_slide_hides_it_from_playlists(): void
     {
         $item = PlaylistItem::factory()->create();
         $slide = $item->slide;
 
         $this->actingAs($slide->user)->delete("/slides/{$slide->sqid}")->assertRedirect('/slides');
 
-        $this->assertModelMissing($slide);
-        $this->assertModelMissing($item);
+        $this->assertSoftDeleted($slide);
+        $this->assertSame(0, $item->playlist->items()->count());
     }
 
     public function test_other_users_slides_cannot_be_edited_or_deleted(): void

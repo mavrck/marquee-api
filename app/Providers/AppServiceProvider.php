@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -51,5 +53,11 @@ final class AppServiceProvider extends ServiceProvider
             return Limit::perMinute((int) config('marquee.api.requests_per_minute'))
                 ->by($device instanceof Device ? "device:{$device->id}" : "ip:{$request->ip()}");
         });
+
+        // A device whose screen is deleted (and so can still be restored) can't sign in.
+        Sanctum::authenticateAccessTokensUsing(
+            fn (PersonalAccessToken $token, bool $isValid): bool => $isValid
+                && (! $token->tokenable instanceof Device || $token->tokenable->screen()->exists()),
+        );
     }
 }

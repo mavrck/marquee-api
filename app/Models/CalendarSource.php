@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\InterruptionLevel;
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\RestorableForThirtyDays;
 use Database\Factories\CalendarSourceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class CalendarSource extends Model
 {
     /** @use HasFactory<CalendarSourceFactory> */
-    use HasFactory, HasPublicId;
+    use HasFactory, HasPublicId, RestorableForThirtyDays;
 
     /**
      * Public ID prefix, as in "cal_k3j9mq".

@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\WeatherAlertLevel;
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\RestorableForThirtyDays;
 use Database\Factories\WeatherAlertSourceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class WeatherAlertSource extends Model
 {
     /** @use HasFactory<WeatherAlertSourceFactory> */
-    use HasFactory, HasPublicId;
+    use HasFactory, HasPublicId, RestorableForThirtyDays;
 
     /**
      * Public ID prefix, as in "wxa_k3j9mq".

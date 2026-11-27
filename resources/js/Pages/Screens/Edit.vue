@@ -118,10 +118,9 @@ export default defineComponent({
         @close="confirmingDelete = false"
     >
         <p v-if="devices.length">
-            Its {{ devices.length === 1 ? 'device' : `${devices.length} devices` }} will be removed too, and
-            {{ devices.length === 1 ? 'its token stops' : 'their tokens stop' }} working. This can't be undone.
+            {{ devices.length === 1 ? 'Its device stops' : `Its ${devices.length} devices stop` }} working until you restore it.
         </p>
-        <p v-else>This can't be undone.</p>
+        <p>You can restore it from Recently deleted for 30 days.</p>
     </ConfirmDialog>
 </template>
 

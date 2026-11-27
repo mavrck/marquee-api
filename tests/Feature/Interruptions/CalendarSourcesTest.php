@@ -159,7 +159,7 @@ final class CalendarSourcesTest extends TestCase
 
         $this->actingAs($source->user)
             ->delete("/calendar-sources/{$source->sqid}")
-            ->assertSessionHas('success', 'Deleted the calendar "Team calendar".');
+            ->assertSessionHas('success', 'Deleted the calendar "Team calendar". You can restore it from Recently deleted.');
 
         $this->assertSame(0, Interruption::query()->count());
     }

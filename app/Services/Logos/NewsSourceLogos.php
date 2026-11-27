@@ -282,7 +282,10 @@ final class NewsSourceLogos
         $source->forceFill(['logo_path' => $original, 'logo_hash' => $hash, 'logo_source' => $from])->save();
     }
 
-    private function deleteFiles(NewsSource $source): void
+    /**
+     * Remove the logo's files from disk (the source's columns are left as they are).
+     */
+    public function deleteFiles(NewsSource $source): void
     {
         $disk = Storage::disk('local');
 

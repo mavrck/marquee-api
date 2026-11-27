@@ -76,7 +76,7 @@ final class CalendarSourceController extends Controller
 
         $this->calendars->delete($calendarSource);
 
-        return to_route('interruptions.index')->with('success', "Deleted the calendar \"{$calendarSource->name}\".");
+        return to_route('interruptions.index')->with('success', "Deleted the calendar \"{$calendarSource->name}\". You can restore it from Recently deleted.");
     }
 
     /**

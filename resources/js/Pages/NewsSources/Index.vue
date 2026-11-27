@@ -66,7 +66,7 @@ export default defineComponent({
         @confirm="confirmDelete"
         @close="deleting = null"
     >
-        <p>Its headlines will no longer be collected. This can't be undone.</p>
+        <p>Its headlines will no longer be collected. You can restore it from Recently deleted for 30 days.</p>
         <p v-if="deleteError" class="news-sources-page__error" role="alert">{{ deleteError }}</p>
     </ConfirmDialog>
 </template>

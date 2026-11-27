@@ -64,11 +64,30 @@ final class WeatherAlertService
     }
 
     /**
-     * Delete the source and the interruptions it made.
+     * Delete the source (it can be restored for 30 days) and the interruptions it made,
+     * so its alerts stop at once.
      */
     public function delete(WeatherAlertSource $source): void
     {
-        $source->delete();
+        DB::transaction(function () use ($source): void {
+            $source->interruptions()->delete();
+            $source->delete();
+        });
+    }
+
+    /**
+     * Bring a deleted source back and check its alerts again. A failed check is recorded
+     * on the source; the five-minute sync tries again.
+     */
+    public function restore(WeatherAlertSource $source): void
+    {
+        $source->restore();
+
+        try {
+            $this->sync($source);
+        } catch (WeatherAlertsUnavailable) {
+            // Recorded on the source by sync().
+        }
     }
 
     /**

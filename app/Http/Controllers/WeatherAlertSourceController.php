@@ -75,7 +75,7 @@ final class WeatherAlertSourceController extends Controller
 
         $this->alerts->delete($weatherAlertSource);
 
-        return to_route('interruptions.index')->with('success', "Deleted \"{$weatherAlertSource->name}\" and its alerts.");
+        return to_route('interruptions.index')->with('success', "Deleted \"{$weatherAlertSource->name}\" and its alerts. You can restore it from Recently deleted.");
     }
 
     /**

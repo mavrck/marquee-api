@@ -178,15 +178,14 @@ final class PlaylistControllerTest extends TestCase
         $this->assertTrue($playlist->items()->sole()->slide->is($slide));
     }
 
-    public function test_deleting_a_playlist_leaves_its_screens_without_one(): void
+    public function test_deleting_a_playlist_can_be_undone(): void
     {
         $playlist = Playlist::factory()->create();
-        $screen = Screen::factory()->for($playlist->user)->create(['playlist_id' => $playlist->id]);
 
         $this->actingAs($playlist->user)->delete("/playlists/{$playlist->sqid}")->assertRedirect('/playlists');
 
-        $this->assertModelMissing($playlist);
-        $this->assertNull($screen->refresh()->playlist_id);
+        $this->assertSoftDeleted($playlist);
+        $this->actingAs($playlist->user)->get("/playlists/{$playlist->sqid}/edit")->assertNotFound();
     }
 
     public function test_other_users_playlists_cannot_be_edited_or_deleted(): void

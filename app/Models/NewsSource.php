@@ -6,6 +6,8 @@ namespace App\Models;
 
 use App\Enums\LogoSource;
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\RestorableForThirtyDays;
+use App\Services\Logos\NewsSourceLogos;
 use Database\Factories\NewsSourceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,12 +24,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class NewsSource extends Model
 {
     /** @use HasFactory<NewsSourceFactory> */
-    use HasFactory, HasPublicId;
+    use HasFactory, HasPublicId, RestorableForThirtyDays;
 
     /**
      * Public ID prefix, as in "nws_k3j9mq".
      */
     protected string $sqidPrefix = 'nws';
+
+    /**
+     * Logo files stay while the source can be restored, and go when it's deleted for good.
+     */
+    protected static function booted(): void
+    {
+        self::forceDeleting(function (NewsSource $source): void {
+            app(NewsSourceLogos::class)->deleteFiles($source);
+        });
+    }
 
     /**
      * @return BelongsTo<User, $this>

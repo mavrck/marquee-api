@@ -215,14 +215,23 @@ shows one playlist, and one playlist can run on many screens.
 
 ## What happens on delete
 
-| Deleted | Effect |
-|---|---|
-| User | Everything they own is deleted |
-| Screen | Its devices (and their tokens) and schedule blocks are deleted, and it's unlinked from interruptions |
-| Weather alert source | The interruptions it made are deleted |
-| Calendar source | The interruptions it made are deleted |
-| Playlist | Its items are deleted; screens using it are left with no playlist, and schedule blocks using it keep the screen's playlist instead |
-| Slide | It's removed from every playlist |
+Screens, playlists, slides, news sources, weather alert sources and calendar sources
+are **soft deleted**: they're hidden, listed on the "Recently deleted" page to restore,
+and deleted for good after 30 days by the daily `model:prune`, or straight away with
+"Delete forever" (`App\Models\Concerns\RestorableForThirtyDays`). Database cascades
+only run on that final delete, so what a soft delete should hide is handled in code:
+
+| Deleted | While it can be restored | When it's deleted for good |
+|---|---|---|
+| Screen | Its devices can't sign in (401); its slug stays taken | Its devices, their tokens and its schedule blocks are deleted, and it's unlinked from interruptions |
+| Playlist | Screens and schedule blocks using it show nothing from it; they get it back if it's restored | Its items are deleted; screens using it are left with no playlist |
+| Slide | It's hidden from every playlist, and back in them if it's restored | Its playlist items are deleted |
+| News source | Its headlines stop being collected; its logo files stay | Its headlines and logo files are deleted |
+| Weather alert source | The interruptions it made are deleted at once; restoring checks again | — |
+| Calendar source | The interruptions it made are deleted at once; restoring reads it again | — |
+
+Not soft deleted: users (everything they own is deleted), devices (a deleted token
+shouldn't come back), playlist items, schedule blocks, interruptions and news items.
 
 ## Not decided yet
 

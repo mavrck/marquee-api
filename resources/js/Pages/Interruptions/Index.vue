@@ -193,7 +193,7 @@ export default defineComponent({
         @confirm="destroyCalendar"
         @close="deletingCalendar = null"
     >
-        <p>Its events stop interrupting, including any showing now.</p>
+        <p>Its events stop interrupting, including any showing now. You can restore it from Recently deleted for 30 days.</p>
     </ConfirmDialog>
 
     <ConfirmDialog
@@ -203,7 +203,7 @@ export default defineComponent({
         @confirm="destroySource"
         @close="deletingSource = null"
     >
-        <p>Its alerts stop showing, including any showing now.</p>
+        <p>Its alerts stop showing, including any showing now. You can restore it from Recently deleted for 30 days.</p>
     </ConfirmDialog>
 
     <ConfirmDialog

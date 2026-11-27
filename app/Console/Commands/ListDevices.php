@@ -27,7 +27,8 @@ final class ListDevices extends Command
 
     public function handle(): int
     {
-        $query = Device::query()->with(['screen', 'tokens'])->orderBy('name');
+        // Devices of deleted screens are left out, like their screens.
+        $query = Device::query()->whereHas('screen')->with(['screen', 'tokens'])->orderBy('name');
 
         if ($this->argument('screen') !== null) {
             $screen = Screen::query()->findBySqid((string) $this->argument('screen'));
