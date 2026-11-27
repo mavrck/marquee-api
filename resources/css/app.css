@@ -1,0 +1,21 @@
+/*
+ * Global CSS, in cascade layers (lowest to highest precedence):
+ *
+ *   reset   - consistent defaults across browsers
+ *   tokens  - design tokens as custom properties (tokens.css); the theming pass edits these
+ *   base    - element defaults: typography, links, focus, dialogs
+ *   forms   - FormKit's inputs (shared by every form)
+ *
+ * Component styles live in each Vue component's scoped <style> block, written in BEM.
+ * They're unlayered, so they always win over the layers above without specificity games.
+ *
+ * Mobile first: styles start at a ~400px-wide phone and add min-width breakpoints:
+ *   30rem (480px)  48rem (768px)  64rem (1024px)  80rem (1280px)
+ * Content stops widening at --layout-max-width (90rem / 1440px).
+ */
+@layer reset, tokens, base, forms;
+
+@import './reset.css' layer(reset);
+@import './tokens.css' layer(tokens);
+@import './base.css' layer(base);
+@import './forms.css' layer(forms);

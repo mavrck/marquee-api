@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\DeviceTokenController;
+use App\Http\Controllers\DocsController;
+use App\Http\Controllers\FeedLookupController;
+use App\Http\Controllers\NewsSourceController;
+use App\Http\Controllers\NewsSourceLogoController;
+use App\Http\Controllers\PlaylistController;
+use App\Http\Controllers\ScreenController;
+use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\SlideController;
+use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Support\Facades\Route;
+
+/*
+| The web UI for managing screens and their content. Login, logout, password reset and
+| the account update routes (PUT /user/profile-information, PUT /user/password) are
+| registered by Fortify (see config/fortify.php).
+*/
+
+Route::redirect('/', '/screens');
+
+// Public API reference: no sign-in needed.
+Route::get('docs', [DocsController::class, 'show'])->name('docs');
+Route::get('docs/openapi.yaml', [DocsController::class, 'openapi'])->name('docs.openapi');
+Route::get('docs/postman.json', [DocsController::class, 'postman'])->name('docs.postman');
+
+// AuthenticateSession signs a session out when the account's password has changed
+// since it signed in (from another browser, for example).
+Route::middleware(['auth', AuthenticateSession::class])->group(function (): void {
+    // The home page after signing in (Fortify's "home" and Laravel's guest redirect).
+    Route::redirect('dashboard', '/screens')->name('dashboard');
+
+    Route::resource('screens', ScreenController::class)->except('show');
+
+    // A screen's devices. scopeBindings: a device must belong to the screen in the URL.
+    Route::scopeBindings()->prefix('screens/{screen}/devices')->name('screens.devices.')->group(function (): void {
+        Route::post('/', [DeviceController::class, 'store'])->name('store');
+        Route::patch('{device}', [DeviceController::class, 'update'])->name('update');
+        Route::delete('{device}', [DeviceController::class, 'destroy'])->name('destroy');
+        Route::post('{device}/token', DeviceTokenController::class)->name('token');
+    });
+
+    Route::resource('playlists', PlaylistController::class)->except(['show', 'create']);
+
+    Route::resource('slides', SlideController::class)->except('show');
+
+    // Fetches a URL someone typed in, so it's rate limited.
+    Route::post('news-sources/lookup', FeedLookupController::class)
+        ->middleware('throttle:20,1')
+        ->name('news-sources.lookup');
+    Route::resource('news-sources', NewsSourceController::class)->except('show');
+    Route::post('news-sources/{news_source}/refresh', [NewsSourceController::class, 'refresh'])
+        ->middleware('throttle:20,1')
+        ->name('news-sources.refresh');
+    Route::prefix('news-sources/{news_source}/logo')->name('news-sources.logo.')->controller(NewsSourceLogoController::class)->group(function (): void {
+        Route::get('/', 'show')->name('show');
+        Route::post('/', 'store')->name('store');
+        Route::post('from-url', 'fromUrl')->middleware('throttle:20,1')->name('from-url');
+        Route::post('automatic', 'automatic')->middleware('throttle:20,1')->name('automatic');
+        Route::put('black-level', 'blackLevel')->name('black-level');
+        Route::delete('/', 'destroy')->name('destroy');
+    });
+
+    Route::get('settings/profile', [ProfileController::class, 'edit'])->name('settings.profile.edit');
+});

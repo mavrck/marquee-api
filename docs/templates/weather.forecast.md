@@ -31,7 +31,7 @@ Today's column is highlighted (brighter label, or a subtle background) when
 
 | Key | Example | Notes |
 |---|---|---|
-| `location` | `{ "name": "BATAVIA", "lat": 39.0770, "lon": -84.1769 }` | Usually shared with a `weather.today` view |
+| `location` | `{ "name": "CINCINNATI", "latitude": 39.1015, "longitude": -84.5125 }` | Usually shared with a `weather.today` view |
 | `units` | `"imperial"` | |
 | `days` | `7` | 5 or 7. Open-Meteo provides up to 16. |
 | `include_today` | `true` | `false` starts with tomorrow |
@@ -47,9 +47,11 @@ Today's column is highlighted (brighter label, or a subtle background) when
 
 ## Data
 
+Returned as the `content` attribute of the view resource (see [View data](../api.md#view-data-planned)).
+
 ```json
 {
-  "location": { "name": "BATAVIA" },
+  "location": { "name": "CINCINNATI" },
   "units": { "temp": "F" },
   "days": [
     { "date": "2026-11-27", "label": "TODAY", "is_today": true,  "condition": "rain",          "high": 48, "low": 35, "precip_chance": 80 },

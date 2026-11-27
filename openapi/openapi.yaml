@@ -1,0 +1,1085 @@
+openapi: 3.1.0
+info:
+  title: Marquee device API
+  version: 1.0.0
+  summary: What LED matrix displays fetch to know what to show.
+  description: |
+    Marquee drives LED matrix displays. A **device** (one physical display) calls this API
+    with its own bearer token; the token identifies the device and therefore its
+    **screen**, so no URL contains an ID for it.
+
+    A device's loop:
+
+    1. `GET /v1/screen/playlist` at the start of each pass through the playlist.
+    2. For each item, `GET` its `links.data` URL (fetch the next item's while showing the
+       current one) and show it for `duration_s` seconds.
+
+    Responses follow [JSON:API](https://jsonapi.org) with
+    `Content-Type: application/vnd.api+json`. Errors are JSON:API error documents.
+    Responses carry an `ETag`; send it back in `If-None-Match` to get `304 Not Modified`
+    when nothing changed. The server's clock is the standard HTTP `Date` header.
+    Each device may make 60 requests a minute; past that, the API answers `429` with
+    `Retry-After`.
+
+    Text meant for the display is printable ASCII, numbers are already rounded, and
+    times that don't tick are pre-formatted for the screen's clock setting.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: /api
+security:
+  - deviceToken: []
+tags:
+  - name: Screen
+    description: The screen the calling device shows, its playlist, and each slide's content.
+
+paths:
+  /v1/screen:
+    get:
+      operationId: getScreen
+      tags: [Screen]
+      summary: The device's screen
+      parameters:
+      responses:
+        '200':
+          description: The screen the device belongs to.
+          content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ScreenDocument'
+              examples:
+                screen:
+                  summary: 'A screen'
+                  value:
+                    data:
+                      id: scr_h67ekc
+                      type: screens
+                      attributes:
+                        name: Kitchen
+                        slug: kitchen
+                        width_px: 256
+                        height_px: 64
+                        timezone: America/New_York
+                        brightness: 70
+                        clock_24h: false
+                        created_at: '2026-11-27T20:15:00.000000Z'
+                        updated_at: '2026-11-27T20:15:00.000000Z'
+                        timezone_posix: 'EST5EDT,M3.2.0,M11.1.0'
+                      links:
+                        self: 'https://marquee.example/api/v1/screen'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /v1/screen/playlist:
+    get:
+      operationId: getPlaylist
+      tags: [Screen]
+      summary: The screen's playlist
+      description: |
+        The playlist with the screen and the playlist items in `included`. Items whose
+        `template@version` isn't listed in `X-Matrix-Templates` are left out. A screen
+        without a playlist gets `"data": null`.
+      parameters:
+        - $ref: '#/components/parameters/Templates'
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          description: The playlist, or null data when the screen has none.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/PlaylistDocument'
+              examples:
+                playlist:
+                  summary: 'A playlist of three slides'
+                  value:
+                    data:
+                      type: playlists
+                      id: pls_vrlrzb
+                      attributes:
+                        schema: 1
+                        name: Morning
+                        max_stale_s: 1800
+                        loop_s: 110
+                      relationships:
+                        screen:
+                          data:
+                            type: screens
+                            id: scr_h67ekc
+                        items:
+                          data:
+                            -
+                              type: playlist_items
+                              id: itm_lizctk
+                            -
+                              type: playlist_items
+                              id: itm_13vazt
+                            -
+                              type: playlist_items
+                              id: itm_sxwy84
+                      links:
+                        self: /api/v1/screen/playlist
+                    included:
+                      -
+                        type: screens
+                        id: scr_h67ekc
+                        attributes:
+                          name: Kitchen
+                          width_px: 256
+                          height_px: 64
+                          timezone: America/New_York
+                          timezone_posix: 'EST5EDT,M3.2.0,M11.1.0'
+                          brightness: 70
+                          clock_24h: false
+                      -
+                        type: playlist_items
+                        id: itm_lizctk
+                        attributes:
+                          template: weather.today
+                          template_version: 1
+                          duration_s: 30
+                          settings:
+                            details:
+                              - feels_like
+                              - humidity
+                              - precip_chance
+                            accent_day: '#FFAA28'
+                            show_clock: true
+                            accent_night: '#AA96FF'
+                            animate_icon: true
+                            detail_cycle_s: 4
+                        links:
+                          data: /api/v1/screen/views/itm_lizctk
+                      -
+                        type: playlist_items
+                        id: itm_13vazt
+                        attributes:
+                          template: weather.forecast
+                          template_version: 1
+                          duration_s: 20
+                          settings:
+                            style: columns
+                            precip_min_pct: 20
+                            highlight_today: true
+                        links:
+                          data: /api/v1/screen/views/itm_13vazt
+                      -
+                        type: playlist_items
+                        id: itm_sxwy84
+                        attributes:
+                          template: news.headlines
+                          template_version: 1
+                          duration_s: 60
+                          settings:
+                            show_age: true
+                            slide_ms: 700
+                            timer_bar: true
+                            show_position: true
+                        links:
+                          data: /api/v1/screen/views/itm_sxwy84
+                    links:
+                      self: /api/v1/screen/playlist
+                none:
+                  summary: 'No playlist assigned'
+                  value:
+                    data: ~
+                    links:
+                      self: /api/v1/screen/playlist
+        '304':
+          $ref: '#/components/responses/NotModified'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /v1/screen/views/{item}:
+    get:
+      operationId: getView
+      tags: [Screen]
+      summary: A slide's content
+      description: |
+        The content for one showing of a playlist item. Its shape depends on the item's
+        template (see the `content` schemas).
+      parameters:
+        - name: item
+          in: path
+          required: true
+          description: The playlist item's public ID, from the playlist.
+          schema:
+            $ref: '#/components/schemas/PlaylistItemId'
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          description: The slide's content.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ViewDocument'
+              examples:
+                weatherToday:
+                  summary: weather.today
+                  value:
+                    data:
+                      type: views
+                      id: itm_lizctk
+                      attributes:
+                        template: weather.today
+                        template_version: 1
+                        status: ok
+                        generated_at: 1795810500
+                        data_as_of: 1795810500
+                        content:
+                          location:
+                            name: CINCINNATI
+                          units:
+                            temp: F
+                            speed: mph
+                            precip: in
+                          current:
+                            temp: 39
+                            feels_like: 31
+                            condition: drizzle
+                            label: Drizzle
+                            is_day: true
+                            humidity: 89
+                            wind:
+                              speed: 11
+                              gust: 27
+                              dir: W
+                          today:
+                            date: '2026-11-27'
+                            high: 43
+                            low: 36
+                            precip_chance: 95
+                            precip_total: 0.2
+                            uv_index: 0
+                            sunrise: '7:34AM'
+                            sunset: '5:16PM'
+                      links:
+                        self: /api/v1/screen/views/itm_lizctk
+                weatherForecast:
+                  summary: weather.forecast
+                  value:
+                    data:
+                      type: views
+                      id: itm_13vazt
+                      attributes:
+                        template: weather.forecast
+                        template_version: 1
+                        status: ok
+                        generated_at: 1795810500
+                        data_as_of: 1795810500
+                        content:
+                          location:
+                            name: CINCINNATI
+                          units:
+                            temp: F
+                          days:
+                            -
+                              date: '2026-11-27'
+                              label: TODAY
+                              is_today: true
+                              condition: drizzle
+                              high: 43
+                              low: 36
+                              precip_chance: 95
+                            -
+                              date: '2026-11-28'
+                              label: SAT
+                              is_today: false
+                              condition: cloudy
+                              high: 49
+                              low: 35
+                              precip_chance: 2
+                            -
+                              date: '2026-11-29'
+                              label: SUN
+                              is_today: false
+                              condition: rain
+                              high: 56
+                              low: 37
+                              precip_chance: 100
+                            -
+                              date: '2026-11-30'
+                              label: MON
+                              is_today: false
+                              condition: drizzle
+                              high: 47
+                              low: 36
+                              precip_chance: 79
+                            -
+                              date: '2026-12-01'
+                              label: TUE
+                              is_today: false
+                              condition: cloudy
+                              high: 46
+                              low: 34
+                              precip_chance: 0
+                      links:
+                        self: /api/v1/screen/views/itm_13vazt
+                newsHeadlines:
+                  summary: news.headlines
+                  value:
+                    data:
+                      type: views
+                      id: itm_sxwy84
+                      attributes:
+                        template: news.headlines
+                        template_version: 1
+                        status: ok
+                        generated_at: 1795810500
+                        data_as_of: 1795810500
+                        content:
+                          sources:
+                            nws_6vr3d7:
+                              name: 'Metro Daily'
+                              accent: '#E4572E'
+                              logo:
+                                id: 76a3b24eed7218c1
+                                url: /api/v1/assets/76a3b24eed7218c1
+                                format: rgb565le
+                                width: 40
+                                height: 40
+                                hash: 76a3b24eed7218c1
+                            nws_s5cywg:
+                              name: 'Tech Wire'
+                              accent: '#3A86FF'
+                              logo: ~
+                          headlines:
+                            -
+                              id: 748d9c2b36
+                              source: nws_6vr3d7
+                              title: 'City council approves riverfront park expansion'
+                              published_at: 1795809300
+                              position:
+                                index: 1
+                                total: 3
+                              display_s: 10
+                            -
+                              id: 1fcbdc52a8
+                              source: nws_6vr3d7
+                              title: 'Streetcar extension to open in spring'
+                              published_at: 1795806480
+                              position:
+                                index: 2
+                                total: 3
+                              display_s: 10
+                            -
+                              id: ad5d29d2e9
+                              source: nws_6vr3d7
+                              title: 'Food bank sets holiday donation record'
+                              published_at: 1795803660
+                              position:
+                                index: 3
+                                total: 3
+                              display_s: 10
+                            -
+                              id: a155be124b
+                              source: nws_s5cywg
+                              title: 'New battery chemistry doubles e-bike range'
+                              published_at: 1795809300
+                              position:
+                                index: 1
+                                total: 3
+                              display_s: 10
+                            -
+                              id: 7dd0c9c6d7
+                              source: nws_s5cywg
+                              title: 'Open-source LED driver hits version 2.0'
+                              published_at: 1795806480
+                              position:
+                                index: 2
+                                total: 3
+                              display_s: 10
+                            -
+                              id: 3b45b93b3c
+                              source: nws_s5cywg
+                              title: 'Researchers build a quieter data center fan'
+                              published_at: 1795803660
+                              position:
+                                index: 3
+                                total: 3
+                              display_s: 10
+                      links:
+                        self: /api/v1/screen/views/itm_sxwy84
+        '304':
+          $ref: '#/components/responses/NotModified'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          description: The item isn't in the screen's current playlist. Fetch the playlist again.
+          content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/Errors'
+              examples:
+                notInPlaylist:
+                  summary: 'Not in the current playlist'
+                  value:
+                    errors:
+                      -
+                        status: '404'
+                        title: 'Not Found'
+                        detail: "This item isn't in the screen's playlist. Fetch the playlist again."
+        '503':
+          description: Nothing usable to show right now (for example, the weather service is down and nothing is cached). Skip the slide.
+          content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/Errors'
+              examples:
+                weather:
+                  summary: 'Weather service down'
+                  value:
+                    errors:
+                      -
+                        status: '503'
+                        title: 'Service Unavailable'
+                        detail: 'Weather data is unavailable right now.'
+                news:
+                  summary: 'No headlines'
+                  value:
+                    errors:
+                      -
+                        status: '503'
+                        title: 'Service Unavailable'
+                        detail: "None of this slide's news sources have headlines right now."
+
+  /v1/assets/{asset}:
+    get:
+      operationId: getAsset
+      tags: [Screen]
+      summary: A bitmap (news source logo)
+      description: |
+        Raw pixels, ready to draw: `width × height` little-endian RGB565 values, row by row
+        (a 40 × 40 logo, the default size, is 3,200 bytes). The ID is a hash of the contents
+        and size, so a changed logo
+        gets a new URL: cache each one forever, keyed by its ID.
+      parameters:
+        - name: asset
+          in: path
+          required: true
+          description: The asset's ID, from a logo reference in slide content.
+          schema:
+            $ref: '#/components/schemas/AssetId'
+      responses:
+        '200':
+          description: The bitmap.
+          headers:
+            Cache-Control:
+              description: '`private, max-age=31536000, immutable`'
+              schema:
+                type: string
+            X-Asset-Format:
+              description: Always `rgb565le` for now.
+              schema:
+                type: string
+            X-Asset-Width:
+              schema:
+                type: integer
+            X-Asset-Height:
+              schema:
+                type: integer
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: No such asset for this device's account.
+          content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/Errors'
+              examples:
+                noSuchAsset:
+                  summary: 'Unknown asset'
+                  value:
+                    errors:
+                      -
+                        status: '404'
+                        title: 'Not Found'
+                        detail: 'No such asset.'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+components:
+  securitySchemes:
+    deviceToken:
+      type: http
+      scheme: bearer
+      description: A device's API token, issued in the web UI when the device is added (or rotated).
+
+  parameters:
+    Templates:
+      name: X-Matrix-Templates
+      in: header
+      required: false
+      description: Templates the firmware can draw, as `key@version`, comma-separated. Without it, every template is sent.
+      schema:
+        type: string
+        examples: ['weather.today@1, weather.forecast@1, news.headlines@1']
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      required: false
+      description: The ETag of the copy the device already has.
+      schema:
+        type: string
+
+  headers:
+    ETag:
+      description: Identifies this version of the response, for If-None-Match.
+      schema:
+        type: string
+
+  responses:
+    NotModified:
+      description: Unchanged since the ETag sent in If-None-Match.
+    TooManyRequests:
+      description: More requests than the per-device limit (60 a minute by default). Wait for Retry-After seconds.
+      headers:
+        Retry-After:
+          description: Seconds to wait before trying again.
+          schema:
+            type: integer
+      content:
+        application/vnd.api+json:
+          schema:
+            $ref: '#/components/schemas/Errors'
+          examples:
+            tooMany:
+              summary: 'Over the limit'
+              value:
+                errors:
+                  -
+                    status: '429'
+                    title: 'Too Many Requests'
+                    detail: 'Too Many Attempts.'
+    Unauthorized:
+      description: Missing, invalid or revoked token.
+      content:
+        application/vnd.api+json:
+          schema:
+            $ref: '#/components/schemas/Errors'
+          examples:
+            unauthenticated:
+              summary: 'No valid token'
+              value:
+                errors:
+                  -
+                    status: '401'
+                    title: Unauthorized
+                    detail: Unauthenticated.
+
+  schemas:
+    # ---- IDs ----------------------------------------------------------------------
+    ScreenId:
+      type: string
+      pattern: '^scr_[a-z0-9]{6,}$'
+      examples: ['scr_h67ekc']
+    PlaylistId:
+      type: string
+      pattern: '^pls_[a-z0-9]{6,}$'
+      examples: ['pls_vrlrzb']
+    PlaylistItemId:
+      type: string
+      pattern: '^itm_[a-z0-9]{6,}$'
+      examples: ['itm_lizctk']
+    NewsSourceId:
+      type: string
+      pattern: '^nws_[a-z0-9]{6,}$'
+      examples: ['nws_6vr3d7']
+    AssetId:
+      type: string
+      pattern: '^[0-9a-f]{16}$'
+      examples: ['9c1e04a7d2b35f60']
+    Asset:
+      type: object
+      additionalProperties: false
+      description: A bitmap to fetch from `url` (and cache by `hash`).
+      required: [id, url, format, width, height, hash]
+      properties:
+        id:
+          $ref: '#/components/schemas/AssetId'
+        url:
+          type: string
+          examples: ['/api/v1/assets/9c1e04a7d2b35f60']
+        format:
+          const: rgb565le
+        width:
+          type: integer
+          examples: [40]
+        height:
+          type: integer
+          examples: [40]
+        hash:
+          $ref: '#/components/schemas/AssetId'
+
+    # ---- Shared -------------------------------------------------------------------
+    TemplateKey:
+      type: string
+      enum: [weather.today, weather.forecast, news.headlines]
+    DisplayText:
+      description: Printable ASCII only (the firmware's fonts have nothing else).
+      type: string
+      pattern: '^[\x20-\x7E]*$'
+    Color:
+      type: string
+      pattern: '^#[0-9A-Fa-f]{6}$'
+      examples: ['#FF5A23']
+    UnixTime:
+      type: integer
+      description: Seconds since 1970-01-01 UTC.
+    SelfLinks:
+      type: object
+      required: [self]
+      properties:
+        self:
+          type: string
+
+    Errors:
+      type: object
+      required: [errors]
+      properties:
+        errors:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [status, title, detail]
+            properties:
+              status:
+                type: string
+                examples: ['401']
+              title:
+                type: string
+              detail:
+                type: string
+              source:
+                type: object
+                properties:
+                  pointer:
+                    type: string
+              meta:
+                type: object
+
+    # ---- Screen -------------------------------------------------------------------
+    ScreenAttributes:
+      type: object
+      required: [name, width_px, height_px, timezone, timezone_posix, brightness, clock_24h]
+      properties:
+        name:
+          type: string
+        width_px:
+          type: integer
+          minimum: 8
+        height_px:
+          type: integer
+          minimum: 8
+        timezone:
+          type: string
+          description: IANA time zone.
+          examples: ['America/New_York']
+        timezone_posix:
+          type: [string, 'null']
+          description: The same zone as a POSIX TZ string, for configTzTime().
+          examples: ['EST5EDT,M3.2.0,M11.1.0']
+        brightness:
+          type: integer
+          minimum: 0
+          maximum: 255
+        clock_24h:
+          type: boolean
+    ScreenDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [type, id, attributes]
+          properties:
+            type:
+              const: screens
+            id:
+              $ref: '#/components/schemas/ScreenId'
+            attributes:
+              allOf:
+                - $ref: '#/components/schemas/ScreenAttributes'
+                - type: object
+                  properties:
+                    slug:
+                      type: string
+                    created_at:
+                      type: string
+                      format: date-time
+                    updated_at:
+                      type: string
+                      format: date-time
+            links:
+              $ref: '#/components/schemas/SelfLinks'
+
+    # ---- Playlist -----------------------------------------------------------------
+    PlaylistDocument:
+      type: object
+      required: [data, links]
+      properties:
+        data:
+          oneOf:
+            - $ref: '#/components/schemas/Playlist'
+            - type: 'null'
+        included:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/IncludedScreen'
+              - $ref: '#/components/schemas/PlaylistItem'
+        links:
+          $ref: '#/components/schemas/SelfLinks'
+        meta:
+          type: object
+          properties:
+            reason:
+              type: string
+    Playlist:
+      type: object
+      required: [type, id, attributes, relationships]
+      properties:
+        type:
+          const: playlists
+        id:
+          $ref: '#/components/schemas/PlaylistId'
+        attributes:
+          type: object
+          required: [schema, name, max_stale_s, loop_s]
+          properties:
+            schema:
+              const: 1
+            name:
+              type: string
+            max_stale_s:
+              type: integer
+              description: How old cached slide content may be before the slide is skipped.
+            loop_s:
+              type: integer
+              description: Length of one pass through the items listed.
+        relationships:
+          type: object
+          required: [screen, items]
+          properties:
+            screen:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [type, id]
+                  properties:
+                    type:
+                      const: screens
+                    id:
+                      $ref: '#/components/schemas/ScreenId'
+            items:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  description: In display order.
+                  items:
+                    type: object
+                    required: [type, id]
+                    properties:
+                      type:
+                        const: playlist_items
+                      id:
+                        $ref: '#/components/schemas/PlaylistItemId'
+        links:
+          $ref: '#/components/schemas/SelfLinks'
+    IncludedScreen:
+      type: object
+      required: [type, id, attributes]
+      properties:
+        type:
+          const: screens
+        id:
+          $ref: '#/components/schemas/ScreenId'
+        attributes:
+          $ref: '#/components/schemas/ScreenAttributes'
+    PlaylistItem:
+      type: object
+      required: [type, id, attributes, links]
+      properties:
+        type:
+          const: playlist_items
+        id:
+          $ref: '#/components/schemas/PlaylistItemId'
+        attributes:
+          type: object
+          required: [template, template_version, duration_s, settings]
+          properties:
+            template:
+              $ref: '#/components/schemas/TemplateKey'
+            template_version:
+              type: integer
+              minimum: 1
+            duration_s:
+              type: integer
+              minimum: 1
+              maximum: 3600
+            settings:
+              type: object
+              description: The template's device settings (see docs/templates). Server config is never sent.
+        links:
+          type: object
+          required: [data]
+          properties:
+            data:
+              type: string
+              description: Where to fetch this item's content.
+              examples: ['/api/v1/screen/views/itm_lizctk']
+
+    # ---- Views --------------------------------------------------------------------
+    ViewDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [type, id, attributes]
+          properties:
+            type:
+              const: views
+            id:
+              $ref: '#/components/schemas/PlaylistItemId'
+            attributes:
+              type: object
+              required: [template, template_version, status, generated_at, data_as_of, content]
+              properties:
+                template:
+                  $ref: '#/components/schemas/TemplateKey'
+                template_version:
+                  type: integer
+                status:
+                  type: string
+                  enum: [ok, stale]
+                  description: '"stale" means the source failed and this is older cached data, still worth showing.'
+                generated_at:
+                  $ref: '#/components/schemas/UnixTime'
+                data_as_of:
+                  $ref: '#/components/schemas/UnixTime'
+                content:
+                  oneOf:
+                    - $ref: '#/components/schemas/WeatherTodayContent'
+                    - $ref: '#/components/schemas/WeatherForecastContent'
+                    - $ref: '#/components/schemas/NewsHeadlinesContent'
+            links:
+              $ref: '#/components/schemas/SelfLinks'
+
+    WeatherCondition:
+      type: string
+      enum: [clear, mostly_clear, partly_cloudy, cloudy, fog, drizzle, rain, heavy_rain, freezing_rain, snow, heavy_snow, thunderstorm]
+      description: See docs/templates/weather-conditions.md. Unknown values should be drawn as cloudy.
+    Location:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          allOf:
+            - $ref: '#/components/schemas/DisplayText'
+            - maxLength: 12
+
+    WeatherTodayContent:
+      title: weather.today
+      type: object
+      additionalProperties: false
+      required: [location, units, current, today]
+      properties:
+        location:
+          $ref: '#/components/schemas/Location'
+        units:
+          type: object
+          additionalProperties: false
+          required: [temp, speed, precip]
+          properties:
+            temp:
+              enum: [F, C]
+            speed:
+              enum: [mph, km/h]
+            precip:
+              enum: [in, mm]
+        current:
+          type: object
+          additionalProperties: false
+          required: [temp, feels_like, condition, label, is_day, humidity, wind]
+          properties:
+            temp:
+              type: [integer, 'null']
+            feels_like:
+              type: [integer, 'null']
+            condition:
+              $ref: '#/components/schemas/WeatherCondition'
+            label:
+              allOf:
+                - $ref: '#/components/schemas/DisplayText'
+                - maxLength: 16
+            is_day:
+              type: boolean
+            humidity:
+              type: [integer, 'null']
+              minimum: 0
+              maximum: 100
+            wind:
+              type: object
+              additionalProperties: false
+              required: [speed, gust, dir]
+              properties:
+                speed:
+                  type: [integer, 'null']
+                gust:
+                  type: [integer, 'null']
+                dir:
+                  enum: [N, NE, E, SE, S, SW, W, NW]
+        today:
+          type: object
+          additionalProperties: false
+          required: [date, high, low, precip_chance, precip_total, uv_index, sunrise, sunset]
+          properties:
+            date:
+              type: string
+              format: date
+            high:
+              type: [integer, 'null']
+            low:
+              type: [integer, 'null']
+            precip_chance:
+              type: [integer, 'null']
+            precip_total:
+              type: [number, 'null']
+            uv_index:
+              type: [integer, 'null']
+            sunrise:
+              type: string
+              examples: ['7:34AM', '07:34']
+            sunset:
+              type: string
+              examples: ['5:16PM', '17:16']
+
+    WeatherForecastContent:
+      title: weather.forecast
+      type: object
+      additionalProperties: false
+      required: [location, units, days]
+      properties:
+        location:
+          $ref: '#/components/schemas/Location'
+        units:
+          type: object
+          additionalProperties: false
+          required: [temp]
+          properties:
+            temp:
+              enum: [F, C]
+        days:
+          type: array
+          minItems: 1
+          maxItems: 7
+          items:
+            type: object
+            additionalProperties: false
+            required: [date, label, is_today, condition, high, low, precip_chance]
+            properties:
+              date:
+                type: string
+                format: date
+              label:
+                allOf:
+                  - $ref: '#/components/schemas/DisplayText'
+                  - maxLength: 5
+              is_today:
+                type: boolean
+              condition:
+                $ref: '#/components/schemas/WeatherCondition'
+              high:
+                type: [integer, 'null']
+              low:
+                type: [integer, 'null']
+              precip_chance:
+                type: integer
+                minimum: 0
+                maximum: 100
+
+    NewsHeadlinesContent:
+      title: news.headlines
+      type: object
+      additionalProperties: false
+      required: [sources, headlines]
+      properties:
+        sources:
+          type: object
+          description: The sources used by these headlines, keyed by news source ID.
+          additionalProperties:
+            type: object
+            additionalProperties: false
+            required: [name, accent, logo]
+            properties:
+              name:
+                allOf:
+                  - $ref: '#/components/schemas/DisplayText'
+                  - maxLength: 24
+              accent:
+                $ref: '#/components/schemas/Color'
+              logo:
+                description: The source's logo (40 × 40 unless the server is configured otherwise), or null if it has none.
+                oneOf:
+                  - $ref: '#/components/schemas/Asset'
+                  - type: 'null'
+        headlines:
+          type: array
+          minItems: 1
+          description: In display order. The display_s values add up to the item's duration_s.
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, source, title, published_at, position, display_s]
+            properties:
+              id:
+                type: string
+              source:
+                $ref: '#/components/schemas/NewsSourceId'
+              title:
+                allOf:
+                  - $ref: '#/components/schemas/DisplayText'
+                  - maxLength: 200
+              published_at:
+                oneOf:
+                  - $ref: '#/components/schemas/UnixTime'
+                  - type: 'null'
+              position:
+                type: object
+                additionalProperties: false
+                required: [index, total]
+                properties:
+                  index:
+                    type: integer
+                    minimum: 1
+                  total:
+                    type: integer
+                    minimum: 1
+              display_s:
+                type: integer
+                minimum: 1

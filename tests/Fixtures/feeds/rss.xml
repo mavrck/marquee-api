@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Example News</title>
+    <link>https://news.example.com/</link>
+    <description>Latest &amp; greatest &lt;b&gt;stories&lt;/b&gt;</description>
+    <image><url>https://news.example.com/logo.png</url><title>Example News</title><link>https://news.example.com/</link></image>
+    <item>
+      <title>City council approves new park</title>
+      <link>https://news.example.com/park</link>
+      <guid>park-2026</guid>
+      <pubDate>Fri, 27 Nov 2026 15:04:05 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Storms expected &#8220;through the weekend&#8221;]]></title>
+      <link>https://news.example.com/storms</link>
+      <guid>storms-2026</guid>
+      <pubDate>Fri, 27 Nov 2026 12:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>   </title>
+      <link>https://news.example.com/untitled</link>
+    </item>
+  </channel>
+</rss>

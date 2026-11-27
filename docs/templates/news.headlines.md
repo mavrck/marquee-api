@@ -71,18 +71,20 @@ The server can also fetch over HTTPS without the memory tricks the firmware need
 
 ## Data
 
+Returned as the `content` attribute of the view resource (see [View data](../api.md#view-data-planned)).
+
 ```json
 {
   "sources": {
     "ars": {
       "name": "Ars Technica",
       "accent": "#FF5A23",
-      "logo": { "id": "logo-ars-40", "url": "/v1/assets/logo-ars-40?h=9c1e04", "format": "rgb565le", "width": 40, "height": 40, "hash": "9c1e04" }
+      "logo": { "id": "logo-ars-40", "url": "/api/v1/assets/logo-ars-40?h=9c1e04", "format": "rgb565le", "width": 40, "height": 40, "hash": "9c1e04" }
     },
     "cbs": {
       "name": "CBS News",
       "accent": "#5AA0FF",
-      "logo": { "id": "logo-cbs-40", "url": "/v1/assets/logo-cbs-40?h=77b2a1", "format": "rgb565le", "width": 40, "height": 40, "hash": "77b2a1" }
+      "logo": { "id": "logo-cbs-40", "url": "/api/v1/assets/logo-cbs-40?h=77b2a1", "format": "rgb565le", "width": 40, "height": 40, "hash": "77b2a1" }
     }
   },
   "headlines": [
@@ -98,7 +100,7 @@ The server can also fetch over HTTPS without the memory tricks the firmware need
 | `sources` | object keyed by source id | Only sources that appear in `headlines` |
 | `sources.*.name` | string ≤ 24 | |
 | `sources.*.accent` | color | Timer bar and age text |
-| `sources.*.logo` | asset | See [Assets](../api.md#assets). 40 × 40 in v1. |
+| `sources.*.logo` | asset | See [Assets](../api.md#assets). 40 × 40 by default (`MARQUEE_LOGO_WIDTH`/`MARQUEE_LOGO_HEIGHT`); use the reference's `width` and `height`. |
 | `headlines` | array | In display order |
 | `headlines[].id` | string | Stable per article (a hash of its link) |
 | `headlines[].source` | string | Key into `sources` |

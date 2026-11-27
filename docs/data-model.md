@@ -1,0 +1,171 @@
+# Data model
+
+Draft 0.2, 2026-11-27. Built in `app/Models`, `app/Templates` and `app/Services`.
+
+```
+User ─┬─< Screen ─┬─< Device              (physical displays; each has its own API token)
+      │           └── Playlist            (screen.playlist_id; one playlist can run on many screens)
+      ├─< Playlist ─< PlaylistItem >─ Slide   (item = position + duration_s)
+      ├─< Slide         (template key + version + settings JSON)
+      └─< NewsSource    (feed URL, logo, accent color; news slides pick from these)
+
+Template  (defined in code, not the database: app/Templates)
+```
+
+Everything belongs to a user and is private to that user (decided 2026-11-27; sharing
+through teams or households could be added later). Ownership is checked in the
+services: a screen can only show its owner's playlist, and a playlist can only hold its
+owner's slides.
+
+## Public IDs
+
+Screens, devices, playlists, playlist items, slides and news sources each have a short
+public ID: a type prefix plus at least 6 lowercase letters and digits.
+
+| Model | Example |
+|---|---|
+| Screen | `scr_h67ekc` |
+| Device | `dev_iody0g` |
+| Playlist | `pls_vrlrzb` |
+| Playlist item | `itm_lizctk` |
+| Slide | `sld_u5tqa8` |
+| News source | `nws_6vr3d7` |
+
+Public IDs are used everywhere an ID is visible: the JSON:API `id`, web UI URLs (they're
+the route key) and artisan command arguments. The integer primary key stays internal
+and is still what foreign keys use.
+
+They're encoded from the integer key with [Sqids](https://sqids.org) through
+`red-explosion/laravel-sqids`, so nothing extra is stored (`App\Models\Concerns\HasPublicId`,
+`config/sqids.php`):
+
+- Each model shuffles the alphabet differently, so screen 1 and device 1 get different IDs.
+- A public ID with the wrong prefix matches nothing (a `dev_…` ID where a screen is expected).
+- The shuffle comes from `SQIDS_SHUFFLE_KEY`. Changing it changes every public ID, so
+  set it once per environment and leave it.
+- Sqids make IDs hard to read at a glance, but they can be decoded. They aren't a
+  security boundary: device tokens and ownership checks are.
+
+## Objects
+
+| Object | What it is | Key fields |
+|---|---|---|
+| **User** | An account that signs in to the web UI | name, email, password |
+| **Screen** | What gets shown: the logical display configuration | user, name, slug (unique per user), `width_px`, `height_px`, timezone, brightness, `clock_24h`, playlist |
+| **Device** | One physical display (a Matrix Portal and its panels). Several devices can show the same screen. | screen, name, API token |
+| **Playlist** | An ordered rotation of slides | user, name |
+| **PlaylistItem** | A slide's place in a playlist | playlist, slide, position, `duration_s` |
+| **Slide** | A template filled in with settings, saved for reuse, such as "Cincinnati weather today" | user, name, template, `template_version`, settings (JSON) |
+| **NewsSource** | An RSS, Atom or JSON Feed subscription with its branding | user, name, `feed_url`, `site_url`, `description`, `logo_path`, `accent_color` |
+| **Template** | A layout the firmware can draw. Code, not data. | key, name, version, supported sizes, default settings, settings rules, which settings go to the device |
+
+### Screen and Device
+
+A **screen** is the configuration; a **device** is the hardware. The API token belongs to
+the device. When a device calls the API, the API looks up its screen, so every device on
+a screen gets the same content. One device's token can be replaced without affecting the
+others.
+
+In the web UI, devices are managed on their screen's page. Adding a device or rotating
+its token returns the new token as JSON, shown once in a dialog; it's never put in the
+session. Removing a device (or its screen) deletes its tokens explicitly, because
+Sanctum's token table points at devices without a database foreign key.
+
+### Slide and Template
+
+A slide stores the template **key** (such as `weather.today`) and the template
+**version** it was created with, plus its settings. `SlideService` merges the settings
+over the template's defaults (lists replace the default list; nested objects merge key by
+key), validates them against the template's rules, and drops unknown keys.
+
+In the web UI, a slide is created by picking a template, then filling in that template's
+settings form (one Vue component per template in `Components/Organisms/SlideSettings`).
+Validation errors come back keyed `settings.<field>` so each lands next to its input.
+Templates can translate settings for the web UI: the news template stores news sources
+by database ID but shows and accepts public IDs (`presentSettings()` /
+`normalizeInput()`). Each template also provides a description for the picker, a
+one-line summary of a slide's settings for lists, and readable field names for
+validation messages.
+
+Each template lists which of its settings are **device settings** (sent to the screen in
+the playlist, such as colors and animation). The rest is **server config** (location,
+feed choices, timing rules) and stays on the server.
+
+| Template | Sizes | Settings rules |
+|---|---|---|
+| `weather.today` | 256 × 64 | [weather.today.md](templates/weather.today.md) |
+| `weather.forecast` | 256 × 64 | [weather.forecast.md](templates/weather.forecast.md) |
+| `news.headlines` | 256 × 64 | [news.headlines.md](templates/news.headlines.md) |
+
+### NewsSource
+
+A news source is a feed subscription. Adding one fetches the URL first and only saves
+it if it's a working feed (RSS 2.0, RSS 1.0/RDF, Atom or JSON Feed, parsed with
+`php-feed-io/feed-io`). A site's homepage works too: Marquee follows its
+`<link rel="alternate" type="application/rss+xml">` to the feed. The name defaults to
+the feed's title. A source can't be deleted while news slides use it.
+
+Feeds are fetched by `App\Support\Http\SafeHttpClient`, which refuses anything that
+isn't a public `http`/`https` address (private, loopback, link-local and cloud metadata
+ranges; checked after DNS and on every redirect; connection pinned to the checked
+address), uses short timeouts and a size limit, and identifies itself with the
+`User-Agent` in `config('marquee.user_agent')`.
+
+Headlines are collected every ten minutes (`news:collect` queues a `CollectNewsSource`
+job per source, which runs `NewsCollector`) into the
+**NewsItem** table: one row per story, keyed by a hash of its guid, with the title
+already cleaned to ASCII, its link, publish date and when it was first seen. The newest
+100 per source are kept. Each source records its validators (`etag`, `last_modified`)
+and fetch status (`last_fetched_at`, `last_succeeded_at`, `last_error`,
+`failure_count`).
+
+A source's logo (`logo_path` for the original, `logo_hash` for the converted RGB565
+bitmap and PNG preview, 40 × 40 by default per `config('marquee.logos')`; `logo_source` for where it came from) is looked for when
+the source is added: the feed's image, then the website's icons (`feed` / `site`). The
+user can override it with an upload or an image URL (`upload` / `url`), which automatic
+lookups never replace (`NewsSourceLogos`, `LogoConverter`). `logo_black_level` turns
+pixels at or below that brightness (0–255) pure black, for logos on a dark square;
+`logo_checked_at` is when the weekly `logo:find` last looked for an automatic logo.
+
+### Playlist and PlaylistItem
+
+A playlist is a list of items, each pointing to a slide with a position and a duration.
+The web UI edits a playlist in the browser and saves the name and the whole ordered list
+at once (`PlaylistService::update()`): existing items are kept by their public ID, new
+ones are created, missing ones are removed, and positions follow the list order. Every
+item is checked first (the slide is the owner's, every screen using the playlist can
+show it, and the duration is 1–3600 seconds), and errors are keyed `items.<index>.<field>`,
+so nothing is saved unless the whole list is valid.
+The same slide can appear in several playlists, or several times in one. A screen
+shows one playlist, and one playlist can run on many screens.
+
+## Rules
+
+| Rule | Where |
+|---|---|
+| A screen can only be given its owner's playlist | `ScreenService::assignPlaylist` |
+| Every slide in a screen's playlist must support the screen's size | `ScreenService::assignPlaylist` and `PlaylistService::appendSlide` |
+| A playlist can only hold its owner's slides | `PlaylistService::appendSlide` |
+| Durations are 1–3600 seconds | `PlaylistService::appendSlide` |
+| A news slide can only use its owner's news sources | `NewsHeadlinesTemplate::rules` |
+| A news source must be a working feed | `NewsSourceService` (via `FeedLookupService`) |
+| A news source can't be deleted while slides use it | `NewsSourceService::delete` |
+| Slide settings must pass the template's rules | `SlideService` |
+
+## What happens on delete
+
+| Deleted | Effect |
+|---|---|
+| User | Everything they own is deleted |
+| Screen | Its devices (and their tokens) are deleted |
+| Playlist | Its items are deleted; screens using it are left with no playlist |
+| Slide | It's removed from every playlist |
+
+## Not decided yet
+
+- Schedules: different playlists by time of day or day of week.
+- Whether a slide could override its duration per playlist (today the duration lives on the
+  playlist item, so it already can).
+- How the news `rotation: continue` position is tracked when several devices share a
+  screen. Keeping devices in step probably means choosing headlines by time slot, not by
+  each device's own request history.

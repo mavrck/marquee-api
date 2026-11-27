@@ -4,9 +4,9 @@ A REST API that drives the 256 × 64 LED matrix display (four 64×64 HUB75 panel
 Adafruit Matrix Portal S3; firmware lives in `~/Projects/MatrixTest`).
 
 The API decides **what** the display shows, **for how long**, and **with what data**. The
-display is a thin client: it fetches a playlist, shows each view in turn, and repeats.
+display is a thin client: it fetches a playlist, shows each slide in turn, and repeats.
 
-**Status:** planning (draft 0.1, 2026-11-27). No code yet.
+**Status:** the web UI manages everything: screens and their devices, playlists, slides and news sources. Next is the API the displays call (`/api/v1/screen/playlist` and the slide data behind it).
 
 ```
    Open-Meteo        RSS feeds        (later: calendar, to-dos, monitoring...)
@@ -15,8 +15,8 @@ display is a thin client: it fetches a playlist, shows each view in turn, and re
    +-----------------------------------------+
    | marquee-api                             |
    |   collectors  -> cache                  |  scheduled fetches, cleanup, rounding
-   |   views + playlists (server config)     |  what to show, in what order, how long
-   |   REST  /v1/displays/{display}/...      |
+   |   slides + playlists (server config)    |  what to show, in what order, how long
+   |   REST  /api/v1/screen/...   (JSON:API) |
    +-----------------------------------------+
                         | JSON over Wi-Fi
                         v
@@ -26,11 +26,97 @@ display is a thin client: it fetches a playlist, shows each view in turn, and re
    +-----------------------------------------+
 ```
 
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Back end | Laravel 13, PHP 8.5 (required), MySQL 8.4 (local via Sail) |
+| API | `/api/v1`, [JSON:API](https://jsonapi.org) via Laravel's `JsonApiResource`, Sanctum bearer tokens (one per device) |
+| Web UI auth | Fortify: email + password, password reset. Registration is off. |
+| Web UI | Inertia 3 + Vue 3 (Options API, TypeScript strict), FormKit (open-source) for forms, native `<dialog>` for modals. Atomic Design components with BEM scoped styles. Mobile-first CSS in cascade layers with oklch design tokens (`resources/css`). No Tailwind. |
+| API docs | Spec-first [OpenAPI 3.1](openapi/openapi.yaml), enforced in tests by [Spectator](https://github.com/hotmeteor/spectator), published at `/docs` with [Scalar](https://scalar.com) (telemetry and promotions off), plus a Postman collection built from the spec |
+| Feeds | `php-feed-io/feed-io` behind an SSRF-safe fetcher (`App\Support\Http\SafeHttpClient`) using PHP 8.5's WHATWG URL parser |
+| Tests / style | PHPUnit (against MySQL in Sail; no network: fake DNS and `Http::preventStrayRequests()`), Pint (Laravel preset + `declare(strict_types=1)`), `vue-tsc` |
+
+## Development
+
+Runs locally with [Laravel Sail](https://laravel.com/docs/sail) (Docker): PHP 8.5, MySQL 8.4 and Mailpit.
+Vite runs on your Mac, not in the container.
+
+```sh
+composer install && npm install
+cp .env.example .env
+./vendor/bin/sail up -d              # start PHP, MySQL and Mailpit
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate --seed   # test@example.com / password, with a demo screen, device and playlist
+npm run dev                          # Vite with hot reload
+```
+
+| URL | What |
+|---|---|
+| http://localhost:8080 | The app (web UI and `/api`) |
+| http://localhost:8026 | Mailpit: catches outgoing email, such as password resets |
+| http://localhost:8080/docs | Public API reference, the OpenAPI spec, and the Postman collection |
+
+The `scheduler` container runs Laravel's scheduler (`news:collect` every ten minutes), and
+the `queue` container runs the jobs it queues. In production, use the usual cron entry
+(`* * * * * php artisan schedule:run`) and keep `php artisan queue:work` running under a
+process manager such as Supervisor.
+| `localhost:3307` | MySQL, for a database client (user `sail`, password `password`, database `marquee`) |
+
+The ports differ from Sail's defaults so this project can run alongside other Sail
+projects. They're set in `.env` (`APP_PORT`, `FORWARD_DB_PORT`, …).
+
+Run `artisan` through Sail, because the database host `mysql` only exists inside Docker.
+A shell alias helps: `alias sail='sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'`.
+
+| Command | What it does |
+|---|---|
+| `sail artisan user:create` | Create a web UI account (prompts for the password) |
+| *(also in the web UI)* `sail artisan screen:create "Office" --user=you@example.com --device="Office wall"` | Create a screen and its first device, and print the device's API token (shown once). 256 × 64 by default; also `--width`, `--height`, `--timezone`. Leave out `--device` to create only the screen. |
+| `sail artisan device:create scr_h67ekc "Kitchen"` | Add another physical display to a screen (by its public ID) and print its token |
+| `sail artisan device:rotate-token dev_iody0g` | Replace a device's token, revoking the old one |
+| `sail artisan test` | Run the test suite (uses a separate `testing` MySQL database, so run it through Sail) |
+| `sail down` | Stop the containers (data stays in the `sail-mysql` volume) |
+| `./vendor/bin/pint` | Format PHP |
+| `npm run typecheck` / `npm run build` | Type-check / build the front end (the build also generates the Postman collection) |
+| `npm run docs:postman` | Regenerate the Postman collection from `openapi/openapi.yaml` |
+| `sail artisan logo:find` | Look again for logos found automatically (weekly on the scheduler; user-chosen logos are left alone) |
+| `sail artisan logo:convert` | Re-convert logos after changing `MARQUEE_LOGO_WIDTH`/`MARQUEE_LOGO_HEIGHT` |
+| `sail artisan news:collect` | Queue a refresh of every news source (`--sync` to fetch in-process, `--source=nws_…` for one, `--force` to include failing feeds) |
+
+Try the API with a device's token:
+
+```sh
+curl -H "Authorization: Bearer <token>" -H "Accept: application/vnd.api+json" http://localhost:8080/api/v1/screen
+```
+
+A device on your network reaches the API at `http://<your Mac's LAN IP>:8080/api/v1/...`.
+
+### Where things live
+
+```
+app/Http/Controllers/Api/V1/   API controllers (thin)
+app/Http/Resources/            JSON:API resources
+app/Exceptions/                JSON:API error rendering for /api routes
+app/Services/                  business logic (ownership and compatibility rules live here)
+app/Templates/                 the template catalog: sizes, defaults, settings rules
+app/Console/Commands/          app:* commands
+resources/js/Pages/            Inertia pages
+resources/js/Components/       Atoms / Molecules / Organisms / Templates
+resources/css/                 design tokens and base styles only
+```
+
+## Roadmap
+
+What's done and what's next: [ROADMAP.md](ROADMAP.md).
+
 ## Documents
 
 | Doc | What it covers |
 |---|---|
-| [docs/api.md](docs/api.md) | Principles, concepts, conventions, endpoints, the playlist, timing rules, device behavior |
+| [docs/data-model.md](docs/data-model.md) | Screens, devices, slides, playlists, templates and news sources, their public IDs, and the rules between them |
+| [docs/api.md](docs/api.md) | Principles, conventions, endpoints, the playlist, timing rules, device behavior |
 | [docs/templates/weather.today.md](docs/templates/weather.today.md) | Today's weather: current conditions, high/low, sunrise/sunset, wind, humidity |
 | [docs/templates/weather.forecast.md](docs/templates/weather.forecast.md) | 5- or 7-day forecast |
 | [docs/templates/news.headlines.md](docs/templates/news.headlines.md) | Headlines from one or more sources, with logos and per-headline timing |

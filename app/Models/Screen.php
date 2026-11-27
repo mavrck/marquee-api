@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Models\Concerns\HasPublicId;
+use Database\Factories\ScreenFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * What a display shows: its size, time zone and playlist.
+ *
+ * A screen is the logical configuration. The physical displays that show it are its
+ * devices, each with its own API token. Every device on a screen shows the same thing.
+ */
+#[Fillable(['name', 'slug', 'width_px', 'height_px', 'timezone', 'brightness', 'clock_24h'])]
+final class Screen extends Model
+{
+    /** @use HasFactory<ScreenFactory> */
+    use HasFactory, HasPublicId;
+
+    /**
+     * Public ID prefix, as in "scr_k3j9mq".
+     */
+    protected string $sqidPrefix = 'scr';
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<Playlist, $this>
+     */
+    public function playlist(): BelongsTo
+    {
+        return $this->belongsTo(Playlist::class);
+    }
+
+    /**
+     * @return HasMany<Device, $this>
+     */
+    public function devices(): HasMany
+    {
+        return $this->hasMany(Device::class);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'width_px' => 'integer',
+            'height_px' => 'integer',
+            'brightness' => 'integer',
+            'clock_24h' => 'boolean',
+        ];
+    }
+}

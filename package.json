@@ -1,0 +1,33 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build && npm run docs:postman",
+        "dev": "vite",
+        "typecheck": "vue-tsc --noEmit",
+        "docs:postman": "node scripts/build-postman.mjs"
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.11",
+        "@types/sortablejs": "^1.15.9",
+        "@vitejs/plugin-vue": "^6.0.11",
+        "concurrently": "^10.0.3",
+        "laravel-vite-plugin": "^3.1",
+        "openapi-to-postmanv2": "^6.4.5",
+        "typescript": "^5.9.3",
+        "vite": "^8.0.0",
+        "vue-tsc": "^3.3.14",
+        "yaml": "^2.9.1"
+    },
+    "optionalDependencies": {
+        "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "@formkit/vue": "^2.10.0",
+        "@inertiajs/vue3": "^3.11.0",
+        "@scalar/api-reference": "^1.85.0",
+        "sortablejs": "^1.15.7",
+        "vue": "^3.5.46"
+    }
+}

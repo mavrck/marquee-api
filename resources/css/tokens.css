@@ -1,0 +1,93 @@
+/*
+ * Design tokens. Neutral defaults for now; the branding pass changes values here.
+ *
+ * - Palette: raw colors (oklch). Components never use these directly.
+ * - Semantic: what a color is for (surface, text, border, primary, danger...).
+ *   Components only use these, so a theme only has to remap them.
+ */
+:root {
+    color-scheme: light;
+
+    /* Palette */
+    --palette-neutral-0: oklch(100% 0 0);
+    --palette-neutral-50: oklch(98% 0.003 95);
+    --palette-neutral-100: oklch(96.5% 0.004 95);
+    --palette-neutral-200: oklch(91% 0.006 95);
+    --palette-neutral-300: oklch(84% 0.008 95);
+    --palette-neutral-500: oklch(55% 0.01 95);
+    --palette-neutral-700: oklch(37% 0.01 95);
+    --palette-neutral-900: oklch(21% 0.006 95);
+    --palette-amber-500: oklch(78% 0.16 75);
+    --palette-amber-100: oklch(95% 0.05 85);
+    --palette-green-600: oklch(52% 0.13 150);
+    --palette-green-100: oklch(95% 0.04 150);
+    --palette-red-600: oklch(55% 0.19 28);
+    --palette-red-100: oklch(95% 0.03 28);
+    --palette-blue-600: oklch(55% 0.16 260);
+
+    /* Semantic colors */
+    --color-background: var(--palette-neutral-100);
+    --color-surface: var(--palette-neutral-0);
+    --color-surface-sunken: var(--palette-neutral-50);
+    --color-border: var(--palette-neutral-200);
+    --color-border-strong: var(--palette-neutral-300);
+    --color-text: var(--palette-neutral-900);
+    --color-text-muted: var(--palette-neutral-500);
+    --color-text-inverse: var(--palette-neutral-0);
+    --color-primary: var(--palette-neutral-900);
+    --color-primary-hover: var(--palette-neutral-700);
+    --color-accent: var(--palette-amber-500);
+    --color-accent-surface: var(--palette-amber-100);
+    --color-success: var(--palette-green-600);
+    --color-success-surface: var(--palette-green-100);
+    --color-danger: var(--palette-red-600);
+    --color-danger-surface: var(--palette-red-100);
+    --color-error: var(--color-danger);
+    --color-focus: var(--palette-blue-600);
+    --color-backdrop: oklch(21% 0.006 95 / 45%);
+
+    /* Typography: sizes grow slightly with the viewport between phone and desktop. */
+    --font-family-base: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-family-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+    --font-size-xl: clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem);
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --line-height-tight: 1.25;
+    --line-height-base: 1.5;
+
+    /* Spacing */
+    --spacing-2xs: 0.25rem;
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 0.75rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    /* Page gutters: tighter on phones. */
+    --spacing-gutter: clamp(1rem, 0.5rem + 2vw, 2rem);
+
+    /* Shape and depth */
+    --border-width: 1px;
+    --border-radius-sm: 0.25rem;
+    --border-radius: 0.5rem;
+    --border-radius-lg: 0.75rem;
+    --border-radius-pill: 999px;
+    --shadow-sm: 0 1px 2px oklch(0% 0 0 / 6%);
+    --shadow-md: 0 4px 16px oklch(0% 0 0 / 8%);
+    --shadow-lg: 0 12px 40px oklch(0% 0 0 / 18%);
+
+    /* Motion */
+    --transition-fast: 120ms ease;
+    --transition-base: 200ms ease;
+
+    /* Layout */
+    --layout-max-width: 90rem;
+    --layout-narrow-width: 26rem;
+    --layout-form-width: 40rem;
+    --tap-target: 2.75rem;
+}

@@ -1,0 +1,179 @@
+/*
+ * FormKit inputs (the free, open-source @formkit/vue). FormKit renders a fixed
+ * structure with .formkit-* classes and data attributes; this styles that structure
+ * once for every form. See https://formkit.com/essentials/styling
+ */
+.formkit-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.formkit-outer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+    min-inline-size: 0;
+}
+
+.formkit-label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+.formkit-inner {
+    display: flex;
+    align-items: center;
+}
+
+.formkit-input:is(input, select, textarea):not([type='checkbox'], [type='radio'], [type='color']) {
+    inline-size: 100%;
+    min-block-size: var(--tap-target);
+    padding-inline: var(--spacing-sm);
+    padding-block: var(--spacing-xs);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--border-radius);
+    background-color: var(--color-surface);
+    transition: border-color var(--transition-fast);
+
+    &:hover {
+        border-color: var(--color-text-muted);
+    }
+
+    &:focus-visible {
+        border-color: var(--color-focus);
+    }
+}
+
+.formkit-input[type='color'] {
+    inline-size: var(--tap-target);
+    block-size: var(--tap-target);
+    padding: var(--spacing-2xs);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--border-radius);
+    background-color: var(--color-surface);
+    cursor: pointer;
+}
+
+.formkit-outer[data-invalid] .formkit-input,
+.formkit-outer[data-errors] .formkit-input {
+    border-color: var(--color-error);
+}
+
+.formkit-help {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.formkit-messages {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.formkit-message {
+    color: var(--color-error);
+    font-size: var(--font-size-sm);
+}
+
+/* Checkbox and radio inputs, single or as a list of options. */
+.formkit-fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.formkit-legend {
+    margin-block-end: var(--spacing-2xs);
+    padding: 0;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+.formkit-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+:is([data-type='checkbox'], [data-type='radio']) .formkit-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-block-size: var(--tap-target);
+    cursor: pointer;
+
+    & .formkit-label {
+        font-weight: var(--font-weight-regular);
+        cursor: pointer;
+    }
+}
+
+:is([data-type='checkbox'], [data-type='radio']) .formkit-inner {
+    flex-shrink: 0;
+}
+
+.formkit-input:is([type='checkbox'], [type='radio']) {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin: 0;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+/* The default (unthemed) FormKit markup includes an empty decorator span. */
+.formkit-decorator {
+    display: none;
+}
+
+.formkit-option .formkit-help,
+[data-type='checkbox'] > .formkit-help {
+    margin-inline-start: calc(1.125rem + var(--spacing-xs));
+}
+
+.formkit-input[type='range'] {
+    inline-size: 100%;
+    min-block-size: var(--tap-target);
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+select.formkit-input {
+    appearance: auto;
+}
+
+/*
+ * File inputs: the browser's own picker shows the chosen file, so FormKit's duplicate
+ * file list and "No file chosen" text are hidden.
+ */
+[data-type='file'] :is(.formkit-file-list, .formkit-no-files, .formkit-file-remove) {
+    display: none;
+}
+
+.formkit-input[type='file'] {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+
+    &::file-selector-button {
+        min-block-size: var(--tap-target);
+        margin-inline-end: var(--spacing-sm);
+        padding: var(--spacing-xs) var(--spacing-md);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--border-radius);
+        background-color: var(--color-surface);
+        color: var(--color-text);
+        font: inherit;
+        font-weight: var(--font-weight-medium);
+        cursor: pointer;
+    }
+
+    &::file-selector-button:hover {
+        border-color: var(--color-text-muted);
+    }
+}

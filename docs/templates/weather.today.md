@@ -7,7 +7,7 @@ prototype.
 
 ```
 +-------------+----------------------+--------------------------+
-|  animated   |                      | BATAVIA           7:05PM |  location + live clock
+|  animated   |                      | CINCINNATI        7:05PM |  location + live clock
 |   weather   |         55°          | Clear                    |  condition label
 |    icon     |                      | Feels 50°                |  <- rotating detail line
 |             |      H69°  L36°      | Wind E 4mph              |
@@ -24,7 +24,7 @@ prototype.
 
 | Key | Example | Notes |
 |---|---|---|
-| `location` | `{ "name": "BATAVIA", "lat": 39.0770, "lon": -84.1769 }` | `name` is shown as written |
+| `location` | `{ "name": "CINCINNATI", "latitude": 39.1015, "longitude": -84.5125 }` | `name` is shown as written |
 | `units` | `"imperial"` | or `"metric"` |
 | `provider` | `"open_meteo"` | Free, no key; already used by the prototype |
 | `refresh_s` | `600` | How often the collector calls the provider |
@@ -42,9 +42,11 @@ prototype.
 
 ## Data
 
+Returned as the `content` attribute of the view resource (see [View data](../api.md#view-data-planned)).
+
 ```json
 {
-  "location": { "name": "BATAVIA" },
+  "location": { "name": "CINCINNATI" },
   "units": { "temp": "F", "speed": "mph", "precip": "in" },
   "current": {
     "temp": 55,

@@ -21,12 +21,15 @@ Draft 0.1, 2026-11-27.
 
 ## Concepts
 
+See [data-model.md](data-model.md) for the full model. In short:
+
 | Term | Meaning | Example |
 |---|---|---|
-| **Display** | One physical display, identified by an id. Has a time zone, brightness and a playlist. | `office` |
-| **Template** | A renderer built into the firmware. Named `family.variant`, with an integer version. | `weather.today@1` |
-| **View** | A configured instance of a template on the server. Holds **server config** (location, feed URLs, timing rules) that is never sent to the device. | "Batavia weather today" |
-| **Playlist item** | A view placed in a display's rotation, with a duration and **device settings** (presentation only). | weather.today, 30 s |
+| **Screen** | What a display shows: size, time zone and playlist. | "Office", 256 × 64 |
+| **Device** | One physical display. It belongs to a screen and has its own API token. Several devices can show the same screen. | "Office wall" |
+| **Template** | A layout built into the firmware. Named `family.variant`, with an integer version. Defined in code. | `weather.today@1` |
+| **Slide** | A template filled in with settings, saved for reuse. Holds **server config** (location, feeds, timing rules) that is never sent to the device, plus **device settings** that are. | "Cincinnati weather today" |
+| **Playlist** | An ordered list of slides, each with a duration. | "Everyday" |
 
 Every template doc separates **server config** (used by the API to collect and shape
 data) from **device settings** (sent in the playlist and used by the firmware to draw).
@@ -35,8 +38,8 @@ data) from **device settings** (sent in the playlist and used by the firmware to
 
 ```
 forever:
-    playlist = GET /v1/displays/{display}/playlist      # on failure: keep the last good one
-    data[0]  = GET <items[0].data_url>
+    playlist = GET /api/v1/screen/playlist             # on failure: keep the last good one
+    data[0]  = GET <items[0].links.data>
     for each item i in playlist.items:
         show item i for item.duration_s, using data[i]
         meanwhile, in the background, fetch data[i+1]  # (the last item prefetches nothing;
@@ -56,7 +59,18 @@ forever:
 
 ## Conventions
 
-- JSON, UTF-8, `snake_case` keys.
+- **[JSON:API](https://jsonapi.org/format/).** Responses are JSON:API documents with
+  `Content-Type: application/vnd.api+json`. Each resource object has `type`, `id`,
+  `attributes` and, where needed, `relationships`, `links` and `meta`. They're built with
+  Laravel's built-in `JsonApiResource`.
+- Resource `type`s are plural snake_case (`screens`, `playlist_items`), following
+  Laravel's default naming.
+- Resource `id`s are public IDs such as `scr_h67ekc` (see
+  [data-model.md](data-model.md#public-ids)), never the database's integer keys.
+- Attribute names are `snake_case`. JSON:API recommends camelCase but doesn't require it,
+  and snake_case matches Laravel and the firmware.
+- Errors are JSON:API error objects (see [Errors](#errors)).
+- UTF-8.
 - **Text is printable ASCII** (0x20–0x7E). The firmware fonts are ASCII-only, so the
   server converts curly quotes, dashes, accented letters and HTML entities. Each template
   lists maximum lengths.
@@ -75,60 +89,119 @@ forever:
 
 | Header | Purpose |
 |---|---|
-| `Authorization: Bearer <token>` | One token per display |
-| `X-Matrix-Firmware: 0.3.0` | Firmware version, for logs |
+| `Authorization: Bearer <token>` | Each device has its own token: a Sanctum token owned by the `Device` model. The token identifies the device and therefore its screen, so URLs don't include an id. Create one with `screen:create --device=…` or `device:create`, and replace one with `device:rotate-token`. |
+| `Accept: application/vnd.api+json` | Recommended. API errors come back as JSON:API either way. |
 | `X-Matrix-Templates: weather.today@1, weather.forecast@1, news.headlines@1` | Templates this firmware can draw. The server leaves out other items. |
 | `If-None-Match: "<etag>"` | The server answers `304 Not Modified` when nothing changed, which saves parsing |
 
+The API accepts bearer tokens only. A signed-in web session can't call it.
+
 ## Endpoints
 
-| Method and path | Returns |
-|---|---|
-| `GET /v1/displays/{display}/playlist` | The rotation: which items, in what order, for how long, with device settings |
-| `GET /v1/displays/{display}/views/{item_id}` | Data for one playlist item |
-| `GET /v1/assets/{asset_id}` | A binary asset (a logo bitmap) |
+All API routes are under `/api`, versioned as `/api/v1`.
 
-Endpoints for editing views and playlists (an admin UI) come later.
+The contract is [`openapi/openapi.yaml`](../openapi/openapi.yaml) (OpenAPI 3.1). It's
+published at **`/docs`** (no sign-in) with a Postman collection to download, and the API
+tests check every request and response against it with Spectator, so the code can't
+drift from it. Change the spec first when changing the API.
 
-### Playlist
+| Method and path | Status | Returns |
+|---|---|---|
+| `GET /api/v1/screen` | **built** | The screen of the device that owns the token (`screens`) |
+| `GET /api/v1/screen/playlist` | **built** | The rotation: which items, in what order, for how long, with device settings |
+| `GET /api/v1/screen/views/{item}` | **built** | Data for one playlist item |
+| `GET /api/v1/assets/{asset}` | **built** | A binary asset (a logo bitmap). Not JSON:API: raw bytes. |
 
-`GET /v1/displays/office/playlist`
+Managing screens, devices, slides and playlists happens in the web UI (signed in with email and
+password), not through this API.
+
+### Screen
+
+`GET /api/v1/screen`
 
 ```json
 {
-  "schema": 1,
-  "server_time": 1795799100,
-  "display": {
-    "id": "office",
-    "timezone": "EST5EDT,M3.2.0,M11.1.0",
-    "clock_24h": false,
-    "brightness": 70
+  "data": {
+    "id": "scr_h67ekc",
+    "type": "screens",
+    "attributes": {
+      "name": "Office",
+      "slug": "office",
+      "width_px": 256,
+      "height_px": 64,
+      "timezone": "America/New_York",
+      "brightness": 70,
+      "clock_24h": false,
+      "created_at": "2026-11-27T16:50:36.000000Z",
+      "updated_at": "2026-11-27T16:50:36.000000Z"
+    },
+    "links": { "self": "https://marquee.example/api/v1/screen" }
+  }
+}
+```
+
+### Playlist
+
+`GET /api/v1/screen/playlist`
+
+The playlist relates to the screen and to its items. Both are returned in `included`,
+so a single request gives the device everything it needs.
+
+```json
+{
+  "data": {
+    "type": "playlists",
+    "id": "pls_vrlrzb",
+    "attributes": { "schema": 1, "name": "Everyday", "max_stale_s": 1800, "loop_s": 170 },
+    "relationships": {
+      "screen": { "data": { "type": "screens", "id": "scr_h67ekc" } },
+      "items": {
+        "data": [
+          { "type": "playlist_items", "id": "itm_lizctk" },
+          { "type": "playlist_items", "id": "itm_x3dk9r" },
+          { "type": "playlist_items", "id": "itm_8pw2fq" }
+        ]
+      }
+    }
   },
-  "max_stale_s": 1800,
-  "items": [
+  "included": [
     {
-      "id": "wx-today",
-      "template": "weather.today",
-      "template_version": 1,
-      "duration_s": 30,
-      "data_url": "/v1/displays/office/views/wx-today",
-      "settings": { "accent_day": "#FFAA28", "accent_night": "#AA96FF", "detail_cycle_s": 4 }
+      "type": "screens",
+      "id": "scr_h67ekc",
+      "attributes": { "name": "Office", "width_px": 256, "height_px": 64, "timezone": "America/New_York", "timezone_posix": "EST5EDT,M3.2.0,M11.1.0", "clock_24h": false, "brightness": 70 }
     },
     {
-      "id": "news",
-      "template": "news.headlines",
-      "template_version": 1,
-      "duration_s": 120,
-      "data_url": "/v1/displays/office/views/news",
-      "settings": { "slide_ms": 700, "show_position": true, "show_age": true }
+      "type": "playlist_items",
+      "id": "itm_lizctk",
+      "attributes": {
+        "template": "weather.today",
+        "template_version": 1,
+        "duration_s": 30,
+        "settings": { "accent_day": "#FFAA28", "accent_night": "#AA96FF", "detail_cycle_s": 4 }
+      },
+      "links": { "data": "/api/v1/screen/views/itm_lizctk" }
     },
     {
-      "id": "wx-week",
-      "template": "weather.forecast",
-      "template_version": 1,
-      "duration_s": 20,
-      "data_url": "/v1/displays/office/views/wx-week",
-      "settings": { "highlight_today": true, "precip_min_pct": 20 }
+      "type": "playlist_items",
+      "id": "itm_x3dk9r",
+      "attributes": {
+        "template": "news.headlines",
+        "template_version": 1,
+        "duration_s": 120,
+        "settings": { "slide_ms": 700, "show_position": true, "show_age": true }
+      },
+      "links": { "data": "/api/v1/screen/views/itm_x3dk9r" }
+    },
+    {
+      "type": "playlist_items",
+      "id": "itm_8pw2fq",
+      "attributes": {
+        "template": "weather.forecast",
+        "template_version": 1,
+        "duration_s": 20,
+        "settings": { "highlight_today": true, "precip_min_pct": 20 }
+      },
+      "links": { "data": "/api/v1/screen/views/itm_8pw2fq" }
     }
   ]
 }
@@ -136,45 +209,92 @@ Endpoints for editing views and playlists (an admin UI) come later.
 
 | Field | Type | Notes |
 |---|---|---|
-| `schema` | int | Version of the playlist format itself |
-| `server_time` | int | Lets the device set its clock if NTP fails |
-| `display.timezone` | string | POSIX TZ string, passed to `configTzTime()` |
-| `display.clock_24h` | bool | For anything the device formats itself |
-| `display.brightness` | int 0–255 | Hardware brightness. The server can lower it at night. |
-| `max_stale_s` | int | How old cached item data may be before the item is skipped |
-| `items[].id` | string | Unique within the playlist. Also the key for the device's data cache. |
-| `items[].template` / `template_version` | string / int | Which renderer to use |
-| `items[].duration_s` | int | Total time on screen, including transitions |
-| `items[].data_url` | string | Path relative to the API base URL |
-| `items[].settings` | object | Device settings for this template (see each template doc) |
+| `attributes.schema` | int | Version of the playlist format itself |
+| `attributes.name` | string | For logs |
+| `attributes.loop_s` | int | Length of one pass through the items listed (after template filtering) |
+| HTTP `Date` header | | The server's time, so the device can set its clock if NTP fails. It's in a header, not the body, so the body (and its ETag) only changes when the playlist does. |
+| `attributes.max_stale_s` | int | How old cached item data may be before the item is skipped |
+| `relationships.items` | array | Display order. The device looks each one up in `included`. |
+| screen `timezone_posix` | string | POSIX TZ string for `configTzTime()`, derived from `timezone` |
+| screen `clock_24h` | bool | For anything the device formats itself |
+| screen `brightness` | int 0–255 | Hardware brightness. The server can lower it at night. |
+| item `id` | string | The playlist item's public ID (`itm_…`). Also the key for the device's data cache. |
+| item `template` / `template_version` | string / int | Which renderer to use |
+| item `duration_s` | int | Total time on screen, including transitions |
+| item `settings` | object | Device settings for this template (see each template doc) |
+| item `links.data` | string | Where to fetch the item's data, relative to the API host |
 
-The same view can appear more than once in a playlist with different ids, for example
-weather between every other view.
+A screen without a playlist gets `{"data": null}` with `meta.reason`. Items whose
+`template@version` isn't in the device's `X-Matrix-Templates` header are left out. Only
+each template's device settings are sent; server config (locations, feeds, timing rules)
+never is.
+
+The same slide can appear more than once in a playlist; each appearance is its own item
+with its own id, for example weather between every other slide.
 
 ### View data
 
-`GET /v1/displays/office/views/wx-today`
+`GET /api/v1/screen/views/itm_lizctk`
 
 ```json
 {
-  "template": "weather.today",
-  "template_version": 1,
-  "status": "ok",
-  "generated_at": 1795799100,
-  "data_as_of": 1795798800,
-  "data": { "...": "template-specific, see the template docs" }
+  "data": {
+    "type": "views",
+    "id": "itm_lizctk",
+    "attributes": {
+      "template": "weather.today",
+      "template_version": 1,
+      "status": "ok",
+      "generated_at": 1795799100,
+      "data_as_of": 1795798800,
+      "content": { "...": "template-specific, see the template docs" }
+    }
+  }
 }
 ```
 
-| Field | Notes |
+| Attribute | Notes |
 |---|---|
 | `status` | `"ok"`, or `"stale"` (upstream failed, so this is older cached data; still worth showing) |
 | `generated_at` | When the API built this response |
 | `data_as_of` | When the upstream data was collected |
-| `data` | The template's payload |
+| `content` | The template's payload: the **Data** section of each template doc |
 
 HTTP status: `200` with data, `304` if unchanged, `503` when there's nothing usable (the
-device skips the item), `404` for an unknown item.
+device skips the item), `404` for an item that isn't in the screen's current playlist
+(fetch the playlist again). `generated_at` and `data_as_of` are Unix seconds.
+
+How content is produced (`app/SlideData`):
+
+- **Weather:** one Open-Meteo request per location, units and time zone serves both
+  weather templates, cached for 10 minutes. If Open-Meteo is down, the last good response
+  is served with `status: "stale"`.
+- **News:** every ten minutes the scheduler runs `news:collect`, which queues a
+  `CollectNewsSource` job per source (failing feeds back off). The jobs read feeds through the SSRF-safe client into the `news_items`
+  table, using conditional requests and backing off from failing feeds. A device request
+  only reads the database, never a feed. Headlines are cleaned to printable ASCII (max 200
+  characters), filtered by age, ordered, timed, and fitted so their `display_s` add up to
+  exactly the item's `duration_s`. While a source's feed is failing, content is
+  `status: "stale"`. "Continue where it left off" is worked out from the
+  clock (the showing number is the current time divided by the playlist's loop length),
+  so every device on a screen gets the same headlines at the same time.
+
+### Errors
+
+Every error on `/api` routes, including 404s and server errors, is a JSON:API error
+document:
+
+```json
+{
+  "errors": [
+    { "status": "401", "title": "Unauthorized", "detail": "Unauthenticated." }
+  ]
+}
+```
+
+Validation errors (422) list one error per problem, with
+`source.pointer` set to `/data/attributes/<field>`. In debug mode, 500 errors add `meta`
+with the exception class, file and line. See `app/Exceptions/JsonApiExceptionRenderer.php`.
 
 ### Assets
 
@@ -184,15 +304,25 @@ Logos are delivered as raw bitmaps so the firmware can draw them directly with
 An asset is referenced in JSON like this:
 
 ```json
-{ "id": "logo-ars-40", "url": "/v1/assets/logo-ars-40?h=9c1e04", "format": "rgb565le", "width": 40, "height": 40, "hash": "9c1e04" }
+{ "id": "logo-ars-40", "url": "/api/v1/assets/logo-ars-40?h=9c1e04", "format": "rgb565le", "width": 40, "height": 40, "hash": "9c1e04" }
 ```
 
 - `rgb565le`: width × height × 2 bytes, row by row, little-endian 16-bit RGB565 (the
-  ESP32's native order). Transparency is turned black. A 40 × 40 logo is 3,200 bytes.
+  ESP32's native order). Transparency is turned black. A 40 × 40 logo is 3,200 bytes. The size is a server setting (`MARQUEE_LOGO_WIDTH`,
+  `MARQUEE_LOGO_HEIGHT`, default 40 × 40); each logo reference states its `width` and
+  `height`.
 - The URL includes the hash and is served with `Cache-Control: immutable`. The device
   caches assets by hash (in PSRAM, maybe later in flash) and downloads only new hashes.
-- The server converts source PNGs. This replaces `assets/png_to_rgb565.py` in the
-  firmware project.
+- Logos are found automatically (the feed's image, then the website's icons:
+  apple-touch-icon, `<link rel="icon">`, `/favicon.ico`), or set by the user (an upload or
+  an image URL), which automatic lookups never replace. Automatic logos are looked for
+  again weekly; an unchanged image keeps its asset ID. An optional per-logo black level
+  turns near-black pixels off.
+- The server converts images (PNG, JPEG, WebP, GIF) with GD,
+  scaled to fit and centred on black. This replaces `assets/png_to_rgb565.py` in the
+  firmware project. A device can only fetch its own account's assets.
+- Every API request counts toward a per-device limit (60 a minute by default,
+  `MARQUEE_API_REQUESTS_PER_MINUTE`); past it, `429` with `Retry-After`.
 
 ## Timing rules
 
