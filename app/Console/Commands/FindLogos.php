@@ -8,6 +8,7 @@ use App\Enums\LogoSource;
 use App\Jobs\FindNewsSourceLogo;
 use App\Models\NewsSource;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Scheduled weekly (routes/console.php): looks again for the logos of news sources
@@ -29,12 +30,20 @@ final class FindLogos extends Command
 
     public function handle(): int
     {
-        $query = NewsSource::query()->where(fn ($query) => $query
+        $query = NewsSource::query()->where(fn (Builder $query) => $query
             ->whereNull('logo_source')
             ->orWhereIn('logo_source', [LogoSource::Feed, LogoSource::Site]));
 
         if ($this->option('source') !== null) {
-            $query->whereKey(NewsSource::query()->findBySqid((string) $this->option('source'))?->id ?? 0);
+            $source = NewsSource::query()->findBySqid((string) $this->option('source'));
+
+            if ($source === null) {
+                $this->components->error("No news source with the ID \"{$this->option('source')}\". ");
+
+                return self::FAILURE;
+            }
+
+            $query->whereKey($source->id);
         }
 
         $sources = $query->get();

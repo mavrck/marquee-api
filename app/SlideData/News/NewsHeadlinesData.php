@@ -29,6 +29,10 @@ use Carbon\CarbonImmutable;
  */
 final class NewsHeadlinesData implements SlideDataProvider
 {
+    public function __construct(
+        private readonly LogoConverter $logos,
+    ) {}
+
     public function content(PlaylistItem $item, Screen $screen): SlideContent
     {
         $settings = $item->slide->settings;
@@ -49,10 +53,10 @@ final class NewsHeadlinesData implements SlideDataProvider
                 ->whereRaw('COALESCE(published_at, first_seen_at) >= ?', [$cutoff])
                 ->limit((int) $settings['max_per_source'])
                 ->get()
-                ->map(fn (NewsItem $item): Headline => new Headline(
-                    id: substr($item->guid, 0, 10),
-                    title: $item->title,
-                    publishedAt: $item->published_at?->getTimestamp(),
+                ->map(fn (NewsItem $newsItem): Headline => new Headline(
+                    id: substr($newsItem->guid, 0, 10),
+                    title: $newsItem->title,
+                    publishedAt: $newsItem->published_at?->getTimestamp(),
                 ))
                 ->all();
             $fetchedAt[] = $source->last_succeeded_at;
@@ -66,7 +70,7 @@ final class NewsHeadlinesData implements SlideDataProvider
             throw new SlideDataUnavailable('None of this slide\'s news sources have headlines right now.');
         }
 
-        $reel = $this->fit($ordered, $settings, $item);
+        $reel = $this->fit($ordered, $settings, $item, $sources);
 
         return new SlideContent(
             content: [
@@ -135,9 +139,10 @@ final class NewsHeadlinesData implements SlideDataProvider
      *
      * @param  list<array{source_id: int, index: int, headline: Headline}>  $ordered
      * @param  array<string, mixed>  $settings
+     * @param  list<NewsSource>  $sources  The slide's sources, already loaded.
      * @return list<array{source: NewsSource, index: int, headline: Headline, display_s: int}>
      */
-    private function fit(array $ordered, array $settings, PlaylistItem $item): array
+    private function fit(array $ordered, array $settings, PlaylistItem $item, array $sources): array
     {
         $budget = $item->duration_s;
         $count = count($ordered);
@@ -177,10 +182,10 @@ final class NewsHeadlinesData implements SlideDataProvider
             }
         }
 
-        $sources = NewsSource::query()->whereKey(array_unique(array_column($ordered, 'source_id')))->get()->keyBy('id');
+        $byId = array_column($sources, null, 'id');
 
         return array_map(fn (int $i, int $n): array => [
-            'source' => $sources[$ordered[$i]['source_id']],
+            'source' => $byId[$ordered[$i]['source_id']],
             'index' => $ordered[$i]['index'],
             'headline' => $ordered[$i]['headline'],
             'display_s' => $seconds[$n],
@@ -229,7 +234,7 @@ final class NewsHeadlinesData implements SlideDataProvider
      */
     private function showingNumber(PlaylistItem $item): int
     {
-        $loop = max(1, (int) $item->playlist->items()->sum('duration_s'));
+        $loop = max(1, $item->playlist->totalDurationS());
 
         return intdiv(CarbonImmutable::now()->getTimestamp(), $loop);
     }
@@ -244,8 +249,6 @@ final class NewsHeadlinesData implements SlideDataProvider
         $used = array_unique(array_map(fn (array $entry): int => $entry['source']->id, $reel));
         $present = [];
 
-        $logo = app(LogoConverter::class);
-
         foreach ($sources as $source) {
             if (in_array($source->id, $used, true)) {
                 $present[$source->sqid] = [
@@ -255,8 +258,8 @@ final class NewsHeadlinesData implements SlideDataProvider
                         'id' => $source->logo_hash,
                         'url' => route('api.v1.assets.show', $source->logo_hash, absolute: false),
                         'format' => LogoConverter::FORMAT,
-                        'width' => $logo->width,
-                        'height' => $logo->height,
+                        'width' => $this->logos->width,
+                        'height' => $this->logos->height,
                         'hash' => $source->logo_hash,
                     ],
                 ];

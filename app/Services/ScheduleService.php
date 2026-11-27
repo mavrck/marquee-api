@@ -8,6 +8,7 @@ use App\Models\Playlist;
 use App\Models\ScheduleBlock;
 use App\Models\Screen;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -47,7 +48,7 @@ final class ScheduleService
         $block->screen()->associate($screen);
 
         $clash = $screen->scheduleBlocks()
-            ->when($block->exists, fn ($query) => $query->whereKeyNot($block->getKey()))
+            ->when($block->exists, fn (Builder $query) => $query->whereKeyNot($block->getKey()))
             ->get()
             ->first(fn (ScheduleBlock $other): bool => $block->overlaps($other));
 

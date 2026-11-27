@@ -6,9 +6,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PlaceSearchRequest;
 use App\SlideData\Weather\OpenMeteoGeocoder;
+use App\SlideData\Weather\PlaceSearchUnavailable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
-use RuntimeException;
 
 /**
  * Finds places for a weather slide's location. Called with Inertia's useHttp, so it
@@ -20,7 +20,7 @@ final class PlaceSearchController extends Controller
     {
         try {
             $places = $geocoder->search($request->validated('name'));
-        } catch (RuntimeException $e) {
+        } catch (PlaceSearchUnavailable $e) {
             throw ValidationException::withMessages(['name' => $e->getMessage()]);
         }
 

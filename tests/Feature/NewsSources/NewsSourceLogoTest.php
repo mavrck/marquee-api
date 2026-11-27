@@ -251,6 +251,13 @@ final class NewsSourceLogoTest extends TestCase
         $this->artisan('schedule:list')->expectsOutputToContain('php artisan logo:find')->assertSuccessful();
     }
 
+    public function test_finding_logos_for_an_unknown_source_fails(): void
+    {
+        $this->artisan('logo:find', ['--source' => 'nws_zzzzzz'])
+            ->expectsOutputToContain('No news source with the ID "nws_zzzzzz".')
+            ->assertFailed();
+    }
+
     public function test_devices_cannot_fetch_another_accounts_logos(): void
     {
         Spectator::using('openapi.yaml');

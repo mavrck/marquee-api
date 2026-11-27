@@ -15,6 +15,7 @@ use App\Services\ScreenService;
 use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -140,7 +141,7 @@ final class ScreenController extends Controller
     {
         return collect(DateTimeZone::listIdentifiers())
             ->groupBy(fn (string $zone): string => str_contains($zone, '/') ? strstr($zone, '/', true) : 'Other')
-            ->map(fn ($zones, string $region): array => [
+            ->map(fn (Collection $zones, string $region): array => [
                 'group' => $region,
                 'options' => $zones->map(fn (string $zone): array => [
                     'value' => $zone,

@@ -8,6 +8,7 @@ use App\Models\Playlist;
 use App\Models\Slide;
 use App\Models\User;
 use App\Templates\TemplateRegistry;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -80,7 +81,7 @@ final class SlideService
     public function playlistsUsing(Slide $slide): Collection
     {
         return Playlist::query()
-            ->whereHas('items', fn ($items) => $items->where('slide_id', $slide->id))
+            ->whereHas('items', fn (Builder $items) => $items->where('slide_id', $slide->id))
             ->orderBy('name')
             ->get();
     }

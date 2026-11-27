@@ -8,7 +8,6 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use RuntimeException;
 
 /**
  * Finds places by name with Open-Meteo's geocoding API (free, no key), so a weather
@@ -25,7 +24,7 @@ final class OpenMeteoGeocoder
     /**
      * @return list<array{name: string, region: string|null, country: string|null, latitude: float, longitude: float, timezone: string|null}>
      *
-     * @throws RuntimeException when Open-Meteo can't be reached or answers with an error
+     * @throws PlaceSearchUnavailable when Open-Meteo can't be reached or answers with an error
      */
     public function search(string $query): array
     {
@@ -46,13 +45,13 @@ final class OpenMeteoGeocoder
             } catch (ConnectionException $e) {
                 Log::warning('Place search failed', ['query' => $query, 'error' => $e->getMessage()]);
 
-                throw new RuntimeException('Place search is unavailable right now. Try again, or enter the coordinates.', previous: $e);
+                throw new PlaceSearchUnavailable('Place search is unavailable right now. Try again, or enter the coordinates.', previous: $e);
             }
 
             if (! $response->successful()) {
                 Log::warning('Place search failed', ['query' => $query, 'status' => $response->status()]);
 
-                throw new RuntimeException('Place search is unavailable right now. Try again, or enter the coordinates.');
+                throw new PlaceSearchUnavailable('Place search is unavailable right now. Try again, or enter the coordinates.');
             }
 
             // No matches: Open-Meteo leaves "results" out entirely.

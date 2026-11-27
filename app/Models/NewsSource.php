@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * with. News slides choose from these. Feeds are only saved after they've been fetched
  * and parsed successfully (FeedLookupService).
  */
-#[Fillable(['name', 'feed_url', 'site_url', 'description', 'logo_path', 'accent_color'])]
+#[Fillable(['name', 'feed_url', 'site_url', 'description', 'accent_color'])]
 final class NewsSource extends Model
 {
     /** @use HasFactory<NewsSourceFactory> */

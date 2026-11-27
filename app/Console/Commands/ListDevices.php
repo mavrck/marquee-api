@@ -8,6 +8,7 @@ use App\Models\Device;
 use App\Models\Screen;
 use App\Models\User;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
 final class ListDevices extends Command
@@ -49,7 +50,7 @@ final class ListDevices extends Command
                 return self::FAILURE;
             }
 
-            $query->whereHas('screen', fn ($screens) => $screens->whereBelongsTo($owner));
+            $query->whereHas('screen', fn (Builder $screens) => $screens->whereBelongsTo($owner));
         }
 
         $devices = $query->get();
