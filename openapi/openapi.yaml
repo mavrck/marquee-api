@@ -704,6 +704,7 @@ components:
           type: integer
           minimum: 0
           maximum: 255
+          description: Panel brightness to use now, after the screen's schedule (such as dimming at night). 0 means panels off.
         clock_24h:
           type: boolean
     ScreenDocument:

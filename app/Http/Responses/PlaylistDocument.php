@@ -8,6 +8,7 @@ use App\Exceptions\JsonApiExceptionRenderer;
 use App\Http\Requests\Api\SupportedTemplates;
 use App\Models\PlaylistItem;
 use App\Models\Screen;
+use App\Services\ScreenNow;
 use App\Support\TimezonePosix;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +17,8 @@ use Illuminate\Http\Request;
 /**
  * The JSON:API document a device fetches at the start of each loop: the playlist, with
  * the screen and the playlist items in `included`. See docs/api.md#playlist.
+ *
+ * The playlist and brightness are the ones the screen's schedule gives for this moment.
  *
  * The server's time isn't in the body (it would change the ETag on every request);
  * devices read the standard HTTP Date header instead.
@@ -34,6 +37,7 @@ final readonly class PlaylistDocument implements Responsable
 
     public function __construct(
         private Screen $screen,
+        private ScreenNow $now,
         private SupportedTemplates $supported,
         private TimezonePosix $timezones,
     ) {}
@@ -49,7 +53,7 @@ final readonly class PlaylistDocument implements Responsable
     private function document(Request $request): array
     {
         $self = ['self' => route('api.v1.screen.playlist', absolute: false)];
-        $playlist = $this->screen->playlist;
+        $playlist = $this->now->playlist;
 
         if ($playlist === null) {
             return ['data' => null, 'links' => $self, 'meta' => ['reason' => 'This screen has no playlist yet.']];
@@ -97,7 +101,7 @@ final readonly class PlaylistDocument implements Responsable
                 'height_px' => $this->screen->height_px,
                 'timezone' => $this->screen->timezone,
                 'timezone_posix' => $this->timezones->for($this->screen->timezone),
-                'brightness' => $this->screen->brightness,
+                'brightness' => $this->now->brightness,
                 'clock_24h' => $this->screen->clock_24h,
             ],
         ];

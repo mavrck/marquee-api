@@ -228,6 +228,32 @@ export interface ScreenDetail extends Omit<ScreenFormData, 'playlist_id'> {
 }
 
 /** A physical display on a screen. */
+/** A time block in a screen's schedule. */
+export interface ScheduleBlock {
+    /** Public ID, such as "blk_k3j9mq". */
+    id: string;
+    /** ISO days the block starts on: 1 is Monday, 7 is Sunday. */
+    days: number[];
+    /** "HH:MM" in the screen's time zone. An end before the start runs past midnight. */
+    starts_at: string;
+    ends_at: string;
+    /** Public ID of the playlist to show, or null to keep the screen's. */
+    playlist_id: string | null;
+    /** 0–255, or null to keep the screen's. */
+    brightness: number | null;
+    /** True when the block applies right now. */
+    active: boolean;
+}
+
+export interface ScheduleBlockFormData {
+    days: number[];
+    starts_at: string;
+    ends_at: string;
+    /** Public ID of a playlist, or '' to keep the screen's. */
+    playlist_id: string;
+    brightness: number | null;
+}
+
 export interface DeviceSummary {
     /** Public ID, such as "dev_iody0g". */
     id: string;

@@ -19,13 +19,14 @@ owner's slides.
 
 ## Public IDs
 
-Screens, devices, playlists, playlist items, slides and news sources each have a short
+Screens, devices, schedule blocks, playlists, playlist items, slides and news sources each have a short
 public ID: a type prefix plus at least 6 lowercase letters and digits.
 
 | Model | Example |
 |---|---|
 | Screen | `scr_h67ekc` |
 | Device | `dev_iody0g` |
+| Schedule block | `blk_k3j9mq` |
 | Playlist | `pls_vrlrzb` |
 | Playlist item | `itm_lizctk` |
 | Slide | `sld_u5tqa8` |
@@ -53,6 +54,7 @@ They're encoded from the integer key with [Sqids](https://sqids.org) through
 | **User** | An account that signs in to the web UI | name, email, password |
 | **Screen** | What gets shown: the logical display configuration | user, name, slug (unique per user), `width_px`, `height_px`, timezone, brightness, `clock_24h`, playlist |
 | **Device** | One physical display (a Matrix Portal and its panels). Several devices can show the same screen. | screen, name, API token |
+| **ScheduleBlock** | A recurring time when a screen shows another playlist, another brightness, or both | screen, days (ISO 1–7), `starts_at`, `ends_at`, playlist (optional), brightness (optional) |
 | **Playlist** | An ordered rotation of slides | user, name |
 | **PlaylistItem** | A slide's place in a playlist | playlist, slide, position, `duration_s` |
 | **Slide** | A template filled in with settings, saved for reuse, such as "Cincinnati weather today" | user, name, template, `template_version`, settings (JSON) |
@@ -70,6 +72,20 @@ In the web UI, devices are managed on their screen's page. Adding a device or ro
 its token returns the new token as JSON, shown once in a dialog; it's never put in the
 session. Removing a device (or its screen) deletes its tokens explicitly, because
 Sanctum's token table points at devices without a database foreign key.
+
+### Schedule
+
+A screen's **schedule** is a set of time blocks, such as "weekdays 07:00–09:00, the
+Morning playlist" or "every day 22:00–06:30, brightness 10". Times are in the screen's
+time zone. A block whose end is at or before its start runs past midnight, and its days
+are the days it starts on (a Friday 22:00–06:30 block covers early Saturday). A block
+changes the playlist, the brightness (0 turns the panels off), or both; whatever it
+leaves out stays as the screen's own.
+
+A screen's blocks can't overlap, so at any moment at most one applies. Outside every
+block the screen shows its own playlist at its own brightness. The server works out which
+block applies each time a device fetches its playlist (`ScheduleService::now()`), so the
+device needs no schedule logic, and a change takes effect within one loop.
 
 ### Slide and Template
 
@@ -137,8 +153,7 @@ A playlist is a list of items, each pointing to a slide with a position and a du
 The web UI edits a playlist in the browser and saves the name and the whole ordered list
 at once (`PlaylistService::update()`): existing items are kept by their public ID, new
 ones are created, missing ones are removed, and positions follow the list order. Every
-item is checked first (the slide is the owner's, every screen using the playlist can
-show it, and the duration is 1–3600 seconds), and errors are keyed `items.<index>.<field>`,
+item is checked first (the slide is the owner's and the duration is 1–3600 seconds), and errors are keyed `items.<index>.<field>`,
 so nothing is saved unless the whole list is valid.
 The same slide can appear in several playlists, or several times in one. A screen
 shows one playlist, and one playlist can run on many screens.
@@ -148,6 +163,9 @@ shows one playlist, and one playlist can run on many screens.
 | Rule | Where |
 |---|---|
 | A screen can only be given its owner's playlist | `ScreenService::assignPlaylist` |
+| A schedule block can only use its screen owner's playlist | `ScheduleService::save` |
+| A schedule block must change the playlist, the brightness, or both | `ScheduleService::save` |
+| A screen's schedule blocks can't overlap | `ScheduleService::save` |
 | A playlist can only hold its owner's slides | `PlaylistService::appendSlide` |
 | Durations are 1–3600 seconds | `PlaylistService::appendSlide` |
 | A news slide can only use its owner's news sources | `NewsHeadlinesTemplate::rules` |
@@ -160,13 +178,12 @@ shows one playlist, and one playlist can run on many screens.
 | Deleted | Effect |
 |---|---|
 | User | Everything they own is deleted |
-| Screen | Its devices (and their tokens) are deleted |
-| Playlist | Its items are deleted; screens using it are left with no playlist |
+| Screen | Its devices (and their tokens) and its schedule blocks are deleted |
+| Playlist | Its items are deleted; screens using it are left with no playlist, and schedule blocks using it keep the screen's playlist instead |
 | Slide | It's removed from every playlist |
 
 ## Not decided yet
 
-- Schedules: different playlists by time of day or day of week.
 - Whether a slide could override its duration per playlist (today the duration lives on the
   playlist item, so it already can).
 - How the news `rotation: continue` position is tracked when several devices share a

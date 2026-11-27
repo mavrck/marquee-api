@@ -47,7 +47,8 @@ forever:
 ```
 
 - The playlist is fetched again at the start of every cycle, so changes on the server
-  (including time-of-day schedules) take effect within one rotation.
+  (including the screen's schedule) take effect within one rotation. The server applies
+  the schedule: the playlist and brightness in the response are the ones for that moment.
 - **Data fetch fails:** reuse the last good data for that item if it's younger than
   `max_stale_s` (from the playlist). Otherwise skip the item.
 - **Unknown template or version:** skip the item.
@@ -217,7 +218,7 @@ so a single request gives the device everything it needs.
 | `relationships.items` | array | Display order. The device looks each one up in `included`. |
 | screen `timezone_posix` | string | POSIX TZ string for `configTzTime()`, derived from `timezone` |
 | screen `clock_24h` | bool | For anything the device formats itself |
-| screen `brightness` | int 0–255 | Hardware brightness. The server can lower it at night. |
+| screen `brightness` | int 0–255 | Hardware brightness for now, after the screen's schedule (for example dimmed at night). 0 means panels off. |
 | item `id` | string | The playlist item's public ID (`itm_…`). Also the key for the device's data cache. |
 | item `template` / `template_version` | string / int | Which renderer to use |
 | item `duration_s` | int | Total time on screen, including transitions |

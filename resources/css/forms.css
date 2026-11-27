@@ -14,6 +14,8 @@
     flex-direction: column;
     gap: var(--spacing-2xs);
     min-inline-size: 0;
+    /* Fields keep the normal text color inside muted containers, such as a dialog's body. */
+    color: var(--color-text);
 }
 
 .formkit-label {

@@ -18,9 +18,9 @@ Each has a recommendation to start from. Strike through or move into the docs on
 
 ## Playlist and timing
 
-6. **Scheduling.** Different playlists by time of day or day of week (planner on weekday
-   mornings, dimmer at night, panels off overnight)? The design allows it because the
-   playlist is fetched every cycle. What rules do you want?
+6. ~~**Scheduling.**~~ Decided: each screen has non-overlapping time blocks (days, start
+   and end time) that change its playlist and/or brightness; the server applies them at
+   each playlist fetch. See [data-model.md](data-model.md#schedule).
 7. **Interruptions.** Should urgent things (a severe weather warning, a meeting starting
    in 5 minutes) break into the rotation? That would need the device to check something
    more often than once per cycle, for example a cheap `GET /playlist` with an ETag every 30 s.

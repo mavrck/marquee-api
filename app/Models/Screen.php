@@ -54,6 +54,14 @@ final class Screen extends Model
     }
 
     /**
+     * @return HasMany<ScheduleBlock, $this>
+     */
+    public function scheduleBlocks(): HasMany
+    {
+        return $this->hasMany(ScheduleBlock::class);
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

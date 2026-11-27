@@ -6,12 +6,13 @@ import PageHeader from '@/Components/Molecules/PageHeader.vue';
 import SettingsSection from '@/Components/Molecules/SettingsSection.vue';
 import ConfirmDialog from '@/Components/Organisms/ConfirmDialog.vue';
 import DeviceManager from '@/Components/Organisms/DeviceManager.vue';
+import ScheduleManager from '@/Components/Organisms/ScheduleManager.vue';
 import ScreenForm from '@/Components/Organisms/ScreenForm.vue';
-import type { DeviceSummary, PlaylistOption, ScreenDetail, ScreenFormData, TimezoneGroup } from '@/Types/models';
+import type { DeviceSummary, PlaylistOption, ScheduleBlock, ScreenDetail, ScreenFormData, TimezoneGroup } from '@/Types/models';
 
 export default defineComponent({
     name: 'ScreensEditPage',
-    components: { AppButton, ConfirmDialog, DeviceManager, Head, PageHeader, ScreenForm, SettingsSection },
+    components: { AppButton, ConfirmDialog, DeviceManager, Head, PageHeader, ScheduleManager, ScreenForm, SettingsSection },
     props: {
         screen: {
             type: Object as PropType<ScreenDetail>,
@@ -19,6 +20,10 @@ export default defineComponent({
         },
         devices: {
             type: Array as PropType<DeviceSummary[]>,
+            required: true,
+        },
+        schedule: {
+            type: Array as PropType<ScheduleBlock[]>,
             required: true,
         },
         timezones: {
@@ -76,6 +81,14 @@ export default defineComponent({
         submit-label="Save"
         @submit="save"
     />
+
+    <SettingsSection
+        class="screen-edit-page__section"
+        title="Schedule"
+        description="Another playlist or brightness at certain times, such as dimming at night. Times are in the screen's time zone."
+    >
+        <ScheduleManager :screen-id="screen.id" :blocks="schedule" :playlists="playlists" />
+    </SettingsSection>
 
     <SettingsSection class="screen-edit-page__section" title="Delete" description="Remove this screen and its devices.">
         <div>

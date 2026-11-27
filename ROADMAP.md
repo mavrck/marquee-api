@@ -25,6 +25,9 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
 - Screen size is information only: templates no longer list supported sizes, and nothing
   is refused because of a screen's width or height. Each device draws templates to fit
   its own panels.
+- Schedules and night dimming: time blocks per screen (days, start and end time) that
+  show another playlist, set another brightness (0 turns the panels off), or both. They
+  can't overlap, and the server applies them each time a device fetches its playlist.
 - Realistic examples for every response in the API reference (a weather today, forecast
   and news slide, a playlist, errors), checked against the spec's schemas by a test.
 - API documentation: spec-first OpenAPI 3.1 (`openapi/openapi.yaml`), checked against
@@ -72,6 +75,5 @@ previewer in the web UI, and C structs and parsers in the firmware. Today these 
 
 - Branding and theming pass (logo, color palette) over the CSS design tokens, including a
   dark mode for the web UI and the `/docs` page (both are light-only for now).
-- Schedules: different playlists by time of day or day of week; night dimming.
 - Interruptions for urgent content (severe weather, a meeting about to start).
 - More templates: day planner, website monitor, scrolling message.

@@ -10,6 +10,7 @@ use App\Http\Controllers\NewsSourceController;
 use App\Http\Controllers\NewsSourceLogoController;
 use App\Http\Controllers\PlaceSearchController;
 use App\Http\Controllers\PlaylistController;
+use App\Http\Controllers\ScheduleBlockController;
 use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\SlideController;
@@ -43,6 +44,12 @@ Route::middleware(['auth', AuthenticateSession::class])->group(function (): void
         Route::patch('{device}', [DeviceController::class, 'update'])->name('update');
         Route::delete('{device}', [DeviceController::class, 'destroy'])->name('destroy');
         Route::post('{device}/token', DeviceTokenController::class)->name('token');
+    });
+
+    Route::scopeBindings()->prefix('screens/{screen}/schedule')->name('screens.schedule.')->group(function (): void {
+        Route::post('/', [ScheduleBlockController::class, 'store'])->name('store');
+        Route::put('{scheduleBlock}', [ScheduleBlockController::class, 'update'])->name('update');
+        Route::delete('{scheduleBlock}', [ScheduleBlockController::class, 'destroy'])->name('destroy');
     });
 
     Route::resource('playlists', PlaylistController::class)->except(['show', 'create']);

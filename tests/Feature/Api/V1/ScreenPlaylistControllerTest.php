@@ -7,6 +7,7 @@ namespace Tests\Feature\Api\V1;
 use App\Models\Device;
 use App\Models\NewsSource;
 use App\Models\Playlist;
+use App\Models\ScheduleBlock;
 use App\Models\Screen;
 use App\Models\Slide;
 use App\Services\DeviceService;
@@ -55,6 +56,33 @@ final class ScreenPlaylistControllerTest extends TestCase
         $response->assertJsonPath('included.1.links.data', "/api/v1/screen/views/{$itemId}");
         $this->assertArrayNotHasKey('server_time', $response->json('data.attributes'), 'Devices use the Date header.');
         $response->assertHeader('Date');
+    }
+
+    public function test_a_schedule_block_swaps_in_its_playlist_and_brightness(): void
+    {
+        [$device, $token, $playlist] = $this->setUpScreen();
+        $screen = $device->screen;
+        $night = Playlist::factory()->for($screen->user)->create(['name' => 'Night']);
+        ScheduleBlock::factory()->for($screen)->create([
+            'days' => [1, 2, 3, 4, 5, 6, 7], 'starts_at' => '22:00', 'ends_at' => '06:30', 'playlist_id' => $night->id, 'brightness' => 5,
+        ]);
+
+        // 23:00 in New York.
+        $this->travelTo('2026-12-01 04:00:00');
+        $this->withToken($token)->getJson('/api/v1/screen/playlist')->assertValidResponse()
+            ->assertOk()
+            ->assertJsonPath('data.id', $night->sqid)
+            ->assertJsonPath('included.0.attributes.brightness', 5);
+
+        $this->withToken($token)->getJson('/api/v1/screen')->assertJsonPath('data.attributes.brightness', 5);
+
+        // 12:00 in New York.
+        $this->travelTo('2026-12-01 17:00:00');
+        $this->withToken($token)->getJson('/api/v1/screen/playlist')
+            ->assertJsonPath('data.id', $playlist->sqid)
+            ->assertJsonPath('included.0.attributes.brightness', $screen->brightness);
+
+        $this->withToken($token)->getJson('/api/v1/screen')->assertJsonPath('data.attributes.brightness', $screen->brightness);
     }
 
     public function test_only_device_settings_are_sent_never_server_config(): void

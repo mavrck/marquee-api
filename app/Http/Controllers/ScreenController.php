@@ -7,8 +7,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ScreenRequest;
 use App\Models\Device;
 use App\Models\Playlist;
+use App\Models\ScheduleBlock;
 use App\Models\Screen;
 use App\Models\User;
+use App\Services\ScheduleService;
 use App\Services\ScreenService;
 use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +22,7 @@ final class ScreenController extends Controller
 {
     public function __construct(
         private readonly ScreenService $screens,
+        private readonly ScheduleService $schedule,
     ) {}
 
     public function index(Request $request): Response
@@ -58,7 +61,8 @@ final class ScreenController extends Controller
     {
         $this->authorize('update', $screen);
 
-        $screen->load(['playlist', 'devices.tokens']);
+        $screen->load(['playlist', 'devices.tokens', 'scheduleBlocks.playlist']);
+        $activeBlock = $this->schedule->now($screen, now())->block;
 
         return Inertia::render('Screens/Edit', [
             ...$this->formOptions($request->user()),
@@ -77,6 +81,18 @@ final class ScreenController extends Controller
                 'name' => $device->name,
                 'token_issued_at' => $device->tokens->max('created_at')?->toIso8601String(),
             ]),
+            'schedule' => $screen->scheduleBlocks
+                ->sortBy(fn (ScheduleBlock $block): array => [$block->days[0], $block->starts_at])
+                ->values()
+                ->map(fn (ScheduleBlock $block): array => [
+                    'id' => $block->sqid,
+                    'days' => $block->days,
+                    'starts_at' => $block->starts_at,
+                    'ends_at' => $block->ends_at,
+                    'playlist_id' => $block->playlist?->sqid,
+                    'brightness' => $block->brightness,
+                    'active' => $activeBlock?->is($block) ?? false,
+                ]),
         ]);
     }
 

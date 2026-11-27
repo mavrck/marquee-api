@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Models\Screen;
+use App\Services\ScheduleService;
 use App\Support\TimezonePosix;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\JsonApi\JsonApiResource;
@@ -38,6 +39,8 @@ final class ScreenResource extends JsonApiResource
     {
         return [
             ...collect($this->attributes)->mapWithKeys(fn (string $name): array => [$name => $this->resource->{$name}])->all(),
+            // What the panels should be set to now, after the screen's schedule.
+            'brightness' => app(ScheduleService::class)->now($this->resource, now())->brightness,
             'timezone_posix' => app(TimezonePosix::class)->for($this->resource->timezone),
         ];
     }
