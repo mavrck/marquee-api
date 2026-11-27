@@ -21,9 +21,9 @@ Each has a recommendation to start from. Strike through or move into the docs on
 6. ~~**Scheduling.**~~ Decided: each screen has non-overlapping time blocks (days, start
    and end time) that change its playlist and/or brightness; the server applies them at
    each playlist fetch. See [data-model.md](data-model.md#schedule).
-7. **Interruptions.** Should urgent things (a severe weather warning, a meeting starting
-   in 5 minutes) break into the rotation? That would need the device to check something
-   more often than once per cycle, for example a cheap `GET /playlist` with an ETag every 30 s.
+7. ~~**Interruptions.**~~ Decided: devices poll `GET /api/v1/screen/interruptions` with an
+   ETag about every 30 s; an interruption shows straight away, then repeats until it
+   expires, and follows the scheduled brightness. See [api.md](api.md#interruptions).
 8. **Transitions between items.** A cut, or a slide or wipe? Should the transition
    be a playlist setting?
 

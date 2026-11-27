@@ -19,7 +19,7 @@ owner's slides.
 
 ## Public IDs
 
-Screens, devices, schedule blocks, playlists, playlist items, slides and news sources each have a short
+Screens, devices, schedule blocks, interruptions, playlists, playlist items, slides and news sources each have a short
 public ID: a type prefix plus at least 6 lowercase letters and digits.
 
 | Model | Example |
@@ -27,6 +27,7 @@ public ID: a type prefix plus at least 6 lowercase letters and digits.
 | Screen | `scr_h67ekc` |
 | Device | `dev_iody0g` |
 | Schedule block | `blk_k3j9mq` |
+| Interruption | `int_k3j9mq` |
 | Playlist | `pls_vrlrzb` |
 | Playlist item | `itm_lizctk` |
 | Slide | `sld_u5tqa8` |
@@ -54,6 +55,7 @@ They're encoded from the integer key with [Sqids](https://sqids.org) through
 | **User** | An account that signs in to the web UI | name, email, password |
 | **Screen** | What gets shown: the logical display configuration | user, name, slug (unique per user), `width_px`, `height_px`, timezone, brightness, `clock_24h`, playlist |
 | **Device** | One physical display (a Matrix Portal and its panels). Several devices can show the same screen. | screen, name, API token |
+| **Interruption** | Content that cuts into a screen's playlist until it expires: a message, later a weather alert or a meeting | screen, source, title, message, color, `duration_s`, `repeat_every_s`, `starts_at`, `expires_at` |
 | **ScheduleBlock** | A recurring time when a screen shows another playlist, another brightness, or both | screen, days (ISO 1–7), `starts_at`, `ends_at`, playlist (optional), brightness (optional) |
 | **Playlist** | An ordered rotation of slides | user, name |
 | **PlaylistItem** | A slide's place in a playlist | playlist, slide, position, `duration_s` |
@@ -86,6 +88,15 @@ A screen's blocks can't overlap, so at any moment at most one applies. Outside e
 block the screen shows its own playlist at its own brightness. The server works out which
 block applies each time a device fetches its playlist (`ScheduleService::now()`), so the
 device needs no schedule logic, and a change takes effect within one loop.
+
+### Interruptions
+
+An **interruption** belongs to one screen. Devices poll for the screen's active ones and
+show each straight away, then again every `repeat_every_s` seconds until it expires (see
+[api.md](api.md#interruptions)). For now they're messages sent from the screen's page;
+severe weather alerts and calendar meetings come next. Clearing one expires it rather
+than deleting it, so a source that syncs doesn't bring it back. Interruptions that
+expired more than a day ago are removed daily (`model:prune`).
 
 ### Slide and Template
 
@@ -178,7 +189,7 @@ shows one playlist, and one playlist can run on many screens.
 | Deleted | Effect |
 |---|---|
 | User | Everything they own is deleted |
-| Screen | Its devices (and their tokens) and its schedule blocks are deleted |
+| Screen | Its devices (and their tokens), schedule blocks and interruptions are deleted |
 | Playlist | Its items are deleted; screens using it are left with no playlist, and schedule blocks using it keep the screen's playlist instead |
 | Slide | It's removed from every playlist |
 

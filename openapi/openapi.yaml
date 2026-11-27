@@ -456,6 +456,68 @@ paths:
                         title: 'Service Unavailable'
                         detail: "None of this slide's news sources have headlines right now."
 
+  /v1/screen/interruptions:
+    get:
+      operationId: getInterruptions
+      tags: [Screen]
+      summary: Interruptions showing now
+      description: |
+        Content that skips the playlist queue, such as a message or a severe weather
+        alert. Poll this about every 30 seconds with `If-None-Match`; it answers
+        `304 Not Modified` until an interruption starts, changes or ends.
+
+        When one appears, show it straight away for `duration_s` seconds, then go back to
+        the playlist, and show it again every `repeat_every_s` seconds until `expires_at`.
+        Several at once take turns. Interruptions follow the screen's scheduled
+        brightness: if the panels are off, they stay off. Interruptions whose
+        `template@version` isn't in `X-Matrix-Templates` are left out.
+      parameters:
+        - $ref: '#/components/parameters/Templates'
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          description: The interruptions showing now, soonest to expire first. Usually empty.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/InterruptionsDocument'
+              examples:
+                message:
+                  summary: A message sent from the web UI
+                  value:
+                    data:
+                      - type: interruptions
+                        id: int_k3j9mq
+                        attributes:
+                          template: alert
+                          template_version: 1
+                          source: manual
+                          duration_s: 20
+                          repeat_every_s: 300
+                          starts_at: 1795810500
+                          expires_at: 1795814100
+                          content:
+                            title: Fire drill
+                            message: Fire drill at 2:00. Please leave by the east stairs.
+                            color: '#FF3B30'
+                    links:
+                      self: /api/v1/screen/interruptions
+                none:
+                  summary: Nothing to interrupt with
+                  value:
+                    data: []
+                    links:
+                      self: /api/v1/screen/interruptions
+        '304':
+          $ref: '#/components/responses/NotModified'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /v1/assets/{asset}:
     get:
       operationId: getAsset
@@ -599,6 +661,10 @@ components:
       type: string
       pattern: '^itm_[a-z0-9]{6,}$'
       examples: ['itm_lizctk']
+    InterruptionId:
+      type: string
+      pattern: '^int_[a-z0-9]{6,}$'
+      examples: ['int_k3j9mq']
     NewsSourceId:
       type: string
       pattern: '^nws_[a-z0-9]{6,}$'
@@ -854,6 +920,74 @@ components:
               type: string
               description: Where to fetch this item's content.
               examples: ['/api/v1/screen/views/itm_lizctk']
+
+    # ---- Interruptions -------------------------------------------------------------
+    InterruptionsDocument:
+      type: object
+      required: [data, links]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Interruption'
+        links:
+          $ref: '#/components/schemas/SelfLinks'
+    Interruption:
+      type: object
+      required: [type, id, attributes]
+      properties:
+        type:
+          const: interruptions
+        id:
+          $ref: '#/components/schemas/InterruptionId'
+        attributes:
+          type: object
+          additionalProperties: false
+          required: [template, template_version, source, duration_s, repeat_every_s, starts_at, expires_at, content]
+          properties:
+            template:
+              const: alert
+              description: Interruptions are drawn with the firmware's alert template (see docs/templates/alert.md).
+            template_version:
+              type: integer
+              minimum: 1
+            source:
+              type: string
+              enum: [manual, weather, calendar]
+              description: Where it came from. Unknown values should be treated like manual.
+            duration_s:
+              type: integer
+              minimum: 1
+              description: How long each showing lasts.
+            repeat_every_s:
+              type: integer
+              minimum: 1
+              description: How long after one showing starts to show it again.
+            starts_at:
+              $ref: '#/components/schemas/UnixTime'
+            expires_at:
+              $ref: '#/components/schemas/UnixTime'
+            content:
+              $ref: '#/components/schemas/AlertContent'
+    AlertContent:
+      title: alert
+      type: object
+      additionalProperties: false
+      required: [title, message, color]
+      properties:
+        title:
+          allOf:
+            - $ref: '#/components/schemas/DisplayText'
+            - maxLength: 32
+        message:
+          description: Longer text, scrolled if it doesn't fit. Null when there's only a title.
+          oneOf:
+            - allOf:
+                - $ref: '#/components/schemas/DisplayText'
+                - maxLength: 200
+            - type: 'null'
+        color:
+          $ref: '#/components/schemas/Color'
 
     # ---- Views --------------------------------------------------------------------
     ViewDocument:

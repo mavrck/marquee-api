@@ -6,6 +6,7 @@ use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\DeviceTokenController;
 use App\Http\Controllers\DocsController;
 use App\Http\Controllers\FeedLookupController;
+use App\Http\Controllers\InterruptionController;
 use App\Http\Controllers\NewsSourceController;
 use App\Http\Controllers\NewsSourceLogoController;
 use App\Http\Controllers\PlaceSearchController;
@@ -44,6 +45,11 @@ Route::middleware(['auth', AuthenticateSession::class])->group(function (): void
         Route::patch('{device}', [DeviceController::class, 'update'])->name('update');
         Route::delete('{device}', [DeviceController::class, 'destroy'])->name('destroy');
         Route::post('{device}/token', DeviceTokenController::class)->name('token');
+    });
+
+    Route::scopeBindings()->prefix('screens/{screen}/interruptions')->name('screens.interruptions.')->group(function (): void {
+        Route::post('/', [InterruptionController::class, 'store'])->name('store');
+        Route::delete('{interruption}', [InterruptionController::class, 'destroy'])->name('destroy');
     });
 
     Route::scopeBindings()->prefix('screens/{screen}/schedule')->name('screens.schedule.')->group(function (): void {

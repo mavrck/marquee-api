@@ -58,7 +58,8 @@ npm run dev                          # Vite with hot reload
 | http://localhost:8026 | Mailpit: catches outgoing email, such as password resets |
 | http://localhost:8080/docs | Public API reference, the OpenAPI spec, and the Postman collection |
 
-The `scheduler` container runs Laravel's scheduler (`news:collect` every ten minutes), and
+The `scheduler` container runs Laravel's scheduler (`news:collect` every ten minutes, and
+`model:prune` daily to remove old interruptions), and
 the `queue` container runs the jobs it queues. In production, use the usual cron entry
 (`* * * * * php artisan schedule:run`) and keep `php artisan queue:work` running under a
 process manager such as Supervisor.
@@ -122,6 +123,7 @@ What's done and what's next: [ROADMAP.md](ROADMAP.md).
 | [docs/templates/weather.today.md](docs/templates/weather.today.md) | Today's weather: current conditions, high/low, sunrise/sunset, wind, humidity |
 | [docs/templates/weather.forecast.md](docs/templates/weather.forecast.md) | 5- or 7-day forecast |
 | [docs/templates/news.headlines.md](docs/templates/news.headlines.md) | Headlines from one or more sources, with logos and per-headline timing |
+| [docs/templates/alert.md](docs/templates/alert.md) | What an interruption shows: a title and message in a strong color |
 | [docs/templates/weather-conditions.md](docs/templates/weather-conditions.md) | Shared weather condition codes and icon fallbacks |
 | [docs/open-questions.md](docs/open-questions.md) | Decisions still to make, each with a recommendation |
 

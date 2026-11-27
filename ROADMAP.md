@@ -33,6 +33,9 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
   404s during a schedule block, new headlines miscounted once a source is full, a
   missing logo bitmap stopping `logo:convert`, duplicate slugs in `screen:create`, logo
   files left behind when a source is deleted).
+- Interruptions, first part: messages sent from a screen's page cut into its playlist
+  straight away and repeat until they expire (`/api/v1/screen/interruptions`, the
+  `alert` template).
 - Realistic examples for every response in the API reference (a weather today, forecast
   and news slide, a playlist, errors), checked against the spec's schemas by a test.
 - API documentation: spec-first OpenAPI 3.1 (`openapi/openapi.yaml`), checked against
@@ -40,6 +43,16 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
   collection.
 
 ## Next
+
+### Interruptions
+
+Messages are done (sent from a screen's page, served at `/api/v1/screen/interruptions`).
+Still to come:
+
+- **Severe weather alerts:** an optional location per screen (picked with the place
+  search), and alerts from the US National Weather Service for it.
+- **Calendars:** calendar sources (an ICS link) attached to screens, interrupting a set
+  time before each meeting.
 
 ### API documentation polish
 
@@ -80,5 +93,4 @@ previewer in the web UI, and C structs and parsers in the firmware. Today these 
 
 - Branding and theming pass (logo, color palette) over the CSS design tokens, including a
   dark mode for the web UI and the `/docs` page (both are light-only for now).
-- Interruptions for urgent content (severe weather, a meeting about to start).
 - More templates: day planner, website monitor, scrolling message.

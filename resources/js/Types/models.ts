@@ -228,6 +228,27 @@ export interface ScreenDetail extends Omit<ScreenFormData, 'playlist_id'> {
 }
 
 /** A physical display on a screen. */
+/** Something cutting into a screen's playlist right now. */
+export interface InterruptionSummary {
+    /** Public ID, such as "int_k3j9mq". */
+    id: string;
+    source: 'manual' | 'weather' | 'calendar';
+    title: string;
+    message: string | null;
+    color: string;
+    /** ISO 8601. */
+    expires_at: string;
+}
+
+export interface InterruptionFormData {
+    title: string;
+    message: string;
+    color: string;
+    duration_s: number;
+    repeat_every_s: number;
+    expires_in_minutes: number;
+}
+
 /** A time block in a screen's schedule. */
 export interface ScheduleBlock {
     /** Public ID, such as "blk_k3j9mq". */

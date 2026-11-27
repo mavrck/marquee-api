@@ -49,6 +49,9 @@ forever:
 - The playlist is fetched again at the start of every cycle, so changes on the server
   (including the screen's schedule) take effect within one rotation. The server applies
   the schedule: the playlist and brightness in the response are the ones for that moment.
+- **Interruptions:** about every 30 seconds, also `GET /api/v1/screen/interruptions`
+  with `If-None-Match`. When one appears, cut in right away (see
+  [Interruptions](#interruptions)).
 - **Data fetch fails:** reuse the last good data for that item if it's younger than
   `max_stale_s` (from the playlist). Otherwise skip the item.
 - **Unknown template or version:** skip the item.
@@ -111,6 +114,7 @@ drift from it. Change the spec first when changing the API.
 | `GET /api/v1/screen` | **built** | The screen of the device that owns the token (`screens`) |
 | `GET /api/v1/screen/playlist` | **built** | The rotation: which items, in what order, for how long, with device settings |
 | `GET /api/v1/screen/views/{item}` | **built** | Data for one playlist item |
+| `GET /api/v1/screen/interruptions` | **built** | Content that cuts into the playlist right now (usually none) |
 | `GET /api/v1/assets/{asset}` | **built** | A binary asset (a logo bitmap). Not JSON:API: raw bytes. |
 
 Managing screens, devices, slides and playlists happens in the web UI (signed in with email and
@@ -279,6 +283,43 @@ How content is produced (`app/SlideData`):
   `status: "stale"`. "Continue where it left off" is worked out from the
   clock (the showing number is the current time divided by the playlist's loop length),
   so every device on a screen gets the same headlines at the same time.
+
+### Interruptions
+
+Content that skips the playlist queue: a message sent from the web UI, and later severe
+weather alerts and meetings about to start. Poll about every 30 seconds with
+`If-None-Match`; the answer is `304 Not Modified` until one starts, changes or ends.
+
+```json
+{
+  "data": [
+    {
+      "type": "interruptions",
+      "id": "int_k3j9mq",
+      "attributes": {
+        "template": "alert",
+        "template_version": 1,
+        "source": "manual",
+        "duration_s": 20,
+        "repeat_every_s": 300,
+        "starts_at": 1795810500,
+        "expires_at": 1795814100,
+        "content": { "title": "Fire drill", "message": "Fire drill at 2:00. Please leave by the east stairs.", "color": "#FF3B30" }
+      }
+    }
+  ],
+  "links": { "self": "/api/v1/screen/interruptions" }
+}
+```
+
+- When an interruption appears, stop the current item, show the interruption for
+  `duration_s`, then go back to the playlist (the interrupted item can simply be skipped).
+- Show it again `repeat_every_s` after the last showing started, until `expires_at`.
+  Several at once take turns, soonest to expire first.
+- An interruption that disappears from the list (cleared or expired) isn't shown again.
+- Interruptions follow the screen's scheduled brightness: panels that are off stay off.
+- The content is the [`alert`](templates/alert.md) template. A device whose
+  `X-Matrix-Templates` doesn't include `alert@1` gets an empty list.
 
 ### Errors
 

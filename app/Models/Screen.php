@@ -62,6 +62,14 @@ final class Screen extends Model
     }
 
     /**
+     * @return HasMany<Interruption, $this>
+     */
+    public function interruptions(): HasMany
+    {
+        return $this->hasMany(Interruption::class);
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
