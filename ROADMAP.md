@@ -36,6 +36,17 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
 
 ## Next
 
+### Code review: PHP best practices
+
+A pass over the PHP for current Laravel and PHP 8.5 practice, fixing what it finds.
+
+- Backed enums for fixed sets of values that are plain strings today: weather units
+  (`imperial`/`metric`), news order, timing mode and rotation, logo source, fetch status,
+  weather conditions and the rotating weather details. Use them in casts, validation
+  (`Rule::enum`) and comparisons instead of string literals.
+- Other things to check: readonly value objects and typed array shapes, early returns,
+  duplicated logic between services and controllers, and naming consistency.
+
 ### API documentation polish
 
 - Generate the template content schemas from the shared template repository (below).
