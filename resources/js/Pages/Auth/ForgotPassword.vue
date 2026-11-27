@@ -2,14 +2,13 @@
 import { Head, useForm } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
 import AppButton from '@/Components/Atoms/AppButton.vue';
-import AppInput from '@/Components/Atoms/AppInput.vue';
 import StatusMessage from '@/Components/Atoms/StatusMessage.vue';
 import TextLink from '@/Components/Atoms/TextLink.vue';
-import FormField from '@/Components/Molecules/FormField.vue';
+import { errorsFor } from '@/Utils/forms';
 
 export default defineComponent({
     name: 'ForgotPasswordPage',
-    components: { AppButton, AppInput, FormField, Head, StatusMessage, TextLink },
+    components: { AppButton, Head, StatusMessage, TextLink },
     data() {
         return {
             form: useForm({
@@ -23,6 +22,9 @@ export default defineComponent({
         },
     },
     methods: {
+        err(key: string): string[] {
+            return errorsFor(this.form.errors, key);
+        },
         submit(): void {
             this.form.post('/forgot-password');
         },
@@ -40,23 +42,20 @@ export default defineComponent({
 
     <StatusMessage v-if="status">{{ status }}</StatusMessage>
 
-    <form class="forgot-password-page__form" novalidate @submit.prevent="submit">
-        <FormField id="email" v-slot="field" label="Email" :error="form.errors.email">
-            <AppInput
-                :id="field.id"
-                v-model="form.email"
-                type="email"
-                name="email"
-                autocomplete="username"
-                required
-                autofocus
-                :invalid="field.invalid"
-                :aria-describedby="field.describedBy"
-            />
-        </FormField>
+    <FormKit type="form" :actions="false" :incomplete-message="false" @submit="submit">
+        <FormKit
+            v-model="form.email"
+            type="email"
+            name="email"
+            label="Email"
+            autocomplete="username"
+            autofocus
+            validation="required|email"
+            :errors="err('email')"
+        />
 
         <AppButton type="submit" block :disabled="form.processing">Email reset link</AppButton>
-    </form>
+    </FormKit>
 
     <TextLink href="/login">Back to log in</TextLink>
 </template>
@@ -76,11 +75,5 @@ export default defineComponent({
 .forgot-password-page__text {
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
-}
-
-.forgot-password-page__form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
 }
 </style>

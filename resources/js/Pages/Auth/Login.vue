@@ -1,16 +1,15 @@
 <script lang="ts">
+import { reset as resetFormKit } from '@formkit/vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
 import AppButton from '@/Components/Atoms/AppButton.vue';
-import AppCheckbox from '@/Components/Atoms/AppCheckbox.vue';
-import AppInput from '@/Components/Atoms/AppInput.vue';
 import StatusMessage from '@/Components/Atoms/StatusMessage.vue';
 import TextLink from '@/Components/Atoms/TextLink.vue';
-import FormField from '@/Components/Molecules/FormField.vue';
+import { errorsFor } from '@/Utils/forms';
 
 export default defineComponent({
     name: 'LoginPage',
-    components: { AppButton, AppCheckbox, AppInput, FormField, Head, StatusMessage, TextLink },
+    components: { AppButton, Head, StatusMessage, TextLink },
     props: {
         canResetPassword: {
             type: Boolean,
@@ -32,9 +31,15 @@ export default defineComponent({
         },
     },
     methods: {
+        err(key: string): string[] {
+            return errorsFor(this.form.errors, key);
+        },
         submit(): void {
             this.form.post('/login', {
                 onFinish: () => this.form.reset('password'),
+                // Clear the emptied field's "submitted, so show errors" state too, or it
+                // says "Password is required" next to the server's message.
+                onError: () => resetFormKit('login-password'),
             });
         },
     },
@@ -48,53 +53,41 @@ export default defineComponent({
 
     <StatusMessage v-if="status">{{ status }}</StatusMessage>
 
-    <form class="login-page__form" novalidate @submit.prevent="submit">
-        <FormField id="email" v-slot="field" label="Email" :error="form.errors.email">
-            <AppInput
-                :id="field.id"
-                v-model="form.email"
-                type="email"
-                name="email"
-                autocomplete="username"
-                required
-                autofocus
-                :invalid="field.invalid"
-                :aria-describedby="field.describedBy"
-            />
-        </FormField>
-
-        <FormField id="password" v-slot="field" label="Password" :error="form.errors.password">
-            <AppInput
-                :id="field.id"
-                v-model="form.password"
-                type="password"
-                name="password"
-                autocomplete="current-password"
-                required
-                :invalid="field.invalid"
-                :aria-describedby="field.describedBy"
-            />
-        </FormField>
+    <FormKit type="form" :actions="false" :incomplete-message="false" @submit="submit">
+        <FormKit
+            v-model="form.email"
+            type="email"
+            name="email"
+            label="Email"
+            autocomplete="username"
+            autofocus
+            validation="required|email"
+            :errors="err('email')"
+        />
+        <FormKit
+            id="login-password"
+            v-model="form.password"
+            type="password"
+            name="password"
+            label="Password"
+            autocomplete="current-password"
+            validation="required"
+            :errors="err('password')"
+        />
 
         <div class="login-page__options">
-            <AppCheckbox v-model="form.remember" name="remember" label="Remember me" />
+            <FormKit v-model="form.remember" type="checkbox" name="remember" label="Remember me" />
             <TextLink v-if="canResetPassword" href="/forgot-password">Forgot your password?</TextLink>
         </div>
 
         <AppButton type="submit" block :disabled="form.processing">Log in</AppButton>
-    </form>
+    </FormKit>
 </template>
 
 <style scoped>
 .login-page__title {
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-semibold);
-}
-
-.login-page__form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
 }
 
 .login-page__options {

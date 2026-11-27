@@ -1,13 +1,13 @@
 <script lang="ts">
+import { reset as resetFormKit } from '@formkit/vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
 import AppButton from '@/Components/Atoms/AppButton.vue';
-import AppInput from '@/Components/Atoms/AppInput.vue';
-import FormField from '@/Components/Molecules/FormField.vue';
+import { errorsFor } from '@/Utils/forms';
 
 export default defineComponent({
     name: 'ResetPasswordPage',
-    components: { AppButton, AppInput, FormField, Head },
+    components: { AppButton, Head },
     props: {
         token: {
             type: String,
@@ -29,9 +29,16 @@ export default defineComponent({
         };
     },
     methods: {
+        err(key: string): string[] {
+            return errorsFor(this.form.errors, key);
+        },
         submit(): void {
             this.form.post('/reset-password', {
                 onFinish: () => this.form.reset('password', 'password_confirmation'),
+                onError: () => {
+                    resetFormKit('reset-password');
+                    resetFormKit('reset-password-confirmation');
+                },
             });
         },
     },
@@ -43,65 +50,46 @@ export default defineComponent({
 
     <h1 class="reset-password-page__title">Choose a new password</h1>
 
-    <form class="reset-password-page__form" novalidate @submit.prevent="submit">
-        <FormField id="email" v-slot="field" label="Email" :error="form.errors.email">
-            <AppInput
-                :id="field.id"
-                v-model="form.email"
-                type="email"
-                name="email"
-                autocomplete="username"
-                required
-                :invalid="field.invalid"
-                :aria-describedby="field.describedBy"
-            />
-        </FormField>
-
-        <FormField id="password" v-slot="field" label="New password" :error="form.errors.password">
-            <AppInput
-                :id="field.id"
-                v-model="form.password"
-                type="password"
-                name="password"
-                autocomplete="new-password"
-                required
-                autofocus
-                :invalid="field.invalid"
-                :aria-describedby="field.describedBy"
-            />
-        </FormField>
-
-        <FormField
-            id="password_confirmation"
-            v-slot="field"
+    <FormKit type="form" :actions="false" :incomplete-message="false" @submit="submit">
+        <FormKit
+            v-model="form.email"
+            type="email"
+            name="email"
+            label="Email"
+            autocomplete="username"
+            validation="required|email"
+            :errors="err('email')"
+        />
+        <FormKit
+            id="reset-password"
+            v-model="form.password"
+            type="password"
+            name="password"
+            label="New password"
+            autocomplete="new-password"
+            autofocus
+            validation="required"
+            :errors="err('password')"
+        />
+        <FormKit
+            id="reset-password-confirmation"
+            v-model="form.password_confirmation"
+            type="password"
+            name="password_confirmation"
             label="Confirm new password"
-            :error="form.errors.password_confirmation"
-        >
-            <AppInput
-                :id="field.id"
-                v-model="form.password_confirmation"
-                type="password"
-                name="password_confirmation"
-                autocomplete="new-password"
-                required
-                :invalid="field.invalid"
-                :aria-describedby="field.describedBy"
-            />
-        </FormField>
+            autocomplete="new-password"
+            validation="required|confirm:password"
+            validation-label="Confirmation"
+            :errors="err('password_confirmation')"
+        />
 
         <AppButton type="submit" block :disabled="form.processing">Reset password</AppButton>
-    </form>
+    </FormKit>
 </template>
 
 <style scoped>
 .reset-password-page__title {
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-semibold);
-}
-
-.reset-password-page__form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
 }
 </style>
