@@ -95,6 +95,17 @@ export interface Location {
     longitude?: number;
 }
 
+/** A match from the weather place search (Open-Meteo geocoding). */
+export interface Place {
+    name: string;
+    /** State or province. */
+    region: string | null;
+    country: string | null;
+    latitude: number;
+    longitude: number;
+    timezone: string | null;
+}
+
 export interface WeatherTodaySettings {
     location: Location;
     units: 'imperial' | 'metric';

@@ -8,6 +8,7 @@ use App\Http\Controllers\DocsController;
 use App\Http\Controllers\FeedLookupController;
 use App\Http\Controllers\NewsSourceController;
 use App\Http\Controllers\NewsSourceLogoController;
+use App\Http\Controllers\PlaceSearchController;
 use App\Http\Controllers\PlaylistController;
 use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\Settings\ProfileController;
@@ -47,6 +48,11 @@ Route::middleware(['auth', AuthenticateSession::class])->group(function (): void
     Route::resource('playlists', PlaylistController::class)->except(['show', 'create']);
 
     Route::resource('slides', SlideController::class)->except('show');
+
+    // Asks Open-Meteo's geocoding API, so it's rate limited.
+    Route::post('weather/places', PlaceSearchController::class)
+        ->middleware('throttle:30,1')
+        ->name('weather.places');
 
     // Fetches a URL someone typed in, so it's rate limited.
     Route::post('news-sources/lookup', FeedLookupController::class)
