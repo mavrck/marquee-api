@@ -19,6 +19,9 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
   served at `/api/v1/assets/{asset}`; a per-logo black level; logos found automatically
   are looked for again weekly with `logo:find`), a per-device rate limit, and a Postman collection
   whose `baseUrl` matches the server it's downloaded from.
+- Every form on FormKit (sign-in, password reset and Account too), a place search for
+  weather slides (Open-Meteo geocoding fills in the name and coordinates), and
+  `screen:list` / `device:list` commands that show public IDs.
 - Realistic examples for every response in the API reference (a weather today, forecast
   and news slide, a playlist, errors), checked against the spec's schemas by a test.
 - API documentation: spec-first OpenAPI 3.1 (`openapi/openapi.yaml`), checked against
@@ -74,11 +77,7 @@ previewer in the web UI, and C structs and parsers in the firmware. Today these 
 
 ### Web UI
 
-- Move the login and Account forms to FormKit, like the rest of the UI.
-- Weather slides: a city search for the location (Open-Meteo geocoding) instead of typing
-  latitude and longitude.
 - Weather today: choose the order of the rotating details, not just which ones.
-- `screen:list` / `device:list` artisan commands that show public IDs.
 
 ### Firmware
 

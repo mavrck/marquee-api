@@ -75,6 +75,7 @@ A shell alias helps: `alias sail='sh $([ -f sail ] && echo sail || echo vendor/b
 | `sail artisan user:create` | Create a web UI account (prompts for the password) |
 | *(also in the web UI)* `sail artisan screen:create "Office" --user=you@example.com --device="Office wall"` | Create a screen and its first device, and print the device's API token (shown once). 256 × 64 by default; also `--width`, `--height`, `--timezone`. Leave out `--device` to create only the screen. |
 | `sail artisan device:create scr_h67ekc "Kitchen"` | Add another physical display to a screen (by its public ID) and print its token |
+| `sail artisan screen:list` / `sail artisan device:list [scr_…]` | List screens or devices with their public IDs (`--user=you@example.com` to show one account's) |
 | `sail artisan device:rotate-token dev_iody0g` | Replace a device's token, revoking the old one |
 | `sail artisan test` | Run the test suite (uses a separate `testing` MySQL database, so run it through Sail) |
 | `sail down` | Stop the containers (data stays in the `sail-mysql` volume) |

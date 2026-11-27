@@ -114,4 +114,72 @@ final class ScreenCommandsTest extends TestCase
     {
         $this->artisan('device:rotate-token', ['device' => 'dev_zzzzzz'])->assertFailed();
     }
+
+    public function test_list_screens_shows_public_ids_and_can_filter_by_owner(): void
+    {
+        $owner = User::factory()->create(['email' => 'owner@example.com']);
+        $mine = Screen::factory()->for($owner)->create(['name' => 'Kitchen']);
+        Device::factory()->count(2)->for($mine)->create();
+        $theirs = Screen::factory()->create(['name' => 'Garage']);
+
+        $this->artisan('screen:list')
+            ->expectsOutputToContain($mine->sqid)
+            ->expectsOutputToContain($theirs->sqid)
+            ->assertSuccessful();
+
+        $this->artisan('screen:list', ['--user' => 'owner@example.com'])
+            ->expectsTable(
+                ['ID', 'Name', 'Owner', 'Size', 'Time zone', 'Playlist', 'Devices'],
+                [[$mine->sqid, 'Kitchen', 'owner@example.com', "{$mine->width_px} × {$mine->height_px}", $mine->timezone, '—', 2]],
+            )
+            ->doesntExpectOutputToContain($theirs->sqid)
+            ->assertSuccessful();
+    }
+
+    public function test_list_screens_fails_for_an_unknown_owner(): void
+    {
+        $this->artisan('screen:list', ['--user' => 'nobody@example.com'])->assertFailed();
+    }
+
+    public function test_list_devices_shows_public_ids_and_their_screen(): void
+    {
+        $this->freezeSecond();
+        $screen = Screen::factory()->create(['name' => 'Kitchen']);
+        $device = Device::factory()->for($screen)->create(['name' => 'Fridge']);
+        $device->createToken('device');
+        Device::factory()->for($screen)->create(['name' => 'Window']);
+        $other = Device::factory()->create(['name' => 'Garage door']);
+
+        $this->artisan('device:list')
+            ->expectsOutputToContain($device->sqid)
+            ->expectsOutputToContain($other->sqid)
+            ->assertSuccessful();
+
+        $this->artisan('device:list', ['screen' => $screen->sqid])
+            ->expectsTable(['ID', 'Name', 'Screen', 'Token issued', 'Last used'], [
+                [$device->sqid, 'Fridge', "Kitchen ({$screen->sqid})", now()->toDateTimeString(), 'Never'],
+                [$screen->devices()->where('name', 'Window')->sole()->sqid, 'Window', "Kitchen ({$screen->sqid})", 'No token', 'Never'],
+            ])
+            ->doesntExpectOutputToContain($other->sqid)
+            ->assertSuccessful();
+    }
+
+    public function test_list_devices_can_filter_by_owner(): void
+    {
+        $owner = User::factory()->create(['email' => 'owner@example.com']);
+        $mine = Device::factory()->for(Screen::factory()->for($owner))->create();
+        $theirs = Device::factory()->create();
+
+        $this->artisan('device:list', ['--user' => 'owner@example.com'])
+            ->expectsOutputToContain($mine->sqid)
+            ->doesntExpectOutputToContain($theirs->sqid)
+            ->assertSuccessful();
+    }
+
+    public function test_list_devices_fails_for_an_unknown_screen(): void
+    {
+        $this->artisan('device:list', ['screen' => 'scr_zzzzzz'])
+            ->expectsOutputToContain('Screen IDs look like scr_')
+            ->assertFailed();
+    }
 }
