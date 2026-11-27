@@ -55,7 +55,7 @@ final class SlideControllerTest extends TestCase
                 ->component('Slides/ChooseTemplate')
                 ->has('templates', 3)
                 ->where('templates.0.key', 'weather.today')
-                ->where('templates.0.sizes', ['256 × 64'])
+                ->missing('templates.0.sizes')
                 ->has('templates.0.description'));
     }
 

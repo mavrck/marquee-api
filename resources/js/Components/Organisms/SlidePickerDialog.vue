@@ -4,10 +4,7 @@ import { defineComponent, type PropType } from 'vue';
 import AppDialog from '@/Components/Organisms/AppDialog.vue';
 import type { PlaylistSlideOption } from '@/Types/models';
 
-/**
- * Choose a slide to add to a playlist. Slides that a screen using the playlist can't
- * show are listed but disabled, with the reason.
- */
+/** Choose a slide to add to a playlist. */
 export default defineComponent({
     name: 'SlidePickerDialog',
     components: { AppDialog, Link },
@@ -38,13 +35,12 @@ export default defineComponent({
                 <button
                     type="button"
                     class="slide-picker__option"
-                    :disabled="slide.unavailable_reason !== null"
                     :aria-describedby="`${slide.id}-picker-detail`"
                     @click="$emit('pick', slide.id)"
                 >
                     <span class="slide-picker__name">{{ slide.name }}</span>
                     <span :id="`${slide.id}-picker-detail`" class="slide-picker__detail">
-                        {{ slide.unavailable_reason ?? `${slide.template_name} · ${slide.summary}` }}
+                        {{ slide.template_name }} · {{ slide.summary }}
                     </span>
                 </button>
             </li>
@@ -74,14 +70,9 @@ export default defineComponent({
     cursor: pointer;
     transition: border-color var(--transition-fast), background-color var(--transition-fast);
 
-    &:hover:not(:disabled) {
+    &:hover {
         border-color: var(--color-border-strong);
         background-color: var(--color-surface-sunken);
-    }
-
-    &:disabled {
-        cursor: not-allowed;
-        opacity: 0.6;
     }
 }
 

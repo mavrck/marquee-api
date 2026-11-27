@@ -44,13 +44,6 @@ abstract class Template
     abstract public function dataProvider(): string;
 
     /**
-     * Screen sizes the firmware can draw this template at, as [width, height] pairs.
-     *
-     * @return list<array{int, int}>
-     */
-    abstract public function sizes(): array;
-
-    /**
      * Settings a new slide starts with.
      *
      * @return array<string, mixed>
@@ -110,20 +103,5 @@ abstract class Template
     public function normalizeInput(array $input): array
     {
         return $input;
-    }
-
-    public function supportsSize(int $width, int $height): bool
-    {
-        return in_array([$width, $height], $this->sizes(), true);
-    }
-
-    /**
-     * Supported sizes for display, such as ["256 × 64"].
-     *
-     * @return list<string>
-     */
-    public function sizeLabels(): array
-    {
-        return array_map(fn (array $size): string => "{$size[0]} × {$size[1]}", $this->sizes());
     }
 }

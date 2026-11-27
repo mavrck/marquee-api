@@ -58,7 +58,7 @@ final class PlaylistControllerTest extends TestCase
         $this->assertSame('Mornings', $playlist->name);
     }
 
-    public function test_the_editor_shows_items_and_which_slides_can_be_added(): void
+    public function test_the_editor_shows_items_the_screens_using_it_and_the_slides_to_add(): void
     {
         $user = User::factory()->create();
         $playlist = Playlist::factory()->for($user)->create();
@@ -76,7 +76,7 @@ final class PlaylistControllerTest extends TestCase
                 ->where('playlist.items.0.duration_s', 45)
                 ->where('playlist.screens.0.size', '128 × 128')
                 ->has('slides', 1)
-                ->where('slides.0.unavailable_reason', 'Can\'t be shown on Square (128 × 128)')
+                ->where('slides.0.id', $item->slide->sqid)
                 ->where('defaultDurationS', 30));
     }
 
@@ -161,7 +161,7 @@ final class PlaylistControllerTest extends TestCase
             ->assertSessionHasErrors(['items.0.duration_s', 'items.1.duration_s']);
     }
 
-    public function test_a_slide_that_a_screen_using_the_playlist_cannot_show_is_refused(): void
+    public function test_slides_can_be_added_whatever_size_the_screens_using_it_are(): void
     {
         $user = User::factory()->create();
         $playlist = Playlist::factory()->for($user)->create();
@@ -173,7 +173,9 @@ final class PlaylistControllerTest extends TestCase
                 'name' => $playlist->name,
                 'items' => [['id' => null, 'slide_id' => $slide->sqid, 'duration_s' => 30]],
             ])
-            ->assertSessionHasErrors(['items.0.slide_id']);
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue($playlist->items()->sole()->slide->is($slide));
     }
 
     public function test_deleting_a_playlist_leaves_its_screens_without_one(): void

@@ -23,7 +23,7 @@ export default defineComponent({
                 <span class="template-picker__name">{{ template.name }}</span>
                 <span class="template-picker__description">{{ template.description }}</span>
                 <span class="template-picker__meta">
-                    <code>{{ template.key }}</code> · {{ template.sizes.join(', ') }}
+                    <code>{{ template.key }}</code>
                 </span>
             </Link>
         </li>

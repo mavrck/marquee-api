@@ -22,20 +22,14 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
 - Every form on FormKit (sign-in, password reset and Account too), a place search for
   weather slides (Open-Meteo geocoding fills in the name and coordinates), and
   `screen:list` / `device:list` commands that show public IDs.
+- Screen size is information only: templates no longer list supported sizes, and nothing
+  is refused because of a screen's width or height. Each device draws templates to fit
+  its own panels.
 - Realistic examples for every response in the API reference (a weather today, forecast
   and news slide, a playlist, errors), checked against the spec's schemas by a test.
 - API documentation: spec-first OpenAPI 3.1 (`openapi/openapi.yaml`), checked against
   every API test by Spectator, published at `/docs` with Scalar, plus a generated Postman
   collection.
-
-## To discuss
-
-- **Decouple screen pixel size from templates.** The API only provides data (a JSON
-  payload); how a template is laid out at a given size is the device's implementation
-  detail, not something the web UI sets. Proposed: drop template "supported sizes" and every
-  size check (assigning a playlist to a screen, adding a slide to a playlist, the greyed-out
-  options in the UI). To decide: remove `width_px`/`height_px` from screens entirely, or
-  keep them only as information (for example for the previewer).
 
 ## Next
 
@@ -51,8 +45,7 @@ See what a display will show without the hardware.
   (width × height in pixels), drawing each pixel as a dot, so the size and limits are
   realistic (256 × 64 today, any custom size later).
 - **Slide preview:** on the slide's edit page, render the slide with live data from the
-  same content the device gets (`/api/v1/screen/views/{item}`), at each size its
-  template supports.
+  same content the device gets (`/api/v1/screen/views/{item}`), at a chosen screen size.
 - **Screen preview:** play the screen's playlist in order with the real durations, as
   the devices would.
 - To decide: render in the browser (canvas, reimplementing each template's layout in
@@ -65,7 +58,7 @@ Extract the template definitions into their own repository that both this API an
 firmware import, so the two can't drift apart. Each template would define:
 
 - its key and version (`weather.today@1`),
-- capabilities: supported screen sizes, and which settings are device settings,
+- which settings are device settings,
 - the schema of its settings and of the content the API sends (the "Data" sections in
   `docs/templates`),
 - possibly the layout rules, which the previewer would also need.

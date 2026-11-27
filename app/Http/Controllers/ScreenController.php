@@ -7,12 +7,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ScreenRequest;
 use App\Models\Device;
 use App\Models\Playlist;
-use App\Models\PlaylistItem;
 use App\Models\Screen;
 use App\Models\User;
 use App\Services\ScreenService;
-use App\Templates\Template;
-use App\Templates\TemplateRegistry;
 use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +20,6 @@ final class ScreenController extends Controller
 {
     public function __construct(
         private readonly ScreenService $screens,
-        private readonly TemplateRegistry $templates,
     ) {}
 
     public function index(Request $request): Response
@@ -108,60 +104,15 @@ final class ScreenController extends Controller
     private function formOptions(User $user): array
     {
         return [
-            'sizePresets' => $this->sizePresets(),
             'timezones' => $this->timezones(),
             'playlists' => $user->playlists()
-                ->with('items.slide')
                 ->orderBy('name')
                 ->get()
                 ->map(fn (Playlist $playlist): array => [
                     'id' => $playlist->sqid,
                     'name' => $playlist->name,
-                    'sizes' => $this->sizesPlaylistSupports($playlist),
                 ]),
         ];
-    }
-
-    /**
-     * Every size at least one template supports, largest first.
-     *
-     * @return list<array{width: int, height: int}>
-     */
-    private function sizePresets(): array
-    {
-        $sizes = collect($this->templates->all())
-            ->flatMap(fn (Template $template): array => $template->sizes())
-            ->unique(fn (array $size): string => implode('x', $size))
-            ->sortByDesc(fn (array $size): int => $size[0] * $size[1])
-            ->map(fn (array $size): array => ['width' => $size[0], 'height' => $size[1]])
-            ->values()
-            ->all();
-
-        return $sizes;
-    }
-
-    /**
-     * Sizes every slide in the playlist supports, or null if it has no slides (fits any).
-     *
-     * @return list<array{width: int, height: int}>|null
-     */
-    private function sizesPlaylistSupports(Playlist $playlist): ?array
-    {
-        $templates = $playlist->items
-            ->map(fn (PlaylistItem $item): Template => $item->slide->templateDefinition())
-            ->unique(fn (Template $template): string => $template->key());
-
-        if ($templates->isEmpty()) {
-            return null;
-        }
-
-        $common = $templates->reduce(
-            fn (?array $carry, Template $template): array => $carry === null
-                ? $template->sizes()
-                : array_values(array_filter($carry, fn (array $size): bool => in_array($size, $template->sizes(), true))),
-        );
-
-        return array_map(fn (array $size): array => ['width' => $size[0], 'height' => $size[1]], $common ?? []);
     }
 
     /**

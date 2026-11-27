@@ -9,7 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The playlist editor saves the name and the whole ordered list of items at once.
- * Ownership, sizes and item IDs are checked by PlaylistService::update().
+ * Ownership and item IDs are checked by PlaylistService::update().
  */
 final class UpdatePlaylistRequest extends FormRequest
 {

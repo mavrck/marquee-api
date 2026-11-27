@@ -6,10 +6,8 @@ namespace App\Services;
 
 use App\Models\Playlist;
 use App\Models\PlaylistItem;
-use App\Models\Screen;
 use App\Models\Slide;
 use App\Models\User;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -70,9 +68,8 @@ final class PlaylistService
     /**
      * Add a slide to the end of the playlist.
      *
-     * @throws ValidationException when the slide belongs to someone else, the duration
-     *                             is out of range, or a screen showing this playlist
-     *                             can't draw the slide at its size.
+     * @throws ValidationException when the slide belongs to someone else or the
+     *                             duration is out of range.
      */
     public function appendSlide(Playlist $playlist, Slide $slide, int $durationS): PlaylistItem
     {
@@ -88,49 +85,11 @@ final class PlaylistService
             ]);
         }
 
-        if (($screen = $this->screensThatCannotShow($playlist, $slide)->first()) !== null) {
-            throw ValidationException::withMessages([
-                'slide_id' => $this->sizeMessage($slide, $screen),
-            ]);
-        }
-
         return $playlist->items()->create([
             'slide_id' => $slide->id,
             'position' => (int) $playlist->items()->max('position') + 1,
             'duration_s' => $durationS,
         ]);
-    }
-
-    /**
-     * Names of the playlist's slides whose templates don't support the given size.
-     *
-     * @return list<string>
-     */
-    public function slidesUnsupportedAt(Playlist $playlist, int $width, int $height): array
-    {
-        return $playlist->items()
-            ->with('slide')
-            ->get()
-            ->map(fn (PlaylistItem $item): Slide => $item->slide)
-            ->unique('id')
-            ->reject(fn (Slide $slide): bool => $slide->templateDefinition()->supportsSize($width, $height))
-            ->map(fn (Slide $slide): string => $slide->name)
-            ->values()
-            ->all();
-    }
-
-    /**
-     * Screens showing this playlist that can't draw the slide at their size.
-     *
-     * @return Collection<int, Screen>
-     */
-    public function screensThatCannotShow(Playlist $playlist, Slide $slide): Collection
-    {
-        $template = $slide->templateDefinition();
-
-        return $playlist->screens
-            ->reject(fn (Screen $screen): bool => $template->supportsSize($screen->width_px, $screen->height_px))
-            ->values();
     }
 
     /**
@@ -160,8 +119,6 @@ final class PlaylistService
 
             if ($slide === null) {
                 $errors["items.{$index}.slide_id"] = 'This slide doesn\'t exist or isn\'t yours.';
-            } elseif (($screen = $this->screensThatCannotShow($playlist, $slide)->first()) !== null) {
-                $errors["items.{$index}.slide_id"] = $this->sizeMessage($slide, $screen);
             }
 
             if (! $this->validDuration((int) $input['duration_s'])) {
@@ -188,10 +145,5 @@ final class PlaylistService
     private function durationMessage(): string
     {
         return 'The duration must be between '.self::MIN_DURATION_S.' and '.self::MAX_DURATION_S.' seconds.';
-    }
-
-    private function sizeMessage(Slide $slide, Screen $screen): string
-    {
-        return "\"{$slide->name}\" can't be shown on \"{$screen->name}\" ({$screen->width_px} × {$screen->height_px}), which uses this playlist.";
     }
 }

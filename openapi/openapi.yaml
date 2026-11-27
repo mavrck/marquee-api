@@ -687,9 +687,11 @@ components:
         width_px:
           type: integer
           minimum: 8
+          description: The whole display's width in pixels, as entered in the web UI. Information only; templates are drawn to fit the device's own panels.
         height_px:
           type: integer
           minimum: 8
+          description: The whole display's height in pixels, as entered in the web UI. Information only.
         timezone:
           type: string
           description: IANA time zone.

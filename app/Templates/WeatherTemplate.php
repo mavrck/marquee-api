@@ -13,11 +13,6 @@ abstract class WeatherTemplate extends Template
 {
     protected const string COLOR = 'regex:/^#[0-9A-Fa-f]{6}$/';
 
-    public function sizes(): array
-    {
-        return [[256, 64]];
-    }
-
     /**
      * @return array<string, mixed>
      */

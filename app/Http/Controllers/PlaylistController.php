@@ -84,7 +84,6 @@ final class PlaylistController extends Controller
                     'name' => $slide->name,
                     'template_name' => $slide->templateDefinition()->name(),
                     'summary' => $slide->templateDefinition()->summary($slide->settings),
-                    'unavailable_reason' => $this->unavailableReason($playlist, $slide),
                 ]),
             'defaultDurationS' => self::DEFAULT_DURATION_S,
             'durationLimits' => ['min' => PlaylistService::MIN_DURATION_S, 'max' => PlaylistService::MAX_DURATION_S],
@@ -105,17 +104,5 @@ final class PlaylistController extends Controller
         $this->playlists->delete($playlist);
 
         return to_route('playlists.index')->with('success', "Deleted \"{$playlist->name}\".");
-    }
-
-    /**
-     * Why a slide can't be added to this playlist, or null if it can.
-     */
-    private function unavailableReason(Playlist $playlist, Slide $slide): ?string
-    {
-        $screen = $this->playlists->screensThatCannotShow($playlist, $slide)->first();
-
-        return $screen === null
-            ? null
-            : "Can't be shown on {$screen->name} ({$screen->width_px} × {$screen->height_px})";
     }
 }

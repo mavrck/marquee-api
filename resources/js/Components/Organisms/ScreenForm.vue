@@ -4,10 +4,8 @@ import { defineComponent, type PropType } from 'vue';
 import AppButton from '@/Components/Atoms/AppButton.vue';
 import ButtonLink from '@/Components/Atoms/ButtonLink.vue';
 import FormFieldset from '@/Components/Molecules/FormFieldset.vue';
-import type { PlaylistOption, ScreenFormData, ScreenSize, TimezoneGroup } from '@/Types/models';
+import type { PlaylistOption, ScreenFormData, TimezoneGroup } from '@/Types/models';
 import { errorsFor } from '@/Utils/forms';
-
-const CUSTOM = 'custom';
 
 /** A screen's settings. Used for creating and editing; the page owns the form. */
 export default defineComponent({
@@ -16,10 +14,6 @@ export default defineComponent({
     props: {
         form: {
             type: Object as PropType<InertiaForm<ScreenFormData>>,
-            required: true,
-        },
-        sizePresets: {
-            type: Array as PropType<ScreenSize[]>,
             required: true,
         },
         timezones: {
@@ -38,65 +32,20 @@ export default defineComponent({
     emits: {
         submit: () => true,
     },
-    data() {
-        const current = `${this.form.width_px}x${this.form.height_px}`;
-        const isPreset = this.sizePresets.some((size) => `${size.width}x${size.height}` === current);
-
-        return {
-            sizeChoice: isPreset ? current : CUSTOM,
-        };
-    },
     computed: {
         errors(): Partial<Record<string, string>> {
             return this.form.errors as Partial<Record<string, string>>;
         },
-        sizeOptions(): Array<{ value: string; label: string }> {
-            return [
-                ...this.sizePresets.map((size) => ({
-                    value: `${size.width}x${size.height}`,
-                    label: `${size.width} × ${size.height} pixels`,
-                })),
-                { value: CUSTOM, label: 'Custom size' },
-            ];
-        },
-        playlistOptions(): Array<{ value: string; label: string; attrs?: { disabled: boolean } }> {
-            return [
-                { value: '', label: 'None' },
-                ...this.playlists.map((playlist) => {
-                    const fits = this.fits(playlist);
-
-                    return {
-                        value: playlist.id,
-                        label: fits ? playlist.name : `${playlist.name} (not for this size)`,
-                        attrs: { disabled: !fits },
-                    };
-                }),
-            ];
+        playlistOptions(): Array<{ value: string; label: string }> {
+            return [{ value: '', label: 'None' }, ...this.playlists.map((playlist) => ({ value: playlist.id, label: playlist.name }))];
         },
         brightnessPercent(): number {
             return Math.round((Number(this.form.brightness) / 255) * 100);
         },
     },
-    watch: {
-        sizeChoice(choice: string): void {
-            if (choice === CUSTOM) {
-                return;
-            }
-
-            const [width, height] = choice.split('x').map(Number);
-            this.form.width_px = width;
-            this.form.height_px = height;
-        },
-    },
     methods: {
         err(key: string): string[] {
             return errorsFor(this.errors, key);
-        },
-        fits(playlist: PlaylistOption): boolean {
-            return (
-                playlist.sizes === null ||
-                playlist.sizes.some((size) => size.width === Number(this.form.width_px) && size.height === Number(this.form.height_px))
-            );
         },
     },
 });
@@ -117,16 +66,8 @@ export default defineComponent({
                 />
             </FormFieldset>
 
-            <FormFieldset legend="Size" description="The whole display in pixels, across all its panels.">
-                <FormKit
-                    v-model="sizeChoice"
-                    type="radio"
-                    name="size"
-                    label="Size"
-                    :options="sizeOptions"
-                    :sections-schema="{ legend: { attrs: { class: 'formkit-legend visually-hidden' } } }"
-                />
-                <div v-if="sizeChoice === 'custom'" class="screen-form__custom-size">
+            <FormFieldset legend="Size" description="The whole display in pixels, across all its panels. For reference only: each device draws its templates to fit its own panels.">
+                <div class="screen-form__size">
                     <FormKit
                         v-model="form.width_px"
                         type="number"
@@ -152,7 +93,7 @@ export default defineComponent({
                 </div>
             </FormFieldset>
 
-            <FormFieldset legend="Playlist" description="What this screen shows. Playlists with slides that can't be drawn at this size are disabled.">
+            <FormFieldset legend="Playlist" description="What this screen shows.">
                 <FormKit
                     v-model="form.playlist_id"
                     type="select"
@@ -215,7 +156,7 @@ export default defineComponent({
     max-inline-size: var(--layout-form-width);
 }
 
-.screen-form__custom-size {
+.screen-form__size {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--spacing-md);

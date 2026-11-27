@@ -60,20 +60,14 @@ final class ScreenServiceTest extends TestCase
         $this->screens->assignPlaylist($screen, $playlist);
     }
 
-    public function test_a_playlist_with_slides_the_screen_cannot_draw_is_rejected(): void
+    public function test_a_screen_of_any_size_can_show_any_playlist(): void
     {
         $screen = Screen::factory()->size(128, 128)->create();
         $playlist = Playlist::factory()->for($screen->user)->create();
         PlaylistItem::factory()->for($playlist)->create();
 
-        try {
-            $this->screens->assignPlaylist($screen, $playlist);
-            $this->fail('Expected a validation exception.');
-        } catch (ValidationException $e) {
-            $this->assertStringContainsString('128 × 128', $e->errors()['playlist_id'][0]);
-            $this->assertStringContainsString('Weather today', $e->errors()['playlist_id'][0]);
-        }
+        $this->screens->assignPlaylist($screen, $playlist);
 
-        $this->assertNull($screen->refresh()->playlist_id);
+        $this->assertSame($playlist->id, $screen->refresh()->playlist_id);
     }
 }

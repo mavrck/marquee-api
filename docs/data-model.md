@@ -57,7 +57,7 @@ They're encoded from the integer key with [Sqids](https://sqids.org) through
 | **PlaylistItem** | A slide's place in a playlist | playlist, slide, position, `duration_s` |
 | **Slide** | A template filled in with settings, saved for reuse, such as "Cincinnati weather today" | user, name, template, `template_version`, settings (JSON) |
 | **NewsSource** | An RSS, Atom or JSON Feed subscription with its branding | user, name, `feed_url`, `site_url`, `description`, `logo_path`, `accent_color` |
-| **Template** | A layout the firmware can draw. Code, not data. | key, name, version, supported sizes, default settings, settings rules, which settings go to the device |
+| **Template** | A layout the firmware can draw. Code, not data. | key, name, version, default settings, settings rules, which settings go to the device |
 
 ### Screen and Device
 
@@ -91,11 +91,15 @@ Each template lists which of its settings are **device settings** (sent to the s
 the playlist, such as colors and animation). The rest is **server config** (location,
 feed choices, timing rules) and stays on the server.
 
-| Template | Sizes | Settings rules |
-|---|---|---|
-| `weather.today` | 256 × 64 | [weather.today.md](templates/weather.today.md) |
-| `weather.forecast` | 256 × 64 | [weather.forecast.md](templates/weather.forecast.md) |
-| `news.headlines` | 256 × 64 | [news.headlines.md](templates/news.headlines.md) |
+Templates don't list screen sizes. The API only sends data; each device's firmware
+decides how to draw a template on its own panels. A screen's width and height are
+information (for people, and later the previewer), not a rule.
+
+| Template | Settings rules |
+|---|---|
+| `weather.today` | [weather.today.md](templates/weather.today.md) |
+| `weather.forecast` | [weather.forecast.md](templates/weather.forecast.md) |
+| `news.headlines` | [news.headlines.md](templates/news.headlines.md) |
 
 ### NewsSource
 
@@ -144,7 +148,6 @@ shows one playlist, and one playlist can run on many screens.
 | Rule | Where |
 |---|---|
 | A screen can only be given its owner's playlist | `ScreenService::assignPlaylist` |
-| Every slide in a screen's playlist must support the screen's size | `ScreenService::assignPlaylist` and `PlaylistService::appendSlide` |
 | A playlist can only hold its owner's slides | `PlaylistService::appendSlide` |
 | Durations are 1–3600 seconds | `PlaylistService::appendSlide` |
 | A news slide can only use its owner's news sources | `NewsHeadlinesTemplate::rules` |

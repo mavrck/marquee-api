@@ -7,7 +7,7 @@ import SettingsSection from '@/Components/Molecules/SettingsSection.vue';
 import ConfirmDialog from '@/Components/Organisms/ConfirmDialog.vue';
 import DeviceManager from '@/Components/Organisms/DeviceManager.vue';
 import ScreenForm from '@/Components/Organisms/ScreenForm.vue';
-import type { DeviceSummary, PlaylistOption, ScreenDetail, ScreenFormData, ScreenSize, TimezoneGroup } from '@/Types/models';
+import type { DeviceSummary, PlaylistOption, ScreenDetail, ScreenFormData, TimezoneGroup } from '@/Types/models';
 
 export default defineComponent({
     name: 'ScreensEditPage',
@@ -19,10 +19,6 @@ export default defineComponent({
         },
         devices: {
             type: Array as PropType<DeviceSummary[]>,
-            required: true,
-        },
-        sizePresets: {
-            type: Array as PropType<ScreenSize[]>,
             required: true,
         },
         timezones: {
@@ -75,7 +71,6 @@ export default defineComponent({
 
     <ScreenForm
         :form="form"
-        :size-presets="sizePresets"
         :timezones="timezones"
         :playlists="playlists"
         submit-label="Save"

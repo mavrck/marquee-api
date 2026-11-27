@@ -93,11 +93,6 @@ final class NewsHeadlinesTemplate extends Template
         return 1;
     }
 
-    public function sizes(): array
-    {
-        return [[256, 64]];
-    }
-
     public function defaults(): array
     {
         return [

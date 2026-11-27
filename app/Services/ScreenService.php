@@ -14,7 +14,6 @@ use Illuminate\Validation\ValidationException;
 final class ScreenService
 {
     public function __construct(
-        private readonly PlaylistService $playlists,
         private readonly DeviceService $devices,
     ) {}
 
@@ -83,8 +82,7 @@ final class ScreenService
     /**
      * Set the playlist the screen shows, or clear it with null. Saves the screen.
      *
-     * @throws ValidationException when the playlist belongs to someone else or has
-     *                             a slide the screen can't draw at its size.
+     * @throws ValidationException when the playlist belongs to someone else.
      */
     public function assignPlaylist(Screen $screen, ?Playlist $playlist): Screen
     {
@@ -92,19 +90,6 @@ final class ScreenService
             if ($playlist->user_id !== $screen->user_id) {
                 throw ValidationException::withMessages([
                     'playlist_id' => 'The playlist must belong to the same account as the screen.',
-                ]);
-            }
-
-            $unsupported = $this->playlists->slidesUnsupportedAt($playlist, $screen->width_px, $screen->height_px);
-
-            if ($unsupported !== []) {
-                throw ValidationException::withMessages([
-                    'playlist_id' => sprintf(
-                        'These slides can\'t be shown at %d × %d: %s.',
-                        $screen->width_px,
-                        $screen->height_px,
-                        implode(', ', $unsupported),
-                    ),
                 ]);
             }
         }

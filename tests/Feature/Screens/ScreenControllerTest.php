@@ -54,7 +54,7 @@ final class ScreenControllerTest extends TestCase
                 ->missing('screens.1.last_seen_at'));
     }
 
-    public function test_the_create_page_offers_sizes_time_zones_and_playlists_with_the_sizes_they_fit(): void
+    public function test_the_create_page_offers_time_zones_and_every_playlist(): void
     {
         $user = User::factory()->create();
         $empty = Playlist::factory()->for($user)->create(['name' => 'Empty']);
@@ -66,10 +66,11 @@ final class ScreenControllerTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Screens/Create')
-                ->where('sizePresets', [['width' => 256, 'height' => 64]])
-                ->where('playlists.0.id', $empty->sqid)
-                ->where('playlists.0.sizes', null)
-                ->where('playlists.1.sizes', [['width' => 256, 'height' => 64]])
+                ->missing('sizePresets')
+                ->where('playlists', [
+                    ['id' => $empty->sqid, 'name' => 'Empty'],
+                    ['id' => $weather->sqid, 'name' => 'Weather'],
+                ])
                 ->where('timezones', fn ($groups): bool => collect($groups)->contains(
                     fn ($group): bool => $group['group'] === 'America'
                         && collect($group['options'])->contains(fn ($option): bool => $option['value'] === 'America/New_York' && $option['label'] === 'New York'),
@@ -140,7 +141,7 @@ final class ScreenControllerTest extends TestCase
                 ->has('devices.0.token_issued_at'));
     }
 
-    public function test_changing_the_size_to_one_the_playlist_cannot_show_is_refused(): void
+    public function test_the_size_is_information_and_never_limits_the_playlist(): void
     {
         $user = User::factory()->create();
         $playlist = Playlist::factory()->for($user)->create();
@@ -149,9 +150,11 @@ final class ScreenControllerTest extends TestCase
 
         $this->actingAs($user)
             ->put("/screens/{$screen->sqid}", $this->input(['width_px' => 128, 'height_px' => 128, 'playlist_id' => $playlist->sqid]))
-            ->assertSessionHasErrors('playlist_id');
+            ->assertSessionHasNoErrors();
 
-        $this->assertSame(256, $screen->refresh()->width_px, 'Nothing is saved when the playlist doesn\'t fit.');
+        $screen->refresh();
+        $this->assertSame(128, $screen->width_px);
+        $this->assertSame($playlist->id, $screen->playlist_id);
     }
 
     public function test_a_screen_can_be_updated_and_its_playlist_cleared(): void

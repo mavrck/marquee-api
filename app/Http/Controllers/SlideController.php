@@ -135,7 +135,6 @@ final class SlideController extends Controller
             'name' => $template->name(),
             'description' => $template->description(),
             'version' => $template->version(),
-            'sizes' => $template->sizeLabels(),
         ];
     }
 

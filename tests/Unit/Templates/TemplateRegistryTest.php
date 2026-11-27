@@ -31,14 +31,6 @@ final class TemplateRegistryTest extends TestCase
         app(TemplateRegistry::class)->get('nope.nope');
     }
 
-    public function test_every_template_supports_the_256_by_64_prototype_screen(): void
-    {
-        foreach (app(TemplateRegistry::class)->all() as $template) {
-            $this->assertTrue($template->supportsSize(256, 64), $template->key());
-            $this->assertFalse($template->supportsSize(128, 128), $template->key());
-        }
-    }
-
     public function test_every_template_describes_itself_and_summarizes_its_defaults(): void
     {
         foreach (app(TemplateRegistry::class)->all() as $template) {

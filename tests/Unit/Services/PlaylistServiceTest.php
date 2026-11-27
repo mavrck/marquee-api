@@ -62,15 +62,15 @@ final class PlaylistServiceTest extends TestCase
         $this->playlists->appendSlide($playlist, $slide, 0);
     }
 
-    public function test_a_slide_cannot_be_added_when_a_screen_using_the_playlist_cannot_draw_it(): void
+    public function test_the_size_of_screens_using_the_playlist_does_not_limit_its_slides(): void
     {
         $owner = User::factory()->create();
         $playlist = Playlist::factory()->for($owner)->create();
         Screen::factory()->for($owner)->size(64, 32)->create(['playlist_id' => $playlist->id]);
         $slide = Slide::factory()->for($owner)->create();
 
-        $this->expectException(ValidationException::class);
+        $item = $this->playlists->appendSlide($playlist, $slide, 30);
 
-        $this->playlists->appendSlide($playlist, $slide, 30);
+        $this->assertTrue($item->slide->is($slide));
     }
 }

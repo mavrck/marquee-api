@@ -64,8 +64,6 @@ export interface TemplateSummary {
     name: string;
     description: string;
     version: number;
-    /** Supported screen sizes, such as ["256 × 64"]. */
-    sizes: string[];
 }
 
 /** A slide as listed in the web UI. */
@@ -176,8 +174,6 @@ export interface PlaylistSlideOption {
     name: string;
     template_name: string;
     summary: string;
-    /** Why it can't be added (a screen using the playlist can't show it), or null. */
-    unavailable_reason: string | null;
 }
 
 /** One row in the playlist editor. `key` only exists in the browser. */
@@ -202,17 +198,10 @@ export interface PlaylistDetail {
     items: Array<{ id: string; slide_id: string; duration_s: number }>;
 }
 
-export interface ScreenSize {
-    width: number;
-    height: number;
-}
-
 /** A playlist offered in the screen form. */
 export interface PlaylistOption {
     id: string;
     name: string;
-    /** Sizes every slide in it supports; null when it has no slides (fits any size). */
-    sizes: ScreenSize[] | null;
 }
 
 /** Time zones for a <select>, grouped by region (FormKit's option-group format). */
