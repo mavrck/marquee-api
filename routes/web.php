@@ -15,6 +15,7 @@ use App\Http\Controllers\ScheduleBlockController;
 use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\SlideController;
+use App\Http\Controllers\WeatherAlertSourceController;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
 
@@ -59,6 +60,11 @@ Route::middleware(['auth', AuthenticateSession::class])->group(function (): void
 
     Route::resource('interruptions', InterruptionController::class)->except('show');
     Route::post('interruptions/{interruption}/clear', [InterruptionController::class, 'clear'])->name('interruptions.clear');
+    Route::resource('weather-alert-sources', WeatherAlertSourceController::class)->except(['index', 'show']);
+    // Asks the National Weather Service, so it's rate limited.
+    Route::post('weather-alert-sources/{weather_alert_source}/refresh', [WeatherAlertSourceController::class, 'refresh'])
+        ->middleware('throttle:20,1')
+        ->name('weather-alert-sources.refresh');
 
     // Asks Open-Meteo's geocoding API, so it's rate limited.
     Route::post('weather/places', PlaceSearchController::class)

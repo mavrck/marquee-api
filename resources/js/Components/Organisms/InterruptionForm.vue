@@ -4,6 +4,7 @@ import { defineComponent, type PropType } from 'vue';
 import AppButton from '@/Components/Atoms/AppButton.vue';
 import ButtonLink from '@/Components/Atoms/ButtonLink.vue';
 import FormFieldset from '@/Components/Molecules/FormFieldset.vue';
+import ScreenTargetFields from '@/Components/Molecules/ScreenTargetFields.vue';
 import type { InterruptionFormData, InterruptionLevelOption, InterruptionScreenOption } from '@/Types/models';
 import { errorsFor } from '@/Utils/forms';
 import { fromLocalInput, toLocalInput } from '@/Utils/formatting';
@@ -14,7 +15,7 @@ import { fromLocalInput, toLocalInput } from '@/Utils/formatting';
  */
 export default defineComponent({
     name: 'InterruptionForm',
-    components: { AppButton, ButtonLink, FormFieldset },
+    components: { AppButton, ButtonLink, FormFieldset, ScreenTargetFields },
     props: {
         form: {
             type: Object as PropType<InertiaForm<InterruptionFormData>>,
@@ -57,18 +58,6 @@ export default defineComponent({
         },
         levelOptions(): Array<{ value: string; label: string }> {
             return this.levels.map((level) => ({ value: level.value, label: level.label }));
-        },
-        targetOptions(): Array<{ value: boolean; label: string }> {
-            return [
-                { value: true, label: 'All screens' },
-                { value: false, label: 'Only these screens' },
-            ];
-        },
-        screenOptions(): Array<{ value: string; label: string }> {
-            return this.screens.map((screen) => ({
-                value: screen.id,
-                label: screen.allow_interruptions ? screen.name : `${screen.name} (doesn't allow interruptions)`,
-            }));
         },
         startOptions(): Array<{ value: boolean; label: string }> {
             return [
@@ -132,24 +121,7 @@ export default defineComponent({
             </FormFieldset>
 
             <FormFieldset legend="Screens">
-                <FormKit
-                    v-model="form.all_screens"
-                    type="radio"
-                    name="all_screens"
-                    label="Show on"
-                    :options="targetOptions"
-                    :errors="err('all_screens')"
-                />
-                <FormKit
-                    v-if="!form.all_screens"
-                    v-model="form.screen_ids"
-                    type="checkbox"
-                    name="screen_ids"
-                    label="Screens"
-                    :options="screenOptions"
-                    validation="required|min:1"
-                    :errors="err('screen_ids', true)"
-                />
+                <ScreenTargetFields :target="form" :screens="screens" :errors="errors" />
             </FormFieldset>
 
             <FormFieldset legend="When" description="In your time zone.">

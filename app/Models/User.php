@@ -61,6 +61,14 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<WeatherAlertSource, $this>
+     */
+    public function weatherAlertSources(): HasMany
+    {
+        return $this->hasMany(WeatherAlertSource::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

@@ -19,7 +19,7 @@ owner's slides.
 
 ## Public IDs
 
-Screens, devices, schedule blocks, interruptions, playlists, playlist items, slides and news sources each have a short
+Screens, devices, schedule blocks, interruptions, weather alert sources, playlists, playlist items, slides and news sources each have a short
 public ID: a type prefix plus at least 6 lowercase letters and digits.
 
 | Model | Example |
@@ -28,6 +28,7 @@ public ID: a type prefix plus at least 6 lowercase letters and digits.
 | Device | `dev_iody0g` |
 | Schedule block | `blk_k3j9mq` |
 | Interruption | `int_k3j9mq` |
+| Weather alert source | `wxa_k3j9mq` |
 | Playlist | `pls_vrlrzb` |
 | Playlist item | `itm_lizctk` |
 | Slide | `sld_u5tqa8` |
@@ -56,6 +57,7 @@ They're encoded from the integer key with [Sqids](https://sqids.org) through
 | **Screen** | What gets shown: the logical display configuration | user, name, slug (unique per user), `width_px`, `height_px`, timezone, brightness, `clock_24h`, playlist |
 | **Device** | One physical display (a Matrix Portal and its panels). Several devices can show the same screen. | screen, name, API token |
 | **Interruption** | Content that cuts into playlists until it expires: a message, later a weather alert or a meeting | user, source, level, all screens or linked screens, title, message, `duration_s`, `repeat_every_s`, `starts_at`, `expires_at` |
+| **WeatherAlertSource** | A US place whose National Weather Service alerts become interruptions | user, name, place, latitude, longitude, alert level (severe or all), all screens or linked screens, last checked, last error |
 | **ScheduleBlock** | A recurring time when a screen shows another playlist, another brightness, or both | screen, days (ISO 1–7), `starts_at`, `ends_at`, playlist (optional), brightness (optional) |
 | **Playlist** | An ordered rotation of slides | user, name |
 | **PlaylistItem** | A slide's place in a playlist | playlist, slide, position, `duration_s` |
@@ -97,9 +99,16 @@ warning, danger) sets its color. Devices poll for their screen's active ones and
 each straight away, then again every `repeat_every_s` seconds until it expires (see
 [api.md](api.md#interruptions)).
 
-They're managed on the Interruptions page. For now they're messages people send, now or
-scheduled for later; severe weather alerts and calendar meetings come next, and those
-update themselves (they can be cleared, not edited). Clearing one expires it rather than
+They're managed on the Interruptions page: messages people send (now or scheduled for
+later), and the ones weather alert sources make. Those update themselves, so they can
+be cleared but not edited; calendar meetings come next.
+
+A **weather alert source** is a US place (found by city, town or ZIP code, or typed as
+coordinates) with an alert level and its screens. `weather:alerts` asks the National
+Weather Service every five minutes, one request per place, and keeps the source's
+interruptions in step: new alerts are added, changed ones updated, and ones no longer
+active end. Extreme and severe alerts are danger, moderate ones (watches) warning, the
+rest info. A place outside the US is refused when the source is saved. Clearing one expires it rather than
 deleting it, so a source that syncs doesn't bring it back. Interruptions that expired
 more than a day ago are removed daily (`model:prune`).
 
@@ -178,6 +187,8 @@ shows one playlist, and one playlist can run on many screens.
 
 | Rule | Where |
 |---|---|
+| An interruption or weather alert source only shows on its owner's screens | `InterruptionService`, `WeatherAlertService` |
+| A weather alert source must be in the US | `WeatherAlertService::save` |
 | A screen can only be given its owner's playlist | `ScreenService::assignPlaylist` |
 | A schedule block can only use its screen owner's playlist | `ScheduleService::save` |
 | A schedule block must change the playlist, the brightness, or both | `ScheduleService::save` |
@@ -195,6 +206,7 @@ shows one playlist, and one playlist can run on many screens.
 |---|---|
 | User | Everything they own is deleted |
 | Screen | Its devices (and their tokens) and schedule blocks are deleted, and it's unlinked from interruptions |
+| Weather alert source | The interruptions it made are deleted |
 | Playlist | Its items are deleted; screens using it are left with no playlist, and schedule blocks using it keep the screen's playlist instead |
 | Slide | It's removed from every playlist |
 

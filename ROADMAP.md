@@ -37,6 +37,9 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
   ones, now or later, with a level; they cut into the playlist straight away and repeat
   until they expire (`/api/v1/screen/interruptions`, the `alert` template). Screens can
   turn interruptions off.
+- Weather alert sources: a US place (city, town, ZIP code or coordinates), an alert
+  level and its screens; National Weather Service alerts become interruptions, checked
+  every five minutes (`weather:alerts`).
 - Realistic examples for every response in the API reference (a weather today, forecast
   and news slide, a playlist, errors), checked against the spec's schemas by a test.
 - API documentation: spec-first OpenAPI 3.1 (`openapi/openapi.yaml`), checked against
@@ -47,12 +50,8 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
 
 ### Interruptions
 
-Messages are done: their own page, on all screens or chosen ones, now or scheduled, with
-a level (info, warning, danger). Screens can turn interruptions off. Still to come:
+Messages and weather alert sources are done. Still to come:
 
-- **Weather alert sources:** each with a name, a location (place search, coordinates or a
-  ZIP code), an alert level and its screens; National Weather Service alerts for it
-  become interruptions.
 - **Calendar sources:** an ICS link with a lead time and its screens; meetings about to
   start become info interruptions.
 

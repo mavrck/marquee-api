@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Enums\InterruptionLevel;
-use App\Models\Screen;
+use App\Http\Requests\Concerns\ResolvesOwnScreens;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
 
 /**
  * Shared by store and update. Times arrive as ISO 8601 with the browser's offset.
  */
 final class InterruptionRequest extends FormRequest
 {
+    use ResolvesOwnScreens;
+
     public function authorize(): bool
     {
         $interruption = $this->route('interruption');
@@ -58,20 +58,6 @@ final class InterruptionRequest extends FormRequest
     }
 
     /**
-     * @return array<int, callable(Validator): void>
-     */
-    public function after(): array
-    {
-        return [
-            function (Validator $validator): void {
-                if (count($this->screens()) !== count($this->input('screen_ids', []))) {
-                    $validator->errors()->add('screen_ids', 'Choose from your own screens.');
-                }
-            },
-        ];
-    }
-
-    /**
      * @return array{title: string, message: string|null, level: InterruptionLevel, duration_s: int, repeat_every_s: int, starts_at: CarbonImmutable|null, expires_at: CarbonImmutable, all_screens: bool}
      */
     public function interruptionAttributes(): array
@@ -89,20 +75,5 @@ final class InterruptionRequest extends FormRequest
             'expires_at' => CarbonImmutable::parse($this->validated('expires_at'))->utc(),
             'all_screens' => (bool) $this->validated('all_screens'),
         ];
-    }
-
-    /**
-     * The chosen screens that are the user's.
-     *
-     * @return Collection<int, Screen>
-     */
-    public function screens(): Collection
-    {
-        $ids = array_filter(array_map(
-            fn (mixed $sqid): ?int => is_string($sqid) ? Screen::keyFromSqid($sqid) : null,
-            (array) $this->input('screen_ids', []),
-        ));
-
-        return $ids === [] ? new Collection : $this->user()->screens()->whereKey($ids)->get();
     }
 }

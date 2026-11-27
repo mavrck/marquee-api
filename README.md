@@ -58,8 +58,8 @@ npm run dev                          # Vite with hot reload
 | http://localhost:8026 | Mailpit: catches outgoing email, such as password resets |
 | http://localhost:8080/docs | Public API reference, the OpenAPI spec, and the Postman collection |
 
-The `scheduler` container runs Laravel's scheduler (`news:collect` every ten minutes, and
-`model:prune` daily to remove old interruptions), and
+The `scheduler` container runs Laravel's scheduler (`news:collect` every ten minutes,
+`weather:alerts` every five, and `model:prune` daily to remove old interruptions), and
 the `queue` container runs the jobs it queues. In production, use the usual cron entry
 (`* * * * * php artisan schedule:run`) and keep `php artisan queue:work` running under a
 process manager such as Supervisor.
@@ -85,6 +85,7 @@ A shell alias helps: `alias sail='sh $([ -f sail ] && echo sail || echo vendor/b
 | `npm run docs:postman` | Regenerate the Postman collection from `openapi/openapi.yaml` |
 | `sail artisan logo:find` | Look again for logos found automatically (weekly on the scheduler; user-chosen logos are left alone) |
 | `sail artisan logo:convert` | Re-convert logos after changing `MARQUEE_LOGO_WIDTH`/`MARQUEE_LOGO_HEIGHT` |
+| `sail artisan weather:alerts` | Check the National Weather Service for every weather alert source now (every five minutes on the scheduler) |
 | `sail artisan news:collect` | Queue a refresh of every news source (`--sync` to fetch in-process, `--source=nws_…` for one, `--force` to include failing feeds) |
 
 Try the API with a device's token:

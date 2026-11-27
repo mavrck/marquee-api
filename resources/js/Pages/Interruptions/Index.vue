@@ -5,11 +5,12 @@ import ButtonLink from '@/Components/Atoms/ButtonLink.vue';
 import PageHeader from '@/Components/Molecules/PageHeader.vue';
 import ConfirmDialog from '@/Components/Organisms/ConfirmDialog.vue';
 import InterruptionList from '@/Components/Organisms/InterruptionList.vue';
-import type { Interruption } from '@/Types/models';
+import WeatherAlertSourceList from '@/Components/Organisms/WeatherAlertSourceList.vue';
+import type { Interruption, WeatherAlertSource } from '@/Types/models';
 
 export default defineComponent({
     name: 'InterruptionsIndexPage',
-    components: { ButtonLink, ConfirmDialog, Head, InterruptionList, PageHeader },
+    components: { ButtonLink, ConfirmDialog, Head, InterruptionList, PageHeader, WeatherAlertSourceList },
     props: {
         now: {
             type: Array as PropType<Interruption[]>,
@@ -23,15 +24,48 @@ export default defineComponent({
             type: Array as PropType<Interruption[]>,
             required: true,
         },
+        weatherSources: {
+            type: Array as PropType<WeatherAlertSource[]>,
+            required: true,
+        },
     },
     data() {
         return {
             clearing: null as Interruption | null,
             deleting: null as Interruption | null,
             actionForm: useForm({}),
+            checkingSource: null as string | null,
+            deletingSource: null as WeatherAlertSource | null,
+            sourceForm: useForm({}),
         };
     },
+    computed: {
+        weatherError(): string | undefined {
+            return (this.sourceForm.errors as Record<string, string | undefined>).weather;
+        },
+    },
     methods: {
+        checkSource(source: WeatherAlertSource): void {
+            this.checkingSource = source.id;
+            this.sourceForm.post(`/weather-alert-sources/${source.id}/refresh`, {
+                preserveScroll: true,
+                onFinish: () => {
+                    this.checkingSource = null;
+                },
+            });
+        },
+        destroySource(): void {
+            if (!this.deletingSource) {
+                return;
+            }
+
+            this.sourceForm.delete(`/weather-alert-sources/${this.deletingSource.id}`, {
+                preserveScroll: true,
+                onSuccess: () => {
+                    this.deletingSource = null;
+                },
+            });
+        },
         clear(): void {
             if (!this.clearing) {
                 return;
@@ -88,6 +122,32 @@ export default defineComponent({
         <InterruptionList :interruptions="ended" ended @delete="deleting = $event" />
     </section>
 
+    <section class="interruptions-page__section" aria-labelledby="interruptions-sources">
+        <div class="interruptions-page__heading-row">
+            <h2 id="interruptions-sources" class="interruptions-page__heading">Weather alerts</h2>
+            <ButtonLink href="/weather-alert-sources/create" variant="secondary">Add weather alerts</ButtonLink>
+        </div>
+        <p class="interruptions-page__hint">Severe weather for a US place, from the National Weather Service. Checked every five minutes.</p>
+        <p v-if="weatherError" class="interruptions-page__error" role="alert">{{ weatherError }}</p>
+        <WeatherAlertSourceList
+            v-if="weatherSources.length"
+            :sources="weatherSources"
+            :checking="checkingSource"
+            @check="checkSource"
+            @delete="deletingSource = $event"
+        />
+    </section>
+
+    <ConfirmDialog
+        :open="deletingSource !== null"
+        :title="`Delete ${deletingSource?.name ?? 'these weather alerts'}?`"
+        :processing="sourceForm.processing"
+        @confirm="destroySource"
+        @close="deletingSource = null"
+    >
+        <p>Its alerts stop showing, including any showing now.</p>
+    </ConfirmDialog>
+
     <ConfirmDialog
         :open="clearing !== null"
         :title="`Clear ${clearing?.title ?? 'this'}?`"
@@ -121,6 +181,24 @@ export default defineComponent({
 .interruptions-page__heading {
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-semibold);
+}
+
+.interruptions-page__heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+}
+
+.interruptions-page__hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.interruptions-page__error {
+    color: var(--color-danger);
+    font-size: var(--font-size-sm);
 }
 
 .interruptions-page__empty {

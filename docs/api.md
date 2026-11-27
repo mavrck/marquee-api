@@ -286,8 +286,8 @@ How content is produced (`app/SlideData`):
 
 ### Interruptions
 
-Content that skips the playlist queue: a message sent from the web UI, and later severe
-weather alerts and meetings about to start. Poll about every 30 seconds with
+Content that skips the playlist queue: a message sent from the web UI, a severe weather
+alert (`source: weather`), and later meetings about to start. Poll about every 30 seconds with
 `If-None-Match`; the answer is `304 Not Modified` until one starts, changes or ends.
 
 ```json

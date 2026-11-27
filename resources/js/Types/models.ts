@@ -282,6 +282,35 @@ export interface InterruptionFormData {
     screen_ids: string[];
 }
 
+export type WeatherAlertLevel = 'severe' | 'all';
+
+/** A place whose National Weather Service alerts become interruptions. */
+export interface WeatherAlertSource {
+    /** Public ID, such as "wxa_k3j9mq". */
+    id: string;
+    name: string;
+    location_name: string;
+    latitude: number;
+    longitude: number;
+    alert_level: WeatherAlertLevel;
+    all_screens: boolean;
+    screens: Array<{ id: string; name: string }>;
+    /** ISO 8601, or null if never checked. */
+    last_checked_at: string | null;
+    last_error: string | null;
+}
+
+export interface WeatherAlertSourceFormData {
+    name: string;
+    location_name: string;
+    /** Missing until a place is chosen or typed in. */
+    latitude?: number;
+    longitude?: number;
+    alert_level: WeatherAlertLevel;
+    all_screens: boolean;
+    screen_ids: string[];
+}
+
 /** A time block in a screen's schedule. */
 export interface ScheduleBlock {
     /** Public ID, such as "blk_k3j9mq". */

@@ -1,0 +1,73 @@
+{
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.tornado.001.1",
+            "type": "Feature",
+            "properties": {
+                "id": "urn:oid:2.49.0.1.840.0.tornado.001.1",
+                "areaDesc": "Hamilton, OH",
+                "sent": "2026-11-30T15:45:00-05:00",
+                "effective": "2026-11-30T15:45:00-05:00",
+                "onset": "2026-11-30T15:45:00-05:00",
+                "expires": "2026-11-30T16:15:00-05:00",
+                "ends": "2026-11-30T16:15:00-05:00",
+                "status": "Actual",
+                "messageType": "Alert",
+                "severity": "Extreme",
+                "certainty": "Observed",
+                "urgency": "Immediate",
+                "event": "Tornado Warning",
+                "headline": "Tornado Warning issued November 30 at 3:45PM EST until November 30 at 4:15PM EST by NWS Wilmington OH",
+                "description": "At 345 PM EST, a confirmed tornado was located near Cincinnati, moving northeast at 35 mph.",
+                "instruction": "TAKE COVER NOW!"
+            }
+        },
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.watch.001.1",
+            "type": "Feature",
+            "properties": {
+                "id": "urn:oid:2.49.0.1.840.0.watch.001.1",
+                "areaDesc": "Hamilton, OH",
+                "sent": "2026-11-30T13:00:00-05:00",
+                "effective": "2026-11-30T13:00:00-05:00",
+                "onset": "2026-11-30T13:00:00-05:00",
+                "expires": "2026-11-30T17:00:00-05:00",
+                "ends": null,
+                "status": "Actual",
+                "messageType": "Alert",
+                "severity": "Moderate",
+                "certainty": "Possible",
+                "urgency": "Future",
+                "event": "Winter Storm Watch",
+                "headline": "Winter Storm Watch issued November 30 at 1:00PM EST until December 1 at 7:00AM EST by NWS Wilmington OH",
+                "description": "Heavy snow possible.",
+                "instruction": null
+            }
+        },
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.test.001.1",
+            "type": "Feature",
+            "properties": {
+                "id": "urn:oid:2.49.0.1.840.0.test.001.1",
+                "areaDesc": "Hamilton, OH",
+                "sent": "2026-11-30T13:00:00-05:00",
+                "effective": "2026-11-30T13:00:00-05:00",
+                "onset": null,
+                "expires": "2026-11-30T17:00:00-05:00",
+                "ends": null,
+                "status": "Test",
+                "messageType": "Alert",
+                "severity": "Extreme",
+                "certainty": "Observed",
+                "urgency": "Immediate",
+                "event": "Test Message",
+                "headline": "This is a test",
+                "description": "Test",
+                "instruction": null
+            }
+        }
+    ],
+    "title": "Current watches, warnings, and advisories for 39.1015 N, 84.5125 W",
+    "updated": "2026-11-30T20:45:00+00:00"
+}
