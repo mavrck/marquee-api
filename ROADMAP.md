@@ -68,10 +68,6 @@ generate the PHP template classes and validation here, the TypeScript types and
 previewer in the web UI, and C structs and parsers in the firmware. Today these live in
 `app/Templates`, `resources/js/Types/models.ts` and [docs/templates](docs/templates).
 
-### Web UI
-
-- Weather today: choose the order of the rotating details, not just which ones.
-
 ### Firmware
 
 - Update the MatrixTest sketches to call the API: fetch the playlist, prefetch each

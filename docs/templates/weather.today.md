@@ -35,7 +35,7 @@ prototype.
 |---|---|---|
 | `accent_day` | `"#FFAA28"` | |
 | `accent_night` | `"#AA96FF"` | |
-| `details` | `["feels_like", "humidity", "precip_chance"]` | Which values rotate on the detail line, in order. Also allowed: `uv_index`, `wind_gust`. |
+| `details` | `["feels_like", "humidity", "precip_chance"]` | Which values rotate on the detail line. Always in this order: `feels_like`, `humidity`, `precip_chance`, `uv_index`, `wind_gust`. |
 | `detail_cycle_s` | `4` | Time per detail |
 | `show_clock` | `true` | The device draws the clock from its own time |
 | `animate_icon` | `true` | |

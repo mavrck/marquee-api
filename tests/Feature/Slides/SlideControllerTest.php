@@ -102,6 +102,32 @@ final class SlideControllerTest extends TestCase
         $this->assertSame(4, $slide->settings['detail_cycle_s'], 'Unset settings take the defaults.');
     }
 
+    public function test_rotating_details_are_saved_in_the_standard_order_not_the_order_ticked(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post('/slides', [
+                'name' => 'Cincinnati today',
+                'template' => 'weather.today',
+                'settings' => ['location' => self::CINCINNATI, 'details' => ['wind_gust', 'feels_like', 'uv_index']],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(['feels_like', 'uv_index', 'wind_gust'], $user->slides()->sole()->settings['details']);
+    }
+
+    public function test_an_unknown_rotating_detail_is_refused(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->post('/slides', [
+                'name' => 'Cincinnati today',
+                'template' => 'weather.today',
+                'settings' => ['location' => self::CINCINNATI, 'details' => ['dew_point', 'humidity']],
+            ])
+            ->assertSessionHasErrors('settings.details.1');
+    }
+
     public function test_settings_errors_are_keyed_by_field(): void
     {
         $this->actingAs(User::factory()->create())
