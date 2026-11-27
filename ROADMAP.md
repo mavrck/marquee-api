@@ -68,11 +68,6 @@ generate the PHP template classes and validation here, the TypeScript types and
 previewer in the web UI, and C structs and parsers in the firmware. Today these live in
 `app/Templates`, `resources/js/Types/models.ts` and [docs/templates](docs/templates).
 
-### Firmware
-
-- Update the MatrixTest sketches to call the API: fetch the playlist, prefetch each
-  slide's content, and send `X-Matrix-Templates`.
-
 ## Later
 
 - Branding and theming pass (logo, color palette) over the CSS design tokens, including a
