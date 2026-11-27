@@ -8,6 +8,7 @@ use App\Exceptions\JsonApiExceptionRenderer;
 use App\Http\Controllers\Controller;
 use App\Models\Device;
 use App\Models\PlaylistItem;
+use App\Services\ScheduleService;
 use App\SlideData\SlideDataProvider;
 use App\SlideData\SlideDataUnavailable;
 use Illuminate\Http\JsonResponse;
@@ -20,16 +21,17 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class ScreenViewController extends Controller
 {
-    public function __invoke(Request $request, string $item): JsonResponse
+    public function __invoke(Request $request, ScheduleService $schedule, string $item): JsonResponse
     {
         /** @var Device $device */
         $device = $request->user();
         $screen = $device->screen;
 
-        // Only items in the playlist this screen is showing right now.
-        $playlistItem = $screen->playlist_id === null
+        // Only items in the playlist this screen is showing right now, after its schedule.
+        $playlist = $schedule->now($screen, now())->playlist;
+        $playlistItem = $playlist === null
             ? null
-            : PlaylistItem::query()->where('playlist_id', $screen->playlist_id)->with(['slide', 'playlist'])->findBySqid($item);
+            : PlaylistItem::query()->whereBelongsTo($playlist)->with(['slide', 'playlist'])->findBySqid($item);
 
         if ($playlistItem === null) {
             throw new NotFoundHttpException('This item isn\'t in the screen\'s playlist. Fetch the playlist again.');

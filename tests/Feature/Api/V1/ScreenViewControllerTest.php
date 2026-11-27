@@ -6,7 +6,9 @@ namespace Tests\Feature\Api\V1;
 
 use App\Models\Device;
 use App\Models\NewsSource;
+use App\Models\Playlist;
 use App\Models\PlaylistItem;
+use App\Models\ScheduleBlock;
 use App\Models\Screen;
 use App\Models\Slide;
 use App\Services\DeviceService;
@@ -267,6 +269,26 @@ final class ScreenViewControllerTest extends TestCase
 
         $this->fetchView($other)->assertNotFound()->assertJsonPath('errors.0.status', '404');
         $this->withToken($this->token)->getJson('/api/v1/screen/views/itm_zzzzzz')->assertValidResponse(404);
+    }
+
+    public function test_while_a_schedule_block_applies_its_playlists_items_are_served_instead(): void
+    {
+        $this->fakeWeather();
+        $usual = $this->item('weather.today', ['location' => self::CINCINNATI], 30);
+        $night = Playlist::factory()->for($this->screen->user)->create();
+        $nightSlide = app(SlideService::class)->create($this->screen->user, 'Night', 'weather.forecast', ['location' => self::CINCINNATI]);
+        $nightItem = app(PlaylistService::class)->appendSlide($night, $nightSlide, 30);
+        ScheduleBlock::factory()->for($this->screen)->create(['starts_at' => '22:00', 'ends_at' => '06:30', 'playlist_id' => $night->id]);
+
+        // 23:00 in New York.
+        $this->travelTo('2026-12-01 04:00:00');
+        $this->fetchView($nightItem)->assertOk()->assertJsonPath('data.attributes.template', 'weather.forecast');
+        $this->fetchView($usual)->assertNotFound();
+
+        // 12:00 in New York.
+        $this->travelTo('2026-12-01 17:00:00');
+        $this->fetchView($usual)->assertOk();
+        $this->fetchView($nightItem)->assertNotFound();
     }
 
     private function fetchView(PlaylistItem $item): TestResponse
