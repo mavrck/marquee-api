@@ -36,21 +36,19 @@ final class ScreenService
      *
      * @param  array{name: string, width_px: int, height_px: int, timezone: string, brightness: int, clock_24h: bool}  $attributes
      *
-     * @throws ValidationException when the playlist doesn't fit the screen.
+     * @throws ValidationException when the playlist belongs to someone else.
      */
     public function createWithSettings(User $owner, array $attributes, ?Playlist $playlist): Screen
     {
         return DB::transaction(function () use ($owner, $attributes, $playlist): Screen {
-            $screen = $this->create($owner, $attributes['name'], null, $attributes['width_px'], $attributes['height_px'], $attributes['timezone']);
-            $screen->update(['brightness' => $attributes['brightness'], 'clock_24h' => $attributes['clock_24h']]);
+            $screen = $owner->screens()->create([...$attributes, 'slug' => $this->uniqueSlug($owner, $attributes['name'])]);
 
             return $this->assignPlaylist($screen, $playlist);
         });
     }
 
     /**
-     * Change a screen's settings and playlist. A new size is checked against the
-     * playlist's slides, so the two can't drift apart.
+     * Change a screen's settings and playlist.
      *
      * @param  array{name: string, width_px: int, height_px: int, timezone: string, brightness: int, clock_24h: bool}  $attributes
      *

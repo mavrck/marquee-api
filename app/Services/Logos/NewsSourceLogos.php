@@ -108,12 +108,19 @@ final class NewsSourceLogos
     }
 
     /**
-     * Whether the source's bitmap is at the configured size (false if it has no logo).
+     * Whether the source's bitmap is at the configured size (false if it has no logo,
+     * or its bitmap file is missing).
      */
     public function isCurrentSize(NewsSource $source): bool
     {
-        return $source->logo_hash !== null
-            && Storage::disk('local')->size($this->bitmapPath($source->logo_hash)) === $this->converter->bytes();
+        if ($source->logo_hash === null) {
+            return false;
+        }
+
+        $disk = Storage::disk('local');
+        $path = $this->bitmapPath($source->logo_hash);
+
+        return $disk->exists($path) && $disk->size($path) === $this->converter->bytes();
     }
 
     /**

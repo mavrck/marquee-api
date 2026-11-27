@@ -9,7 +9,6 @@ use App\Services\DeviceService;
 use App\Services\ScreenService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 final class CreateScreen extends Command
@@ -22,7 +21,7 @@ final class CreateScreen extends Command
                             {--user= : Email of the account that owns the screen}
                             {--width=256 : Width in pixels}
                             {--height=64 : Height in pixels}
-                            {--slug= : URL-friendly identifier (defaults to the slugged name)}
+                            {--slug= : URL-friendly identifier (defaults to the slugged name, made unique)}
                             {--timezone=America/New_York : IANA time zone of the screen\'s location}
                             {--device= : Also add a physical display with this name and print its API token}';
 
@@ -43,7 +42,8 @@ final class CreateScreen extends Command
 
         $input = [
             'name' => (string) $this->argument('name'),
-            'slug' => $this->option('slug') ?? Str::slug((string) $this->argument('name')),
+            // Without --slug, ScreenService makes one from the name, unique for the owner.
+            'slug' => $this->option('slug'),
             'width' => $this->option('width'),
             'height' => $this->option('height'),
             'timezone' => (string) $this->option('timezone'),
@@ -52,7 +52,7 @@ final class CreateScreen extends Command
 
         $validator = Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'alpha_dash:ascii', 'max:64', Rule::unique('screens', 'slug')->where('user_id', $owner->id)],
+            'slug' => ['nullable', 'alpha_dash:ascii', 'max:64', Rule::unique('screens', 'slug')->where('user_id', $owner->id)],
             'width' => ['required', 'integer', 'between:8,4096'],
             'height' => ['required', 'integer', 'between:8,4096'],
             'timezone' => ['required', 'timezone:all'],

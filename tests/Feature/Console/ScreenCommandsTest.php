@@ -57,8 +57,19 @@ final class ScreenCommandsTest extends TestCase
         Screen::factory()->for($owner)->create(['slug' => 'office']);
         User::factory()->create(['email' => 'other@example.com']);
 
-        $this->artisan('screen:create', ['name' => 'Office', '--user' => 'owner@example.com'])->assertFailed();
-        $this->artisan('screen:create', ['name' => 'Office', '--user' => 'other@example.com'])->assertSuccessful();
+        $this->artisan('screen:create', ['name' => 'Office', '--user' => 'owner@example.com', '--slug' => 'office'])->assertFailed();
+        $this->artisan('screen:create', ['name' => 'Office', '--user' => 'other@example.com', '--slug' => 'office'])->assertSuccessful();
+    }
+
+    public function test_without_a_slug_a_unique_one_is_made_from_the_name(): void
+    {
+        $owner = User::factory()->create(['email' => 'owner@example.com']);
+        Screen::factory()->for($owner)->create(['slug' => 'office']);
+
+        $this->artisan('screen:create', ['name' => 'Office', '--user' => 'owner@example.com'])->assertSuccessful();
+        $this->artisan('screen:create', ['name' => '★', '--user' => 'owner@example.com'])->assertSuccessful();
+
+        $this->assertEqualsCanonicalizing(['office', 'office-2', 'screen'], $owner->screens()->pluck('slug')->all());
     }
 
     public function test_create_screen_rejects_an_invalid_time_zone(): void

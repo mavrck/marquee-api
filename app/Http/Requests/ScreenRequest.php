@@ -9,8 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
 /**
- * Shared by store and update. The playlist's fit with the screen's size is checked by
- * ScreenService once these basics pass.
+ * Shared by store and update.
  */
 final class ScreenRequest extends FormRequest
 {

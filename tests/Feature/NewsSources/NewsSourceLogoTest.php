@@ -167,6 +167,18 @@ final class NewsSourceLogoTest extends TestCase
         $this->assertStringContainsString('immutable', (string) $response->headers->get('Cache-Control'));
     }
 
+    public function test_converting_rebuilds_a_missing_bitmap_instead_of_failing(): void
+    {
+        $source = NewsSource::factory()->create();
+        $logos = app(NewsSourceLogos::class);
+        $logos->upload($source, UploadedFile::fake()->createWithContent('logo.png', $this->pngImage()));
+        Storage::disk('local')->delete($logos->bitmapPath($source->refresh()->logo_hash));
+
+        $this->artisan('logo:convert')->expectsOutputToContain('Converted 1 logo to 40 × 40.')->assertSuccessful();
+
+        $this->assertTrue(Storage::disk('local')->exists($logos->bitmapPath($source->refresh()->logo_hash)));
+    }
+
     public function test_changing_the_size_and_converting_gives_new_bitmaps_and_ids(): void
     {
         Spectator::using('openapi.yaml');
