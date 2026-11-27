@@ -33,6 +33,7 @@ final class ScreenRequest extends FormRequest
             'timezone' => ['required', 'timezone:all'],
             'brightness' => ['required', 'integer', 'between:0,255'],
             'clock_24h' => ['required', 'boolean'],
+            'allow_interruptions' => ['required', 'boolean'],
             'playlist_id' => ['nullable', 'string', 'max:64'],
         ];
     }
@@ -47,12 +48,13 @@ final class ScreenRequest extends FormRequest
             'height_px' => 'height',
             'timezone' => 'time zone',
             'clock_24h' => 'clock format',
+            'allow_interruptions' => 'interruptions',
             'playlist_id' => 'playlist',
         ];
     }
 
     /**
-     * @return array{name: string, width_px: int, height_px: int, timezone: string, brightness: int, clock_24h: bool}
+     * @return array{name: string, width_px: int, height_px: int, timezone: string, brightness: int, clock_24h: bool, allow_interruptions: bool}
      */
     public function screenAttributes(): array
     {
@@ -63,6 +65,7 @@ final class ScreenRequest extends FormRequest
             'timezone' => $this->validated('timezone'),
             'brightness' => (int) $this->validated('brightness'),
             'clock_24h' => (bool) $this->validated('clock_24h'),
+            'allow_interruptions' => (bool) $this->validated('allow_interruptions'),
         ];
     }
 }

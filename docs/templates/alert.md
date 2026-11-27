@@ -24,7 +24,8 @@ later severe weather alerts and meetings about to start.
 |---|---|---|
 | `title` | string, ≤ 32 | Printable ASCII |
 | `message` | string ≤ 200, or null | Printable ASCII; null when there's only a title |
-| `color` | `#RRGGBB` | Chosen by the sender, or set by the source (red for a weather warning) |
+| `level` | `info`, `warning` or `danger` | How serious it is. Unknown values: draw as `info`. |
+| `color` | `#RRGGBB` | The level's color (info blue, warning orange, danger red), for firmware that doesn't map levels itself |
 
 ## Timing
 

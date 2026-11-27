@@ -34,7 +34,7 @@ final class ScreenService
     /**
      * Create a screen with all its settings and playlist in one step (the web UI).
      *
-     * @param  array{name: string, width_px: int, height_px: int, timezone: string, brightness: int, clock_24h: bool}  $attributes
+     * @param  array{name: string, width_px: int, height_px: int, timezone: string, brightness: int, clock_24h: bool, allow_interruptions: bool}  $attributes
      *
      * @throws ValidationException when the playlist belongs to someone else.
      */
@@ -50,7 +50,7 @@ final class ScreenService
     /**
      * Change a screen's settings and playlist.
      *
-     * @param  array{name: string, width_px: int, height_px: int, timezone: string, brightness: int, clock_24h: bool}  $attributes
+     * @param  array{name: string, width_px: int, height_px: int, timezone: string, brightness: int, clock_24h: bool, allow_interruptions: bool}  $attributes
      *
      * @throws ValidationException
      */

@@ -33,8 +33,8 @@ final class ScreenInterruptionsControllerTest extends TestCase
     public function test_active_interruptions_are_listed_soonest_to_expire_first(): void
     {
         $this->freezeSecond();
-        $later = Interruption::factory()->for($this->screen)->create(['title' => 'Later', 'expires_at' => now()->addHours(2)]);
-        $sooner = Interruption::factory()->for($this->screen)->create([
+        $later = Interruption::factory()->for($this->screen->user)->create(['title' => 'Later', 'expires_at' => now()->addHours(2)]);
+        $sooner = Interruption::factory()->onScreens($this->screen)->create([
             'title' => 'Sooner',
             'message' => "Caf\u{e9} closes at 3 \u{2014} sorry!",
             'expires_at' => now()->addMinutes(10),
@@ -55,24 +55,36 @@ final class ScreenInterruptionsControllerTest extends TestCase
             ->assertJsonPath('data.0.attributes.expires_at', now()->addMinutes(10)->getTimestamp())
             ->assertJsonPath('data.0.attributes.content.title', 'Sooner')
             ->assertJsonPath('data.0.attributes.content.message', 'Cafe closes at 3 - sorry!')
+            ->assertJsonPath('data.0.attributes.content.level', 'danger')
             ->assertJsonPath('data.0.attributes.content.color', '#FF3B30')
             ->assertJsonPath('data.1.id', $later->sqid);
     }
 
     public function test_expired_future_and_other_screens_interruptions_are_left_out(): void
     {
-        Interruption::factory()->for($this->screen)->create(['starts_at' => now()->subHours(2), 'expires_at' => now()->subMinute()]);
-        Interruption::factory()->for($this->screen)->create(['starts_at' => now()->addMinute(), 'expires_at' => now()->addHour()]);
-        Interruption::factory()->create();
+        Interruption::factory()->for($this->screen->user)->create(['starts_at' => now()->subHours(2), 'expires_at' => now()->subMinute()]);
+        Interruption::factory()->for($this->screen->user)->create(['starts_at' => now()->addMinute(), 'expires_at' => now()->addHour()]);
+        Interruption::factory()->create(['title' => 'Someone else\'s']);
+        Interruption::factory()->onScreens(Screen::factory()->for($this->screen->user)->create())->create(['title' => 'Another screen']);
 
         $this->withToken($this->token)->getJson('/api/v1/screen/interruptions')
             ->assertValidResponse(200)
             ->assertExactJson(['data' => [], 'links' => ['self' => '/api/v1/screen/interruptions']]);
     }
 
+    public function test_a_screen_that_does_not_allow_interruptions_gets_none(): void
+    {
+        Interruption::factory()->for($this->screen->user)->create();
+        $this->screen->update(['allow_interruptions' => false]);
+
+        $this->withToken($this->token)->getJson('/api/v1/screen/interruptions')
+            ->assertValidResponse(200)
+            ->assertJsonCount(0, 'data');
+    }
+
     public function test_a_device_without_the_alert_template_gets_none(): void
     {
-        Interruption::factory()->for($this->screen)->create();
+        Interruption::factory()->for($this->screen->user)->create();
 
         $this->withToken($this->token)
             ->withHeader('X-Matrix-Templates', 'weather.today@1')
@@ -93,7 +105,7 @@ final class ScreenInterruptionsControllerTest extends TestCase
         $this->withToken($this->token)->withHeader('If-None-Match', $etag)->getJson('/api/v1/screen/interruptions')
             ->assertValidResponse(304);
 
-        Interruption::factory()->for($this->screen)->create(['source' => InterruptionSource::Manual]);
+        Interruption::factory()->for($this->screen->user)->create(['source' => InterruptionSource::Manual]);
 
         $this->withToken($this->token)->withHeader('If-None-Match', $etag)->getJson('/api/v1/screen/interruptions')
             ->assertOk()

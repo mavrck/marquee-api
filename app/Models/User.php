@@ -53,6 +53,14 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<Interruption, $this>
+     */
+    public function interruptions(): HasMany
+    {
+        return $this->hasMany(Interruption::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

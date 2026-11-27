@@ -30,6 +30,7 @@ export default defineComponent({
                 timezone: this.browserTimezone(),
                 brightness: 70,
                 clock_24h: false,
+                allow_interruptions: true,
                 playlist_id: '',
             }),
         };

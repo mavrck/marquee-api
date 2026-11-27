@@ -71,3 +71,21 @@ export function spokenDuration(totalSeconds: number): string {
 
     return parts.join(' ');
 }
+
+/** "Fri 6:39 PM" in the browser's language and time zone. */
+export function shortDateTime(iso: string): string {
+    return new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+/** An ISO time as a datetime-local input's value ("2026-11-27T18:39"), in local time. */
+export function toLocalInput(iso: string): string {
+    const date = new Date(iso);
+    const pad = (value: number): string => String(value).padStart(2, '0');
+
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** A datetime-local input's value as ISO 8601 (UTC), or null when it's empty. */
+export function fromLocalInput(value: string): string | null {
+    return value === '' ? null : new Date(value).toISOString();
+}

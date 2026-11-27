@@ -47,11 +47,6 @@ Route::middleware(['auth', AuthenticateSession::class])->group(function (): void
         Route::post('{device}/token', DeviceTokenController::class)->name('token');
     });
 
-    Route::scopeBindings()->prefix('screens/{screen}/interruptions')->name('screens.interruptions.')->group(function (): void {
-        Route::post('/', [InterruptionController::class, 'store'])->name('store');
-        Route::delete('{interruption}', [InterruptionController::class, 'destroy'])->name('destroy');
-    });
-
     Route::scopeBindings()->prefix('screens/{screen}/schedule')->name('screens.schedule.')->group(function (): void {
         Route::post('/', [ScheduleBlockController::class, 'store'])->name('store');
         Route::put('{scheduleBlock}', [ScheduleBlockController::class, 'update'])->name('update');
@@ -61,6 +56,9 @@ Route::middleware(['auth', AuthenticateSession::class])->group(function (): void
     Route::resource('playlists', PlaylistController::class)->except(['show', 'create']);
 
     Route::resource('slides', SlideController::class)->except('show');
+
+    Route::resource('interruptions', InterruptionController::class)->except('show');
+    Route::post('interruptions/{interruption}/clear', [InterruptionController::class, 'clear'])->name('interruptions.clear');
 
     // Asks Open-Meteo's geocoding API, so it's rate limited.
     Route::post('weather/places', PlaceSearchController::class)

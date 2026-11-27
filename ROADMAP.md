@@ -33,9 +33,10 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
   404s during a schedule block, new headlines miscounted once a source is full, a
   missing logo bitmap stopping `logo:convert`, duplicate slugs in `screen:create`, logo
   files left behind when a source is deleted).
-- Interruptions, first part: messages sent from a screen's page cut into its playlist
-  straight away and repeat until they expire (`/api/v1/screen/interruptions`, the
-  `alert` template).
+- Interruptions, first part: messages on their own page, sent to all screens or chosen
+  ones, now or later, with a level; they cut into the playlist straight away and repeat
+  until they expire (`/api/v1/screen/interruptions`, the `alert` template). Screens can
+  turn interruptions off.
 - Realistic examples for every response in the API reference (a weather today, forecast
   and news slide, a playlist, errors), checked against the spec's schemas by a test.
 - API documentation: spec-first OpenAPI 3.1 (`openapi/openapi.yaml`), checked against
@@ -46,13 +47,14 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
 
 ### Interruptions
 
-Messages are done (sent from a screen's page, served at `/api/v1/screen/interruptions`).
-Still to come:
+Messages are done: their own page, on all screens or chosen ones, now or scheduled, with
+a level (info, warning, danger). Screens can turn interruptions off. Still to come:
 
-- **Severe weather alerts:** an optional location per screen (picked with the place
-  search), and alerts from the US National Weather Service for it.
-- **Calendars:** calendar sources (an ICS link) attached to screens, interrupting a set
-  time before each meeting.
+- **Weather alert sources:** each with a name, a location (place search, coordinates or a
+  ZIP code), an alert level and its screens; National Weather Service alerts for it
+  become interruptions.
+- **Calendar sources:** an ICS link with a lead time and its screens; meetings about to
+  start become info interruptions.
 
 ### API documentation polish
 

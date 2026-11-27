@@ -24,6 +24,7 @@ export default defineComponent({
                 { label: 'Screens', href: '/screens', match: ['/screens'] },
                 { label: 'Playlists', href: '/playlists', match: ['/playlists'] },
                 { label: 'Slides', href: '/slides', match: ['/slides'] },
+                { label: 'Interruptions', href: '/interruptions', match: ['/interruptions'] },
                 { label: 'News Sources', href: '/news-sources', match: ['/news-sources'] },
             ] as NavItem[],
         };

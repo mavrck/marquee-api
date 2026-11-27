@@ -217,6 +217,7 @@ export interface ScreenFormData {
     timezone: string;
     brightness: number;
     clock_24h: boolean;
+    allow_interruptions: boolean;
     /** Public ID of a playlist, or '' for none. */
     playlist_id: string;
 }
@@ -227,26 +228,58 @@ export interface ScreenDetail extends Omit<ScreenFormData, 'playlist_id'> {
     playlist_id: string | null;
 }
 
-/** A physical display on a screen. */
-/** Something cutting into a screen's playlist right now. */
+export type InterruptionLevel = 'info' | 'warning' | 'danger';
+
+export type InterruptionSource = 'manual' | 'weather' | 'calendar';
+
+/** Something cutting into a screen's playlist right now (on the screen page). */
 export interface InterruptionSummary {
     /** Public ID, such as "int_k3j9mq". */
     id: string;
-    source: 'manual' | 'weather' | 'calendar';
-    title: string;
-    message: string | null;
+    source: InterruptionSource;
+    level: InterruptionLevel;
     color: string;
+    title: string;
     /** ISO 8601. */
     expires_at: string;
+}
+
+/** An interruption on the Interruptions pages. */
+export interface Interruption extends InterruptionSummary {
+    message: string | null;
+    duration_s: number;
+    repeat_every_s: number;
+    /** ISO 8601. */
+    starts_at: string;
+    all_screens: boolean;
+    screens: Array<{ id: string; name: string }>;
+}
+
+/** A screen offered in the interruption form. */
+export interface InterruptionScreenOption {
+    id: string;
+    name: string;
+    allow_interruptions: boolean;
+}
+
+export interface InterruptionLevelOption {
+    value: InterruptionLevel;
+    label: string;
+    color: string;
 }
 
 export interface InterruptionFormData {
     title: string;
     message: string;
-    color: string;
+    level: InterruptionLevel;
     duration_s: number;
     repeat_every_s: number;
-    expires_in_minutes: number;
+    /** ISO 8601, or null to start now. */
+    starts_at: string | null;
+    /** ISO 8601. */
+    expires_at: string;
+    all_screens: boolean;
+    screen_ids: string[];
 }
 
 /** A time block in a screen's schedule. */
@@ -275,6 +308,7 @@ export interface ScheduleBlockFormData {
     brightness: number | null;
 }
 
+/** A physical display on a screen. */
 export interface DeviceSummary {
     /** Public ID, such as "dev_iody0g". */
     id: string;

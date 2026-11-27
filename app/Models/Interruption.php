@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\InterruptionLevel;
 use App\Enums\InterruptionSource;
 use App\Models\Concerns\HasPublicId;
 use Carbon\CarbonInterface;
@@ -15,15 +16,17 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * Content that skips the playlist queue: a device shows it as soon as it sees it, then
  * again every `repeat_every_s` seconds, until it expires. Devices poll
  * /api/v1/screen/interruptions for them. See docs/api.md#interruptions.
  *
- * Every interruption is drawn with the firmware's "alert" template.
+ * It shows on all its owner's screens, or only the linked ones, and only on screens that
+ * allow interruptions. Every interruption is drawn with the firmware's "alert" template.
  */
-#[Fillable(['source', 'external_id', 'title', 'message', 'color', 'duration_s', 'repeat_every_s', 'starts_at', 'expires_at'])]
+#[Fillable(['source', 'level', 'external_id', 'all_screens', 'title', 'message', 'duration_s', 'repeat_every_s', 'starts_at', 'expires_at'])]
 final class Interruption extends Model
 {
     /** @use HasFactory<InterruptionFactory> */
@@ -39,11 +42,21 @@ final class Interruption extends Model
     protected string $sqidPrefix = 'int';
 
     /**
-     * @return BelongsTo<Screen, $this>
+     * @return BelongsTo<User, $this>
      */
-    public function screen(): BelongsTo
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(Screen::class);
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * The screens it's limited to. Ignored when `all_screens` is on.
+     *
+     * @return BelongsToMany<Screen, $this>
+     */
+    public function screens(): BelongsToMany
+    {
+        return $this->belongsToMany(Screen::class);
     }
 
     /**
@@ -68,12 +81,27 @@ final class Interruption extends Model
     }
 
     /**
+     * Aimed at the screen: on all its owner's screens, or linked to it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forScreen(Builder $query, Screen $screen): void
+    {
+        $query->where('user_id', $screen->user_id)->where(fn (Builder $target) => $target
+            ->where('all_screens', true)
+            ->orWhereHas('screens', fn (Builder $screens) => $screens->whereKey($screen->id)));
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
             'source' => InterruptionSource::class,
+            'level' => InterruptionLevel::class,
+            'all_screens' => 'boolean',
             'duration_s' => 'integer',
             'repeat_every_s' => 'integer',
             'starts_at' => 'immutable_datetime',

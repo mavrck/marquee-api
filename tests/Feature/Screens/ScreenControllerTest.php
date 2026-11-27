@@ -210,6 +210,7 @@ final class ScreenControllerTest extends TestCase
             'timezone' => 'America/New_York',
             'brightness' => 40,
             'clock_24h' => true,
+            'allow_interruptions' => true,
             'playlist_id' => '',
             ...$overrides,
         ];

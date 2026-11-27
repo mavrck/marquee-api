@@ -15,7 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * The screen's interruptions right now. Devices poll this about every 30 seconds with
+ * The screen's interruptions right now (none if it doesn't allow them). Devices poll this about every 30 seconds with
  * If-None-Match; it only changes when an interruption starts, changes or ends.
  * See docs/api.md#interruptions.
  */
@@ -29,7 +29,7 @@ final class ScreenInterruptionsController extends Controller
         $self = route('api.v1.screen.interruptions', absolute: false);
 
         $data = $supported->supports(Interruption::TEMPLATE, Interruption::TEMPLATE_VERSION)
-            ? $interruptions->active($device->screen, now())->map(fn (Interruption $interruption): array => $this->resource($interruption))->all()
+            ? $interruptions->activeForScreen($device->screen, now())->map(fn (Interruption $interruption): array => $this->resource($interruption))->all()
             : [];
 
         return new JsonResponse(
@@ -58,7 +58,8 @@ final class ScreenInterruptionsController extends Controller
                 'content' => [
                     'title' => DisplayFormat::ascii($interruption->title, 32),
                     'message' => $interruption->message === null ? null : DisplayFormat::ascii($interruption->message, 200),
-                    'color' => $interruption->color,
+                    'level' => $interruption->level->value,
+                    'color' => $interruption->level->color(),
                 ],
             ],
         ];

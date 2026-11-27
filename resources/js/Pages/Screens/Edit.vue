@@ -6,14 +6,14 @@ import PageHeader from '@/Components/Molecules/PageHeader.vue';
 import SettingsSection from '@/Components/Molecules/SettingsSection.vue';
 import ConfirmDialog from '@/Components/Organisms/ConfirmDialog.vue';
 import DeviceManager from '@/Components/Organisms/DeviceManager.vue';
-import InterruptionManager from '@/Components/Organisms/InterruptionManager.vue';
+import ScreenInterruptions from '@/Components/Organisms/ScreenInterruptions.vue';
 import ScheduleManager from '@/Components/Organisms/ScheduleManager.vue';
 import ScreenForm from '@/Components/Organisms/ScreenForm.vue';
 import type { DeviceSummary, InterruptionSummary, PlaylistOption, ScheduleBlock, ScreenDetail, ScreenFormData, TimezoneGroup } from '@/Types/models';
 
 export default defineComponent({
     name: 'ScreensEditPage',
-    components: { AppButton, ConfirmDialog, DeviceManager, Head, InterruptionManager, PageHeader, ScheduleManager, ScreenForm, SettingsSection },
+    components: { AppButton, ConfirmDialog, DeviceManager, Head, ScreenInterruptions, PageHeader, ScheduleManager, ScreenForm, SettingsSection },
     props: {
         screen: {
             type: Object as PropType<ScreenDetail>,
@@ -49,6 +49,7 @@ export default defineComponent({
                 timezone: this.screen.timezone,
                 brightness: this.screen.brightness,
                 clock_24h: this.screen.clock_24h,
+                allow_interruptions: this.screen.allow_interruptions,
                 playlist_id: this.screen.playlist_id ?? '',
             }),
             confirmingDelete: false,
@@ -82,9 +83,9 @@ export default defineComponent({
     <SettingsSection
         class="screen-edit-page__section"
         title="Interruptions"
-        description="Shown straight away, then again every so often until they stop. Devices check about every 30 seconds."
+        description="Messages and alerts that cut into the playlist."
     >
-        <InterruptionManager :screen-id="screen.id" :interruptions="interruptions" />
+        <ScreenInterruptions :screen-id="screen.id" :interruptions="interruptions" :allowed="screen.allow_interruptions" />
     </SettingsSection>
 
     <ScreenForm

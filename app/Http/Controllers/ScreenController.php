@@ -11,7 +11,6 @@ use App\Models\Playlist;
 use App\Models\ScheduleBlock;
 use App\Models\Screen;
 use App\Models\User;
-use App\Services\InterruptionService;
 use App\Services\ScheduleService;
 use App\Services\ScreenService;
 use DateTimeZone;
@@ -26,7 +25,6 @@ final class ScreenController extends Controller
     public function __construct(
         private readonly ScreenService $screens,
         private readonly ScheduleService $schedule,
-        private readonly InterruptionService $interruptions,
     ) {}
 
     public function index(Request $request): Response
@@ -78,6 +76,7 @@ final class ScreenController extends Controller
                 'timezone' => $screen->timezone,
                 'brightness' => $screen->brightness,
                 'clock_24h' => $screen->clock_24h,
+                'allow_interruptions' => $screen->allow_interruptions,
                 'playlist_id' => $screen->playlist?->sqid,
             ],
             'devices' => $screen->devices->sortBy('name')->values()->map(fn (Device $device): array => [
@@ -85,12 +84,13 @@ final class ScreenController extends Controller
                 'name' => $device->name,
                 'token_issued_at' => $device->tokens->max('created_at')?->toIso8601String(),
             ]),
-            'interruptions' => $this->interruptions->active($screen, now())->map(fn (Interruption $interruption): array => [
+            // What would show here now, even while the screen doesn't allow interruptions.
+            'interruptions' => Interruption::query()->forScreen($screen)->activeAt(now())->orderBy('expires_at')->get()->map(fn (Interruption $interruption): array => [
                 'id' => $interruption->sqid,
                 'source' => $interruption->source->value,
+                'level' => $interruption->level->value,
+                'color' => $interruption->level->color(),
                 'title' => $interruption->title,
-                'message' => $interruption->message,
-                'color' => $interruption->color,
                 'expires_at' => $interruption->expires_at->toIso8601String(),
             ]),
             'schedule' => $screen->scheduleBlocks

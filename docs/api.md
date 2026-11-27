@@ -304,7 +304,7 @@ weather alerts and meetings about to start. Poll about every 30 seconds with
         "repeat_every_s": 300,
         "starts_at": 1795810500,
         "expires_at": 1795814100,
-        "content": { "title": "Fire drill", "message": "Fire drill at 2:00. Please leave by the east stairs.", "color": "#FF3B30" }
+        "content": { "title": "Fire drill", "message": "Fire drill at 2:00. Please leave by the east stairs.", "level": "danger", "color": "#FF3B30" }
       }
     }
   ],
@@ -318,6 +318,7 @@ weather alerts and meetings about to start. Poll about every 30 seconds with
   Several at once take turns, soonest to expire first.
 - An interruption that disappears from the list (cleared or expired) isn't shown again.
 - Interruptions follow the screen's scheduled brightness: panels that are off stay off.
+- A screen with "Allow interruptions" off always gets an empty list.
 - The content is the [`alert`](templates/alert.md) template. A device whose
   `X-Matrix-Templates` doesn't include `alert@1` gets an empty list.
 

@@ -138,6 +138,14 @@ export default defineComponent({
                     ]"
                     :errors="err('clock_24h')"
                 />
+                <FormKit
+                    v-model="form.allow_interruptions"
+                    type="checkbox"
+                    name="allow_interruptions"
+                    label="Allow interruptions"
+                    help="Messages and alerts cut into the playlist. Turn off to show the playlist only."
+                    :errors="err('allow_interruptions')"
+                />
             </FormFieldset>
 
             <div class="screen-form__actions">
