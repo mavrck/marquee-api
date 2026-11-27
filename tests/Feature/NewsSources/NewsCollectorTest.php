@@ -84,6 +84,16 @@ final class NewsCollectorTest extends TestCase
         $this->assertTrue($source->items()->where('title', 'City council approves new park')->exists(), 'The newest stories are the ones kept.');
     }
 
+    public function test_new_stories_are_counted_when_the_source_is_already_full(): void
+    {
+        $this->fakeFeed();
+        $source = NewsSource::factory()->create(['feed_url' => self::URL]);
+        NewsItem::factory()->for($source)->count(NewsCollector::KEEP_PER_SOURCE)->create(['published_at' => now()->subDays(3)]);
+
+        $this->assertSame(2, $this->collector->collect($source), 'Both stories in the feed are new.');
+        $this->assertSame(NewsCollector::KEEP_PER_SOURCE, $source->items()->count());
+    }
+
     public function test_failures_are_recorded_and_retried_less_often(): void
     {
         Http::fake([self::URL => Http::response('Down', 500)]);

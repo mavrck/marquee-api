@@ -138,7 +138,9 @@ final class NewsCollector
         }
 
         return DB::transaction(function () use ($source, $rows): int {
-            $before = $source->items()->count();
+            // Counted by guid, not by how many items there are afterwards: once a source
+            // is at KEEP_PER_SOURCE, new stories replace old ones and the total stays put.
+            $known = $rows === [] ? 0 : $source->items()->whereIn('guid', array_keys($rows))->count();
 
             if ($rows !== []) {
                 // first_seen_at isn't in the update list, so known stories keep theirs.
@@ -148,7 +150,7 @@ final class NewsCollector
             $keep = $source->items()->limit(self::KEEP_PER_SOURCE)->pluck('id');
             $source->items()->getQuery()->whereNotIn('id', $keep)->delete();
 
-            return max(0, $source->items()->count() - $before);
+            return count($rows) - $known;
         });
     }
 
