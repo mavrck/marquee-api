@@ -56,6 +56,21 @@ a level (info, warning, danger). Screens can turn interruptions off. Still to co
 - **Calendar sources:** an ICS link with a lead time and its screens; meetings about to
   start become info interruptions.
 
+### Soft deletes and a "Recently deleted" page
+
+Deleting by mistake shouldn't lose hand-built work. Soft delete playlists, slides, screens,
+news sources (and weather and calendar sources once they exist), with a "Recently
+deleted" page to restore them, and remove anything deleted more than 30 days ago.
+
+- Screens: their devices stop working while the screen is deleted, and its slug stays
+  reserved.
+- Slides: restoring puts them back in their playlists.
+- News sources: logo files stay until the source is deleted for good; slides keep its ID.
+- Database cascades and "set null" don't run on a soft delete, so each of these needs
+  handling in code.
+- Not for devices (a deleted token shouldn't come back), playlist items, schedule
+  blocks, interruptions, news items or users.
+
 ### API documentation polish
 
 - Generate the template content schemas from the shared template repository (below).
