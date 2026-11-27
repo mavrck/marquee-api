@@ -13,10 +13,9 @@ use App\Models\Screen;
 use App\Models\User;
 use App\Services\ScheduleService;
 use App\Services\ScreenService;
-use DateTimeZone;
+use App\Support\TimezoneOptions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -132,7 +131,7 @@ final class ScreenController extends Controller
     private function formOptions(User $user): array
     {
         return [
-            'timezones' => $this->timezones(),
+            'timezones' => TimezoneOptions::grouped(),
             'playlists' => $user->playlists()
                 ->orderBy('name')
                 ->get()
@@ -141,25 +140,5 @@ final class ScreenController extends Controller
                     'name' => $playlist->name,
                 ]),
         ];
-    }
-
-    /**
-     * IANA time zones grouped by region, in FormKit's option-group format.
-     *
-     * @return list<array{group: string, options: list<array{value: string, label: string}>}>
-     */
-    private function timezones(): array
-    {
-        return collect(DateTimeZone::listIdentifiers())
-            ->groupBy(fn (string $zone): string => str_contains($zone, '/') ? strstr($zone, '/', true) : 'Other')
-            ->map(fn (Collection $zones, string $region): array => [
-                'group' => $region,
-                'options' => $zones->map(fn (string $zone): array => [
-                    'value' => $zone,
-                    'label' => str_replace(['/', '_'], [' / ', ' '], str_contains($zone, '/') ? substr($zone, strlen($region) + 1) : $zone),
-                ])->values()->all(),
-            ])
-            ->values()
-            ->all();
     }
 }

@@ -35,6 +35,7 @@ display is a thin client: it fetches a playlist, shows each slide in turn, and r
 | Web UI auth | Fortify: email + password, password reset. Registration is off. |
 | Web UI | Inertia 3 + Vue 3 (Options API, TypeScript strict), FormKit (open-source) for forms, native `<dialog>` for modals. Atomic Design components with BEM scoped styles. Mobile-first CSS in cascade layers with oklch design tokens (`resources/css`). No Tailwind. |
 | API docs | Spec-first [OpenAPI 3.1](openapi/openapi.yaml), enforced in tests by [Spectator](https://github.com/hotmeteor/spectator), published at `/docs` with [Scalar](https://scalar.com) (telemetry and promotions off), plus a Postman collection built from the spec |
+| Calendars | `sabre/vobject` for ICS files (repeating events, time zones), fetched through the same SSRF-safe client |
 | Feeds | `php-feed-io/feed-io` behind an SSRF-safe fetcher (`App\Support\Http\SafeHttpClient`) using PHP 8.5's WHATWG URL parser |
 | Tests / style | PHPUnit (against MySQL in Sail; no network: fake DNS and `Http::preventStrayRequests()`), Pint (Laravel preset + `declare(strict_types=1)`), `vue-tsc` |
 
@@ -59,7 +60,8 @@ npm run dev                          # Vite with hot reload
 | http://localhost:8080/docs | Public API reference, the OpenAPI spec, and the Postman collection |
 
 The `scheduler` container runs Laravel's scheduler (`news:collect` every ten minutes,
-`weather:alerts` every five, and `model:prune` daily to remove old interruptions), and
+`weather:alerts` and `calendars:sync` every five, and `model:prune` daily to remove old
+interruptions), and
 the `queue` container runs the jobs it queues. In production, use the usual cron entry
 (`* * * * * php artisan schedule:run`) and keep `php artisan queue:work` running under a
 process manager such as Supervisor.
@@ -86,6 +88,7 @@ A shell alias helps: `alias sail='sh $([ -f sail ] && echo sail || echo vendor/b
 | `sail artisan logo:find` | Look again for logos found automatically (weekly on the scheduler; user-chosen logos are left alone) |
 | `sail artisan logo:convert` | Re-convert logos after changing `MARQUEE_LOGO_WIDTH`/`MARQUEE_LOGO_HEIGHT` |
 | `sail artisan weather:alerts` | Check the National Weather Service for every weather alert source now (every five minutes on the scheduler) |
+| `sail artisan calendars:sync` | Read every calendar source now and schedule its upcoming events (every five minutes on the scheduler) |
 | `sail artisan news:collect` | Queue a refresh of every news source (`--sync` to fetch in-process, `--source=nws_…` for one, `--force` to include failing feeds) |
 
 Try the API with a device's token:

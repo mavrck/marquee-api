@@ -13,5 +13,8 @@ Schedule::command('logo:find')->weekly()->withoutOverlapping();
 // Severe weather alerts for each weather alert source, as interruptions.
 Schedule::command('weather:alerts')->everyFiveMinutes()->withoutOverlapping();
 
+// Upcoming calendar events, as interruptions shortly before they start.
+Schedule::command('calendars:sync')->everyFiveMinutes()->withoutOverlapping();
+
 // Remove interruptions that expired more than a day ago.
 Schedule::command('model:prune')->daily();

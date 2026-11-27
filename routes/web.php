@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\CalendarSourceController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\DeviceTokenController;
 use App\Http\Controllers\DocsController;
@@ -61,6 +62,11 @@ Route::middleware(['auth', AuthenticateSession::class])->group(function (): void
     Route::resource('interruptions', InterruptionController::class)->except('show');
     Route::post('interruptions/{interruption}/clear', [InterruptionController::class, 'clear'])->name('interruptions.clear');
     Route::resource('weather-alert-sources', WeatherAlertSourceController::class)->except(['index', 'show']);
+    Route::resource('calendar-sources', CalendarSourceController::class)->except(['index', 'show']);
+    // Fetches a URL someone typed in, so it's rate limited.
+    Route::post('calendar-sources/{calendar_source}/refresh', [CalendarSourceController::class, 'refresh'])
+        ->middleware('throttle:20,1')
+        ->name('calendar-sources.refresh');
     // Asks the National Weather Service, so it's rate limited.
     Route::post('weather-alert-sources/{weather_alert_source}/refresh', [WeatherAlertSourceController::class, 'refresh'])
         ->middleware('throttle:20,1')

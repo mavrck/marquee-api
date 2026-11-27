@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Enums\InterruptionLevel;
 use App\Enums\InterruptionSource;
 use App\Http\Requests\InterruptionRequest;
+use App\Models\CalendarSource;
 use App\Models\Interruption;
 use App\Models\Screen;
 use App\Models\WeatherAlertSource;
@@ -43,6 +44,8 @@ final class InterruptionController extends Controller
             'ended' => $all->filter(fn (Interruption $i): bool => $i->expires_at->lessThanOrEqualTo($now))
                 ->sortByDesc('expires_at')->take(self::RECENTLY_ENDED)
                 ->map(fn (Interruption $i): array => $this->present($i))->values(),
+            'calendarSources' => $request->user()->calendarSources()->with('screens')->orderBy('name')->get()
+                ->map(fn (CalendarSource $source): array => CalendarSourceController::present($source)),
             'weatherSources' => $request->user()->weatherAlertSources()->with('screens')->orderBy('name')->get()
                 ->map(fn (WeatherAlertSource $source): array => WeatherAlertSourceController::present($source)),
         ]);

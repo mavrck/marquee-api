@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * It shows on all its owner's screens, or only the linked ones, and only on screens that
  * allow interruptions. Every interruption is drawn with the firmware's "alert" template.
  */
-#[Fillable(['source', 'level', 'external_id', 'weather_alert_source_id', 'all_screens', 'title', 'message', 'duration_s', 'repeat_every_s', 'starts_at', 'expires_at'])]
+#[Fillable(['source', 'level', 'external_id', 'weather_alert_source_id', 'calendar_source_id', 'all_screens', 'title', 'message', 'duration_s', 'repeat_every_s', 'starts_at', 'expires_at'])]
 final class Interruption extends Model
 {
     /** @use HasFactory<InterruptionFactory> */
@@ -67,6 +67,16 @@ final class Interruption extends Model
     public function weatherAlertSource(): BelongsTo
     {
         return $this->belongsTo(WeatherAlertSource::class);
+    }
+
+    /**
+     * The calendar source that made it, if any.
+     *
+     * @return BelongsTo<CalendarSource, $this>
+     */
+    public function calendarSource(): BelongsTo
+    {
+        return $this->belongsTo(CalendarSource::class);
     }
 
     /**

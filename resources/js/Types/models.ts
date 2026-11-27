@@ -282,6 +282,32 @@ export interface InterruptionFormData {
     screen_ids: string[];
 }
 
+/** A calendar (ICS link) whose events interrupt shortly before they start. */
+export interface CalendarSource {
+    /** Public ID, such as "cal_k3j9mq". */
+    id: string;
+    name: string;
+    ics_url: string;
+    timezone: string;
+    lead_minutes: number;
+    level: InterruptionLevel;
+    all_screens: boolean;
+    screens: Array<{ id: string; name: string }>;
+    /** ISO 8601, or null if never read. */
+    last_checked_at: string | null;
+    last_error: string | null;
+}
+
+export interface CalendarSourceFormData {
+    name: string;
+    ics_url: string;
+    timezone: string;
+    lead_minutes: number;
+    level: InterruptionLevel;
+    all_screens: boolean;
+    screen_ids: string[];
+}
+
 export type WeatherAlertLevel = 'severe' | 'all';
 
 /** A place whose National Weather Service alerts become interruptions. */

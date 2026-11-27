@@ -40,15 +40,16 @@ final class SafeHttpClient
 
     /**
      * @param  array<string, string>  $headers
+     * @param  int|null  $maxBytes  Defaults to marquee.fetch.max_bytes.
      *
      * @throws UnsafeUrlException
      * @throws FetchFailedException
      */
-    public function get(string $url, array $headers = []): FetchedResponse
+    public function get(string $url, array $headers = [], ?int $maxBytes = null): FetchedResponse
     {
         $maxRedirects = (int) config('marquee.fetch.max_redirects');
 
-        $limit = (int) config('marquee.fetch.max_bytes');
+        $limit = $maxBytes ?? (int) config('marquee.fetch.max_bytes');
 
         for ($hop = 0; $hop <= $maxRedirects; $hop++) {
             [$parsed, $ip] = $this->vet($url);

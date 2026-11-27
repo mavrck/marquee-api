@@ -61,6 +61,14 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<CalendarSource, $this>
+     */
+    public function calendarSources(): HasMany
+    {
+        return $this->hasMany(CalendarSource::class);
+    }
+
+    /**
      * @return HasMany<WeatherAlertSource, $this>
      */
     public function weatherAlertSources(): HasMany

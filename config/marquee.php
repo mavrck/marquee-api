@@ -15,6 +15,13 @@ return [
     | Limits for fetching URLs that users enter (news feeds). See
     | App\Support\Http\SafeHttpClient.
     */
+    /*
+    | Calendar sources (ICS links). Calendars with years of history can be large.
+    */
+    'calendars' => [
+        'max_bytes' => 10_000_000,
+    ],
+
     'fetch' => [
         'connect_timeout' => 3,     // seconds
         'timeout' => 10,            // seconds, whole request

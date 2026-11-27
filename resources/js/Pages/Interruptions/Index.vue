@@ -2,15 +2,16 @@
 import { Head, useForm } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
 import ButtonLink from '@/Components/Atoms/ButtonLink.vue';
+import CalendarSourceList from '@/Components/Organisms/CalendarSourceList.vue';
 import PageHeader from '@/Components/Molecules/PageHeader.vue';
 import ConfirmDialog from '@/Components/Organisms/ConfirmDialog.vue';
 import InterruptionList from '@/Components/Organisms/InterruptionList.vue';
 import WeatherAlertSourceList from '@/Components/Organisms/WeatherAlertSourceList.vue';
-import type { Interruption, WeatherAlertSource } from '@/Types/models';
+import type { CalendarSource, Interruption, WeatherAlertSource } from '@/Types/models';
 
 export default defineComponent({
     name: 'InterruptionsIndexPage',
-    components: { ButtonLink, ConfirmDialog, Head, InterruptionList, PageHeader, WeatherAlertSourceList },
+    components: { ButtonLink, CalendarSourceList, ConfirmDialog, Head, InterruptionList, PageHeader, WeatherAlertSourceList },
     props: {
         now: {
             type: Array as PropType<Interruption[]>,
@@ -28,6 +29,10 @@ export default defineComponent({
             type: Array as PropType<WeatherAlertSource[]>,
             required: true,
         },
+        calendarSources: {
+            type: Array as PropType<CalendarSource[]>,
+            required: true,
+        },
     },
     data() {
         return {
@@ -37,11 +42,17 @@ export default defineComponent({
             checkingSource: null as string | null,
             deletingSource: null as WeatherAlertSource | null,
             sourceForm: useForm({}),
+            readingCalendar: null as string | null,
+            deletingCalendar: null as CalendarSource | null,
+            calendarForm: useForm({}),
         };
     },
     computed: {
         weatherError(): string | undefined {
             return (this.sourceForm.errors as Record<string, string | undefined>).weather;
+        },
+        calendarError(): string | undefined {
+            return (this.calendarForm.errors as Record<string, string | undefined>).calendar;
         },
     },
     methods: {
@@ -51,6 +62,27 @@ export default defineComponent({
                 preserveScroll: true,
                 onFinish: () => {
                     this.checkingSource = null;
+                },
+            });
+        },
+        readCalendar(source: CalendarSource): void {
+            this.readingCalendar = source.id;
+            this.calendarForm.post(`/calendar-sources/${source.id}/refresh`, {
+                preserveScroll: true,
+                onFinish: () => {
+                    this.readingCalendar = null;
+                },
+            });
+        },
+        destroyCalendar(): void {
+            if (!this.deletingCalendar) {
+                return;
+            }
+
+            this.calendarForm.delete(`/calendar-sources/${this.deletingCalendar.id}`, {
+                preserveScroll: true,
+                onSuccess: () => {
+                    this.deletingCalendar = null;
                 },
             });
         },
@@ -137,6 +169,32 @@ export default defineComponent({
             @delete="deletingSource = $event"
         />
     </section>
+
+    <section class="interruptions-page__section" aria-labelledby="interruptions-calendars">
+        <div class="interruptions-page__heading-row">
+            <h2 id="interruptions-calendars" class="interruptions-page__heading">Calendars</h2>
+            <ButtonLink href="/calendar-sources/create" variant="secondary">Add a calendar</ButtonLink>
+        </div>
+        <p class="interruptions-page__hint">Events interrupt shortly before they start, from an ICS link. Read every five minutes.</p>
+        <p v-if="calendarError" class="interruptions-page__error" role="alert">{{ calendarError }}</p>
+        <CalendarSourceList
+            v-if="calendarSources.length"
+            :sources="calendarSources"
+            :reading="readingCalendar"
+            @read="readCalendar"
+            @delete="deletingCalendar = $event"
+        />
+    </section>
+
+    <ConfirmDialog
+        :open="deletingCalendar !== null"
+        :title="`Delete ${deletingCalendar?.name ?? 'this calendar'}?`"
+        :processing="calendarForm.processing"
+        @confirm="destroyCalendar"
+        @close="deletingCalendar = null"
+    >
+        <p>Its events stop interrupting, including any showing now.</p>
+    </ConfirmDialog>
 
     <ConfirmDialog
         :open="deletingSource !== null"

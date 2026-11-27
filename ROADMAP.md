@@ -40,6 +40,9 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
 - Weather alert sources: a US place (city, town, ZIP code or coordinates), an alert
   level and its screens; National Weather Service alerts become interruptions, checked
   every five minutes (`weather:alerts`).
+- Calendar sources: an ICS link with minutes of notice, a level and its screens; events in
+  the next 24 hours become interruptions from the notice until they start, with repeats,
+  exceptions and time zones handled by sabre/vobject (`calendars:sync`).
 - Realistic examples for every response in the API reference (a weather today, forecast
   and news slide, a playlist, errors), checked against the spec's schemas by a test.
 - API documentation: spec-first OpenAPI 3.1 (`openapi/openapi.yaml`), checked against
@@ -47,13 +50,6 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
   collection.
 
 ## Next
-
-### Interruptions
-
-Messages and weather alert sources are done. Still to come:
-
-- **Calendar sources:** an ICS link with a lead time and its screens; meetings about to
-  start become info interruptions.
 
 ### Soft deletes and a "Recently deleted" page
 
