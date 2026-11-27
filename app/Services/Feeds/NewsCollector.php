@@ -63,9 +63,9 @@ final class NewsCollector
     }
 
     /**
-     * Fetch one source now. Returns how many new headlines it found.
+     * Fetch one source now. Failures are also recorded on the source.
      */
-    public function collect(NewsSource $source): int
+    public function collect(NewsSource $source): CollectResult
     {
         $headers = ['Accept' => self::ACCEPT];
 
@@ -83,7 +83,7 @@ final class NewsCollector
             if ($response->notModified()) {
                 $this->succeeded($source, $response->etag ?? $source->etag, $response->lastModified ?? $source->last_modified);
 
-                return 0;
+                return new CollectResult(0);
             }
 
             if (! $response->successful()) {
@@ -96,21 +96,32 @@ final class NewsCollector
             $added = $this->store($source, $feed);
             $this->succeeded($source, $response->etag, $response->lastModified);
 
-            return $added;
+            return new CollectResult($added);
         } catch (FetchFailedException|UnsafeUrlException $e) {
+            $error = mb_substr($e->getMessage(), 0, 500);
             $source->forceFill([
                 'last_fetched_at' => CarbonImmutable::now(),
-                'last_error' => mb_substr($e->getMessage(), 0, 500),
+                'last_error' => $error,
                 'failure_count' => $source->failure_count + 1,
             ])->save();
 
-            return 0;
+            return new CollectResult(0, $error);
         }
     }
 
     /**
+     * Keep a feed that was just fetched outside collection (to check it when a source is
+     * added or its URL changes) and start the source's fetch status afresh.
+     */
+    public function storeFresh(NewsSource $source, FeedSnapshot $feed): void
+    {
+        $this->store($source, $feed);
+        $this->succeeded($source, null, null);
+    }
+
+    /**
      * Save a feed's items: new stories are added, known ones keep their first-seen time.
-     * Also used when a source is added, with the feed fetched to check it.
+     * Returns how many were new.
      */
     public function store(NewsSource $source, FeedSnapshot $feed): int
     {

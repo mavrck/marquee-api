@@ -6,6 +6,8 @@ namespace App\Services\Logos;
 
 use App\Enums\LogoSource;
 use App\Models\NewsSource;
+use App\Services\Feeds\FeedLookupException;
+use App\Services\Feeds\FeedLookupService;
 use App\Support\Http\FetchFailedException;
 use App\Support\Http\SafeHttpClient;
 use App\Support\Http\UnsafeUrlException;
@@ -32,6 +34,7 @@ final class NewsSourceLogos
     public function __construct(
         private readonly LogoConverter $converter,
         private readonly SafeHttpClient $http,
+        private readonly FeedLookupService $feeds,
     ) {}
 
     /**
@@ -94,6 +97,25 @@ final class NewsSourceLogos
         }
 
         return null;
+    }
+
+    /**
+     * Like findAutomatically(), reading the feed first for its image. A feed that can't
+     * be read now still leaves the website's icons to try.
+     */
+    public function findAutomaticallyFromFeed(NewsSource $source, bool $replaceChosen = false): ?LogoSource
+    {
+        if (! $replaceChosen && $this->isChosenByUser($source)) {
+            return null;
+        }
+
+        try {
+            $feedImage = $this->feeds->lookup($source->feed_url)->feed->imageUrl;
+        } catch (FeedLookupException) {
+            $feedImage = null;
+        }
+
+        return $this->findAutomatically($source, $feedImage, $replaceChosen);
     }
 
     /**
@@ -202,8 +224,12 @@ final class NewsSourceLogos
                     }
                 }
             }
-        } catch (FetchFailedException|UnsafeUrlException|Throwable) {
+        } catch (FetchFailedException|UnsafeUrlException) {
             // No page to read: fall back to /favicon.ico.
+        } catch (Throwable $e) {
+            // A page the HTML parser can't handle shouldn't stop the lookup, but it's
+            // reported so a real bug doesn't go unnoticed.
+            report($e);
         }
 
         arsort($icons);

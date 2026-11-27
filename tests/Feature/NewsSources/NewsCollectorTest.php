@@ -34,7 +34,7 @@ final class NewsCollectorTest extends TestCase
         $this->fakeFeed(headers: ['ETag' => '"v1"', 'Last-Modified' => 'Fri, 27 Nov 2026 19:00:00 GMT']);
         $source = NewsSource::factory()->create(['feed_url' => self::URL]);
 
-        $this->assertSame(2, $this->collector->collect($source));
+        $this->assertSame(2, $this->collector->collect($source)->added);
 
         $source->refresh();
         $this->assertSame(['City council approves new park', 'Storms expected "through the weekend"'], $source->items()->pluck('title')->all());
@@ -50,7 +50,7 @@ final class NewsCollectorTest extends TestCase
         NewsItem::factory()->for($source)->create(['title' => 'Kept']);
         Http::fake([self::URL => Http::response('', 304)]);
 
-        $this->assertSame(0, $this->collector->collect($source));
+        $this->assertSame(0, $this->collector->collect($source)->added);
 
         Http::assertSent(fn (Request $request): bool => $request->header('If-None-Match') === ['"v1"']
             && $request->header('If-Modified-Since') === ['Fri, 27 Nov 2026 19:00:00 GMT']);
@@ -66,7 +66,7 @@ final class NewsCollectorTest extends TestCase
         $firstSeen = $source->items()->first()->first_seen_at;
 
         $this->travel(2)->hours();
-        $this->assertSame(0, $this->collector->collect($source), 'Nothing new the second time.');
+        $this->assertSame(0, $this->collector->collect($source)->added, 'Nothing new the second time.');
 
         $this->assertEquals($firstSeen, $source->items()->first()->first_seen_at);
         $this->assertSame(2, $source->items()->count());
@@ -90,7 +90,7 @@ final class NewsCollectorTest extends TestCase
         $source = NewsSource::factory()->create(['feed_url' => self::URL]);
         NewsItem::factory()->for($source)->count(NewsCollector::KEEP_PER_SOURCE)->create(['published_at' => now()->subDays(3)]);
 
-        $this->assertSame(2, $this->collector->collect($source), 'Both stories in the feed are new.');
+        $this->assertSame(2, $this->collector->collect($source)->added, 'Both stories in the feed are new.');
         $this->assertSame(NewsCollector::KEEP_PER_SOURCE, $source->items()->count());
     }
 
@@ -99,9 +99,11 @@ final class NewsCollectorTest extends TestCase
         Http::fake([self::URL => Http::response('Down', 500)]);
         $source = NewsSource::factory()->create(['feed_url' => self::URL]);
 
-        $this->collector->collect($source);
+        $result = $this->collector->collect($source);
         $source->refresh();
 
+        $this->assertFalse($result->succeeded());
+        $this->assertSame('The feed answered with HTTP 500.', $result->error);
         $this->assertSame(1, $source->failure_count);
         $this->assertSame('The feed answered with HTTP 500.', $source->last_error);
         $this->assertNull($source->last_succeeded_at);

@@ -17,9 +17,11 @@ use Illuminate\Validation\Rule;
  */
 final class NewsHeadlinesTemplate extends Template
 {
+    public const string KEY = 'news.headlines';
+
     public function key(): string
     {
-        return 'news.headlines';
+        return self::KEY;
     }
 
     public function name(): string

@@ -9,7 +9,6 @@ use App\Services\Feeds\FeedItemSnapshot;
 use App\Services\Feeds\FeedLookupException;
 use App\Services\Feeds\FeedLookupService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Validation\ValidationException;
 
 /**
  * Checks a URL from the "Add news source" form and returns a preview of the feed.
@@ -24,7 +23,7 @@ final class FeedLookupController extends Controller
         try {
             $lookup = $feeds->lookup($request->validated('url'));
         } catch (FeedLookupException $e) {
-            throw ValidationException::withMessages(['url' => $e->getMessage()]);
+            throw $e->toValidationException('url');
         }
 
         return new JsonResponse([

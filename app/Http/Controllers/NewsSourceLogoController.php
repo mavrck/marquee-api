@@ -7,8 +7,6 @@ namespace App\Http\Controllers;
 use App\Enums\LogoSource;
 use App\Http\Requests\NewsSourceLogoRequest;
 use App\Models\NewsSource;
-use App\Services\Feeds\FeedLookupException;
-use App\Services\Feeds\FeedLookupService;
 use App\Services\Logos\NewsSourceLogos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,17 +52,11 @@ final class NewsSourceLogoController extends Controller
         return back()->with('success', 'Logo saved. It won\'t be replaced automatically.');
     }
 
-    public function automatic(NewsSource $newsSource, FeedLookupService $feeds): RedirectResponse
+    public function automatic(NewsSource $newsSource): RedirectResponse
     {
         $this->authorize('update', $newsSource);
 
-        try {
-            $feedImage = $feeds->lookup($newsSource->feed_url)->feed->imageUrl;
-        } catch (FeedLookupException) {
-            $feedImage = null;
-        }
-
-        return match ($this->logos->findAutomatically($newsSource, $feedImage, replaceChosen: true)) {
+        return match ($this->logos->findAutomaticallyFromFeed($newsSource, replaceChosen: true)) {
             LogoSource::Feed => back()->with('success', 'Using the feed\'s image as the logo.'),
             LogoSource::Site => back()->with('success', 'Using the website\'s icon as the logo.'),
             default => back()->withErrors(['logo' => 'Couldn\'t find a logo in the feed or on the website. Upload one instead.']),

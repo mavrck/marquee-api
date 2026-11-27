@@ -58,12 +58,11 @@ final class CollectNews extends Command
         }
 
         foreach ($sources as $source) {
-            $added = $collector->collect($source);
-            $source->refresh();
+            $result = $collector->collect($source);
 
-            $source->last_error === null
-                ? $this->components->twoColumnDetail($source->name, $added > 0 ? "{$added} new" : 'up to date')
-                : $this->components->twoColumnDetail($source->name, "<fg=red>failed: {$source->last_error}</>");
+            $result->succeeded()
+                ? $this->components->twoColumnDetail($source->name, $result->added > 0 ? "{$result->added} new" : 'up to date')
+                : $this->components->twoColumnDetail($source->name, "<fg=red>failed: {$result->error}</>");
         }
 
         return self::SUCCESS;

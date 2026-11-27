@@ -7,11 +7,14 @@ namespace App\Services;
 use App\Models\NewsSource;
 use App\Models\Slide;
 use App\Models\User;
+use App\Services\Feeds\CollectResult;
 use App\Services\Feeds\FeedLookup;
 use App\Services\Feeds\FeedLookupException;
 use App\Services\Feeds\FeedLookupService;
 use App\Services\Feeds\NewsCollector;
 use App\Services\Logos\NewsSourceLogos;
+use App\Templates\NewsHeadlinesTemplate;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -44,7 +47,7 @@ final class NewsSourceService
 
         // The feed was just read to check it: keep its headlines rather than waiting
         // for the next scheduled collection.
-        $this->startCollecting($source, $lookup);
+        $this->collector->storeFresh($source, $lookup->feed);
 
         // Look for a logo (the feed's image, then the website's icon); the user can
         // upload their own in the web UI.
@@ -78,7 +81,7 @@ final class NewsSourceService
         if ($lookup !== null) {
             // A different feed: forget the old one's headlines and validators.
             $source->items()->getQuery()->delete();
-            $this->startCollecting($source, $lookup);
+            $this->collector->storeFresh($source, $lookup->feed);
         }
 
         return $source;
@@ -97,6 +100,7 @@ final class NewsSourceService
             ]);
         }
 
+        $this->logos->remove($source);
         $source->delete();
     }
 
@@ -107,33 +111,46 @@ final class NewsSourceService
      */
     public function slidesUsing(NewsSource $source): Collection
     {
-        return Slide::query()
-            ->where('user_id', $source->user_id)
-            ->where('template', 'news.headlines')
+        return $this->newsSlides($source->user)
             ->whereJsonContains('settings->news_source_ids', $source->id)
-            ->orderBy('name')
             ->get();
+    }
+
+    /**
+     * Names of the user's news slides using each of their sources, keyed by source ID.
+     *
+     * @return array<int, list<string>>
+     */
+    public function slideNamesBySource(User $owner): array
+    {
+        $names = [];
+
+        foreach ($this->newsSlides($owner)->get() as $slide) {
+            foreach ($slide->settings['news_source_ids'] ?? [] as $id) {
+                $names[$id][] = $slide->name;
+            }
+        }
+
+        return $names;
     }
 
     /**
      * Fetch the feed now, outside the schedule (the "Refresh now" button).
      */
-    public function refresh(NewsSource $source): int
+    public function refresh(NewsSource $source): CollectResult
     {
         return $this->collector->collect($source);
     }
 
-    private function startCollecting(NewsSource $source, FeedLookup $lookup): void
+    /**
+     * @return Builder<Slide>
+     */
+    private function newsSlides(User $owner): Builder
     {
-        $this->collector->store($source, $lookup->feed);
-        $source->forceFill([
-            'etag' => null,
-            'last_modified' => null,
-            'last_fetched_at' => now(),
-            'last_succeeded_at' => now(),
-            'last_error' => null,
-            'failure_count' => 0,
-        ])->save();
+        return Slide::query()
+            ->whereBelongsTo($owner)
+            ->where('template', NewsHeadlinesTemplate::KEY)
+            ->orderBy('name');
     }
 
     /**
@@ -144,7 +161,7 @@ final class NewsSourceService
         try {
             return $this->feeds->lookup($url);
         } catch (FeedLookupException $e) {
-            throw ValidationException::withMessages(['feed_url' => $e->getMessage()]);
+            throw $e->toValidationException('feed_url');
         }
     }
 

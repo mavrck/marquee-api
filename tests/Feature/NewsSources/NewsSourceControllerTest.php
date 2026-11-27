@@ -7,9 +7,12 @@ namespace Tests\Feature\NewsSources;
 use App\Models\NewsSource;
 use App\Models\Slide;
 use App\Models\User;
+use App\Services\Logos\NewsSourceLogos;
 use App\Templates\NewsHeadlinesTemplate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -161,6 +164,22 @@ final class NewsSourceControllerTest extends TestCase
             ->assertRedirect('/news-sources');
 
         $this->assertModelMissing($source);
+    }
+
+    public function test_deleting_a_source_removes_its_logo_files(): void
+    {
+        Storage::fake('local');
+        $source = NewsSource::factory()->create();
+        $logos = app(NewsSourceLogos::class);
+        $logos->upload($source, UploadedFile::fake()->createWithContent('logo.png', $this->pngImage()));
+        $source->refresh();
+        $files = [$source->logo_path, $logos->bitmapPath($source->logo_hash), $logos->previewPath($source->logo_hash)];
+
+        $this->actingAs($source->user)->delete("/news-sources/{$source->sqid}")->assertRedirect('/news-sources');
+
+        foreach ($files as $file) {
+            Storage::disk('local')->assertMissing($file);
+        }
     }
 
     public function test_a_source_used_by_slides_cannot_be_deleted(): void

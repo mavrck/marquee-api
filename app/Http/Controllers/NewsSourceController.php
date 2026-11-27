@@ -6,11 +6,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\NewsSourceRequest;
 use App\Models\NewsSource;
-use App\Models\Slide;
 use App\Services\NewsSourceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,7 +25,7 @@ final class NewsSourceController extends Controller
 
     public function index(Request $request): Response
     {
-        $usage = $this->slideNamesBySource($request->user()->id);
+        $usage = $this->sources->slideNamesBySource($request->user());
 
         return Inertia::render('NewsSources/Index', [
             'sources' => $request->user()->newsSources()
@@ -114,33 +112,12 @@ final class NewsSourceController extends Controller
     {
         $this->authorize('update', $newsSource);
 
-        $added = $this->sources->refresh($newsSource);
-        $newsSource->refresh();
+        $result = $this->sources->refresh($newsSource);
 
-        return back()->with('success', $newsSource->last_error === null
-            ? ($added > 0 ? "Found {$added} new ".($added === 1 ? 'headline' : 'headlines').'.' : 'No new headlines.')
-            : "Couldn't read the feed: {$newsSource->last_error}");
-    }
-
-    /**
-     * Names of the news slides using each of the user's sources, keyed by source ID.
-     *
-     * @return array<int, list<string>>
-     */
-    private function slideNamesBySource(int $userId): array
-    {
-        return Slide::query()
-            ->where('user_id', $userId)
-            ->where('template', 'news.headlines')
-            ->orderBy('name')
-            ->get()
-            ->reduce(function (Collection $usage, Slide $slide): Collection {
-                foreach ($slide->settings['news_source_ids'] ?? [] as $id) {
-                    $usage[$id] = [...($usage[$id] ?? []), $slide->name];
-                }
-
-                return $usage;
-            }, collect())
-            ->all();
+        return back()->with('success', match (true) {
+            ! $result->succeeded() => "Couldn't read the feed: {$result->error}",
+            $result->added > 0 => "Found {$result->added} new ".($result->added === 1 ? 'headline' : 'headlines').'.',
+            default => 'No new headlines.',
+        });
     }
 }
