@@ -68,11 +68,20 @@ See what a display will show without the hardware.
   realistic (256 × 64 today, any custom size later).
 - **Slide preview:** on the slide's edit page, render the slide with live data from the
   same content the device gets (`/api/v1/screen/views/{item}`), at a chosen screen size.
-- **Screen preview:** play the screen's playlist in order with the real durations, as
-  the devices would.
-- To decide: render in the browser (canvas, reimplementing each template's layout in
-  TypeScript) or on the server (an image per frame). Either way the drawing rules have to
-  match the firmware's, so the template layouts may become a shared spec.
+- **Screen preview:** play the screen's playlist in order with the real durations, and
+  follow the schedule and let interruptions cut in, as devices do.
+- **Unsaved changes:** a "preview content" endpoint that takes the slide form's settings
+  without saving them.
+- **Who draws the pixels** (discussed 2026-11-27, not started): the leaning is to
+  compile the firmware's template renderers to WebAssembly with a fake framebuffer, and
+  feed them the same JSON devices get. One copy of the layout code, so the preview can't
+  drift from the device. It goes with the shared template repository (each template
+  owning its schema and drawing code). Redrawing layouts in TypeScript or on the server
+  was ruled out because it duplicates every template; mirroring a real device's
+  framebuffer only shows what's on screen now.
+- **Possible first step:** a text "data preview" that steps through a screen's playlist
+  with each slide's content and timing (schedule and interruptions included), replaced
+  by the LED view later.
 
 ### Shared template repository
 
