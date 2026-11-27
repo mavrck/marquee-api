@@ -26,7 +26,7 @@ final class WeatherForecastData implements SlideDataProvider
         $settings = $item->slide->settings;
         $units = WeatherUnits::from($settings['units']);
         $result = $this->weather->forecast((float) $settings['location']['latitude'], (float) $settings['location']['longitude'], $units, $screen->timezone);
-        $daily = $result['data']['daily'];
+        $daily = $result->data['daily'];
         $first = $settings['include_today'] ? 0 : 1;
         $days = [];
 
@@ -54,8 +54,8 @@ final class WeatherForecastData implements SlideDataProvider
                 'units' => ['temp' => $units->labels()['temp']],
                 'days' => $days,
             ],
-            dataAsOf: $result['fetched_at'],
-            stale: $result['stale'],
+            dataAsOf: $result->fetchedAt,
+            stale: $result->stale,
         );
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\ShowsDeviceToken;
 use App\Models\User;
 use App\Services\DeviceService;
 use App\Services\ScreenService;
@@ -13,6 +14,8 @@ use Illuminate\Validation\Rule;
 
 final class CreateScreen extends Command
 {
+    use ShowsDeviceToken;
+
     /**
      * @var string
      */
@@ -81,8 +84,7 @@ final class CreateScreen extends Command
         $token = $devices->issueToken($device);
 
         $this->components->info("Added device \"{$device->name}\" ({$device->sqid}).");
-        $this->components->twoColumnDetail('API token', $token);
-        $this->components->warn('Copy the token into the device\'s secrets.h now. It can\'t be shown again.');
+        $this->showToken($token);
 
         return self::SUCCESS;
     }

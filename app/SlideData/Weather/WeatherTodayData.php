@@ -25,8 +25,8 @@ final class WeatherTodayData implements SlideDataProvider
         $settings = $item->slide->settings;
         $units = WeatherUnits::from($settings['units']);
         $result = $this->weather->forecast((float) $settings['location']['latitude'], (float) $settings['location']['longitude'], $units, $screen->timezone);
-        $current = $result['data']['current'];
-        $daily = $result['data']['daily'];
+        $current = $result->data['current'];
+        $daily = $result->data['daily'];
         $isDay = (int) $current['is_day'] === 1;
         $condition = WeatherConditions::for((int) $current['weather_code'], $isDay);
 
@@ -58,8 +58,8 @@ final class WeatherTodayData implements SlideDataProvider
                     'sunset' => DisplayFormat::clock($daily['sunset'][0], $screen->clock_24h),
                 ],
             ],
-            dataAsOf: $result['fetched_at'],
-            stale: $result['stale'],
+            dataAsOf: $result->fetchedAt,
+            stale: $result->stale,
         );
     }
 }

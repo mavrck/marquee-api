@@ -42,11 +42,10 @@ final class LogoConverter
     /**
      * @param  int  $blackLevel  Pixels whose brightest channel is at or below this (0–255) become
      *                           pure black, for logos on a near-black background (0 = off).
-     * @return array{bitmap: string, preview: string} The RGB565 bytes and a PNG of the same pixels.
      *
      * @throws InvalidArgumentException when the data isn't an image GD can read.
      */
-    public function convert(string $image, int $blackLevel = 0): array
+    public function convert(string $image, int $blackLevel = 0): ConvertedLogo
     {
         $source = @imagecreatefromstring($image);
 
@@ -60,7 +59,7 @@ final class LogoConverter
             $this->crushBlacks($canvas, min(255, $blackLevel));
         }
 
-        return ['bitmap' => $this->rgb565($canvas), 'preview' => $this->png($canvas)];
+        return new ConvertedLogo($this->rgb565($canvas), $this->png($canvas));
     }
 
     private function fit(GdImage $source): GdImage

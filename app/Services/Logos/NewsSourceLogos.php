@@ -264,7 +264,7 @@ final class NewsSourceLogos
         }
 
         // The size is part of the ID, so a resized logo always gets a new URL.
-        $hash = substr(sha1("{$this->converter->width}x{$this->converter->height}:".$converted['bitmap']), 0, 16);
+        $hash = substr(sha1("{$this->converter->width}x{$this->converter->height}:".$converted->bitmap), 0, 16);
         $disk = Storage::disk('local');
 
         // The same pixels as now (a re-check found the same icon): nothing to change.
@@ -276,8 +276,8 @@ final class NewsSourceLogos
 
         $this->deleteFiles($source);
         $disk->put($original = "logos/originals/{$source->id}-{$hash}", $image);
-        $disk->put($this->bitmapPath($hash), $converted['bitmap']);
-        $disk->put($this->previewPath($hash), $converted['preview']);
+        $disk->put($this->bitmapPath($hash), $converted->bitmap);
+        $disk->put($this->previewPath($hash), $converted->preview);
 
         $source->forceFill(['logo_path' => $original, 'logo_hash' => $hash, 'logo_source' => $from])->save();
     }

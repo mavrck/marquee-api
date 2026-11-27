@@ -29,16 +29,14 @@ final class OpenMeteoClient
         .'precipitation_probability_max,precipitation_sum,uv_index_max';
 
     /**
-     * @return array{data: array<string, mixed>, fetched_at: CarbonImmutable, stale: bool}
-     *
      * @throws SlideDataUnavailable
      */
-    public function forecast(float $latitude, float $longitude, WeatherUnits $units, string $timezone): array
+    public function forecast(float $latitude, float $longitude, WeatherUnits $units, string $timezone): OpenMeteoForecast
     {
         $key = 'open-meteo:'.md5(json_encode([round($latitude, 4), round($longitude, 4), $units->value, $timezone], JSON_THROW_ON_ERROR));
 
         if (is_array($cached = Cache::get($key))) {
-            return [...$this->unpack($cached), 'stale' => false];
+            return $this->unpack($cached, stale: false);
         }
 
         try {
@@ -63,12 +61,12 @@ final class OpenMeteoClient
             Cache::put($key, $payload, (int) config('marquee.weather.cache_seconds'));
             Cache::forever("{$key}:last-good", $payload);
 
-            return [...$this->unpack($payload), 'stale' => false];
+            return $this->unpack($payload, stale: false);
         } catch (ConnectionException|SlideDataUnavailable $e) {
             Log::warning('Weather fetch failed', ['error' => $e->getMessage()]);
 
             if (is_array($last = Cache::get("{$key}:last-good"))) {
-                return [...$this->unpack($last), 'stale' => true];
+                return $this->unpack($last, stale: true);
             }
 
             throw new SlideDataUnavailable('Weather data is unavailable right now.', previous: $e);
@@ -76,11 +74,12 @@ final class OpenMeteoClient
     }
 
     /**
+     * The cache holds plain arrays, so a cached copy stays readable across deploys.
+     *
      * @param  array{data: array<string, mixed>, fetched_at: int}  $payload
-     * @return array{data: array<string, mixed>, fetched_at: CarbonImmutable}
      */
-    private function unpack(array $payload): array
+    private function unpack(array $payload, bool $stale): OpenMeteoForecast
     {
-        return ['data' => $payload['data'], 'fetched_at' => CarbonImmutable::createFromTimestamp($payload['fetched_at'])];
+        return new OpenMeteoForecast($payload['data'], CarbonImmutable::createFromTimestamp($payload['fetched_at']), $stale);
     }
 }

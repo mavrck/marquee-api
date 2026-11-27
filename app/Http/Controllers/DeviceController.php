@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\DeviceRequest;
+use App\Http\Responses\IssuedTokenResponse;
 use App\Models\Device;
 use App\Models\Screen;
 use App\Services\DeviceService;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -21,14 +21,11 @@ final class DeviceController extends Controller
         private readonly DeviceService $devices,
     ) {}
 
-    public function store(DeviceRequest $request, Screen $screen): JsonResponse
+    public function store(DeviceRequest $request, Screen $screen): IssuedTokenResponse
     {
         $device = $this->devices->register($screen, $request->validated('name'));
 
-        return new JsonResponse([
-            'device' => ['id' => $device->sqid, 'name' => $device->name],
-            'token' => $this->devices->issueToken($device),
-        ], 201);
+        return new IssuedTokenResponse($device, $this->devices->issueToken($device), 201);
     }
 
     public function update(DeviceRequest $request, Screen $screen, Device $device): RedirectResponse

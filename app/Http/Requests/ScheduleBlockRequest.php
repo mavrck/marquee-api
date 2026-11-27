@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\Models\Playlist;
+use App\Http\Requests\Concerns\ResolvesOwnPlaylist;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Validator;
 
 final class ScheduleBlockRequest extends FormRequest
 {
+    use ResolvesOwnPlaylist;
+
     public function authorize(): bool
     {
         return $this->user()->can('update', $this->route('screen'));
@@ -43,20 +44,6 @@ final class ScheduleBlockRequest extends FormRequest
     }
 
     /**
-     * @return array<int, callable(Validator): void>
-     */
-    public function after(): array
-    {
-        return [
-            function (Validator $validator): void {
-                if ($this->filled('playlist_id') && $this->playlist() === null) {
-                    $validator->errors()->add('playlist_id', 'Choose one of your playlists.');
-                }
-            },
-        ];
-    }
-
-    /**
      * @return array{days: list<int>, starts_at: string, ends_at: string, brightness: int|null}
      */
     public function blockAttributes(): array
@@ -69,17 +56,5 @@ final class ScheduleBlockRequest extends FormRequest
             'ends_at' => (string) $this->validated('ends_at'),
             'brightness' => $brightness === null ? null : (int) $brightness,
         ];
-    }
-
-    /**
-     * The chosen playlist, if it's one of the user's. Null keeps the screen's own.
-     */
-    public function playlist(): ?Playlist
-    {
-        if (! $this->filled('playlist_id')) {
-            return null;
-        }
-
-        return $this->user()->playlists()->findBySqid((string) $this->input('playlist_id'));
     }
 }

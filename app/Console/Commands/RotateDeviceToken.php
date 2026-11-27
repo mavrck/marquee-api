@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\ShowsDeviceToken;
 use App\Models\Device;
 use App\Services\DeviceService;
 use Illuminate\Console\Command;
 
 final class RotateDeviceToken extends Command
 {
+    use ShowsDeviceToken;
+
     /**
      * @var string
      */
@@ -40,8 +43,7 @@ final class RotateDeviceToken extends Command
         $token = $devices->issueToken($device);
 
         $this->components->info("Rotated the token for \"{$device->name}\".");
-        $this->components->twoColumnDetail('API token', $token);
-        $this->components->warn('Copy the token into the device\'s secrets.h now. It can\'t be shown again.');
+        $this->showToken($token);
 
         return self::SUCCESS;
     }

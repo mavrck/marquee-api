@@ -28,6 +28,11 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
 - Schedules and night dimming: time blocks per screen (days, start and end time) that
   show another playlist, set another brightness (0 turns the panels off), or both. They
   can't overlap, and the server applies them each time a device fetches its playlist.
+- Code review: backed enums for fixed sets of values, readonly value objects instead of
+  loose arrays, shared logic instead of copies, and the bugs it turned up (slide content
+  404s during a schedule block, new headlines miscounted once a source is full, a
+  missing logo bitmap stopping `logo:convert`, duplicate slugs in `screen:create`, logo
+  files left behind when a source is deleted).
 - Realistic examples for every response in the API reference (a weather today, forecast
   and news slide, a playlist, errors), checked against the spec's schemas by a test.
 - API documentation: spec-first OpenAPI 3.1 (`openapi/openapi.yaml`), checked against
@@ -35,17 +40,6 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
   collection.
 
 ## Next
-
-### Code review: PHP best practices
-
-A pass over the PHP for current Laravel and PHP 8.5 practice, fixing what it finds.
-
-- Backed enums for fixed sets of values that are plain strings today: weather units
-  (`imperial`/`metric`), news order, timing mode and rotation, logo source, fetch status,
-  weather conditions and the rotating weather details. Use them in casts, validation
-  (`Rule::enum`) and comparisons instead of string literals.
-- Other things to check: readonly value objects and typed array shapes, early returns,
-  duplicated logic between services and controllers, and naming consistency.
 
 ### API documentation polish
 

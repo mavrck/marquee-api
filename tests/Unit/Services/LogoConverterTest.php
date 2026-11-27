@@ -14,11 +14,11 @@ final class LogoConverterTest extends TestCase
     {
         $result = (new LogoConverter)->convert($this->pngImage(80, 40));
 
-        $this->assertSame(40 * 40 * 2, strlen($result['bitmap']));
-        $this->assertSame(0x0000, $this->pixel($result['bitmap'], 0, 0), 'Letterboxed rows are black.');
-        $this->assertSame(0xF800, $this->pixel($result['bitmap'], 5, 20), 'Red.');
-        $this->assertSame(0xFFFF, $this->pixel($result['bitmap'], 35, 20), 'White.');
-        $this->assertStringStartsWith("\x89PNG", $result['preview']);
+        $this->assertSame(40 * 40 * 2, strlen($result->bitmap));
+        $this->assertSame(0x0000, $this->pixel($result->bitmap, 0, 0), 'Letterboxed rows are black.');
+        $this->assertSame(0xF800, $this->pixel($result->bitmap, 5, 20), 'Red.');
+        $this->assertSame(0xFFFF, $this->pixel($result->bitmap, 35, 20), 'White.');
+        $this->assertStringStartsWith("\x89PNG", $result->preview);
     }
 
     public function test_the_black_level_turns_near_black_pixels_off(): void
@@ -31,9 +31,9 @@ final class LogoConverterTest extends TestCase
         $png = (string) ob_get_clean();
         $converter = new LogoConverter(40, 40);
 
-        $this->assertNotSame(0x0000, $this->pixel($converter->convert($png)['bitmap'], 0, 0), 'Dark grey by default.');
-        $this->assertSame(0x0000, $this->pixel($converter->convert($png, 48)['bitmap'], 0, 0), 'Off with a black level.');
-        $this->assertNotSame(0x0000, $this->pixel($converter->convert($png, 48)['bitmap'], 20, 20), 'Bright pixels are kept.');
+        $this->assertNotSame(0x0000, $this->pixel($converter->convert($png)->bitmap, 0, 0), 'Dark grey by default.');
+        $this->assertSame(0x0000, $this->pixel($converter->convert($png, 48)->bitmap, 0, 0), 'Off with a black level.');
+        $this->assertNotSame(0x0000, $this->pixel($converter->convert($png, 48)->bitmap, 20, 20), 'Bright pixels are kept.');
     }
 
     public function test_the_size_comes_from_config(): void
@@ -41,7 +41,7 @@ final class LogoConverterTest extends TestCase
         config(['marquee.logos.width' => 32, 'marquee.logos.height' => 16]);
         $converter = new LogoConverter;
 
-        $this->assertSame(32 * 16 * 2, strlen($converter->convert($this->pngImage(80, 40))['bitmap']));
+        $this->assertSame(32 * 16 * 2, strlen($converter->convert($this->pngImage(80, 40))->bitmap));
         $this->assertSame(32 * 16 * 2, $converter->bytes());
     }
 
