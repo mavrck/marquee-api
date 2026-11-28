@@ -30,7 +30,7 @@ display is a thin client: it fetches a playlist, shows each slide in turn, and r
 
 | Layer | Choice |
 |---|---|
-| Back end | Laravel 13, PHP 8.5 (required), MySQL 8.4 (local via Sail) |
+| Back end | Laravel 13, PHP 8.5 (required), MySQL 8.4 locally (Sail), Postgres 18 in production (the tests pass on both) |
 | API | `/api/v1`, [JSON:API](https://jsonapi.org) via Laravel's `JsonApiResource`, Sanctum bearer tokens (one per device) |
 | Web UI auth | Fortify: email + password, password reset. Registration is off. |
 | Web UI | Inertia 3 + Vue 3 (Options API, TypeScript strict), FormKit (open-source) for forms, native `<dialog>` for modals. Atomic Design components with BEM scoped styles. Mobile-first CSS in cascade layers with oklch design tokens (`resources/css/tokens.css`): the logo's navy and LED colors, and a dark theme that follows the system setting. No Tailwind. |
@@ -115,6 +115,37 @@ resources/js/Components/       Atoms / Molecules / Organisms / Templates
 resources/css/                 design tokens and base styles only
 resources/images/brand/        logo SVGs: icon, simplified icon for small sizes (header), wordmark (sign-in), light/dark/transparent; public/favicon.svg and .ico
 ```
+
+## Production
+
+Hosted on [Laravel Cloud](https://cloud.laravel.com) in Bill's **personal** organization
+(not the LUMA one), as the `marquee` app with one `production` environment:
+<https://marquee-production-douhty.laravel.cloud>. `.cloud/config.json` points the
+`cloud` CLI at it. Pushing to `main` deploys, and each deploy runs `php artisan migrate --force`.
+
+Everything is sized to cost as little as possible and to sleep when idle:
+
+| Piece | Setting |
+|---|---|
+| App compute | Flex 512 MiB, one replica, hibernation on (sleeps when idle) |
+| Scheduler | On for the App compute; Cloud wakes it to run scheduled tasks |
+| Queue | Flex managed queue (`QUEUE_CONNECTION` is `cloud`); it wakes on its own when jobs arrive. Needs `aws/aws-sdk-php` |
+| Database | Neon serverless Postgres 18, 0.25 compute units, suspends after 5 idle minutes |
+
+Production sets its own `SQIDS_SHUFFLE_KEY`, so public IDs there differ from local ones.
+Don't change it, or every device's IDs change.
+
+The tasks that run every five minutes (`weather:alerts`, `calendars:sync`, `sites:check`) wake the
+App compute each time, so it sleeps less than it could. Spacing them out saves money.
+
+Commands on Cloud can't answer prompts, so `user:create` doesn't work there. Create an account with:
+
+```sh
+cloud command:run production -n --cmd='php artisan tinker --execute="app(App\Actions\Fortify\CreateNewUser::class)->create([\"name\" => \"Name\", \"email\" => \"you@example.com\", \"password\" => \"…\", \"password_confirmation\" => \"…\"]);"'
+```
+
+The password stays in Cloud's command history, so change it on the Account page afterwards.
+Use `cloud` CLI v0.5.3 or later; v0.5.0 fails on database cluster requests.
 
 ## Roadmap
 

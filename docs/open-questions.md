@@ -6,9 +6,8 @@ Each has a recommendation to start from. Strike through or move into the docs on
 
 1. **Stack.** Recommend **Laravel**: its scheduler runs the collectors, its cache holds
    upstream data, API Resources shape the JSON, and an admin UI for playlists could be added later.
-2. **Hosting.** On the home network (a small always-on machine) or in the cloud?
-   Recommend starting on the LAN over plain HTTP during development, then deciding. The
-   firmware can already do HTTPS (TLS buffers in PSRAM).
+2. ~~**Hosting.**~~ Decided: Laravel Cloud (personal organization), sized to sleep when
+   idle. See [Production in the README](../README.md#production).
 3. **Authentication.** One bearer token per display is probably enough. Is it needed at
    all on a LAN-only server?
 4. **More than one display?** The URLs already include `{display}`, which costs nothing

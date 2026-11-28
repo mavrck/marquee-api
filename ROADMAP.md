@@ -62,6 +62,11 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
 - API documentation: spec-first OpenAPI 3.1 (`openapi/openapi.yaml`), checked against
   every API test by Spectator, published at `/docs` with Scalar, plus a generated Postman
   collection.
+- Web UI consistency: list cards you can click anywhere, with the same Edit and Delete
+  actions everywhere, a longer description on each list page, and an account menu at the
+  top right (Account settings, Recently deleted, API reference, Log out).
+- Production on Laravel Cloud, sized to sleep when idle: serverless Postgres, scheduler,
+  managed queue. See [Production in the README](README.md#production).
 
 ## Next
 
