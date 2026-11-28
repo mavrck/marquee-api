@@ -3,7 +3,7 @@ import logoUrl from '../../../images/brand/marquee-icon-simple-light.svg';
 import logoDarkUrl from '../../../images/brand/marquee-icon-simple-transparent-white.svg';
 import { Link } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
-import AppButton from '@/Components/Atoms/AppButton.vue';
+import AccountMenu from '@/Components/Organisms/AccountMenu.vue';
 
 interface NavItem {
     label: string;
@@ -14,11 +14,12 @@ interface NavItem {
 
 /**
  * The signed-in header. On phones the navigation is a disclosure behind a Menu
- * button; from 48rem up it's a single row.
+ * button; from 48rem up it's a single row. Account items live in the
+ * AccountMenu dropdown at the right on every size.
  */
 export default defineComponent({
     name: 'AppHeader',
-    components: { AppButton, Link },
+    components: { AccountMenu, Link },
     data() {
         return {
             logoUrl,
@@ -37,9 +38,6 @@ export default defineComponent({
         appName(): string {
             return this.$page.props.name;
         },
-        userName(): string {
-            return this.$page.props.auth.user?.name ?? '';
-        },
     },
     watch: {
         '$page.url'(): void {
@@ -49,9 +47,6 @@ export default defineComponent({
     methods: {
         isCurrent(item: NavItem): boolean {
             return item.match.some((prefix) => this.$page.url.startsWith(prefix));
-        },
-        logout(): void {
-            this.$inertia.post('/logout');
         },
     },
 });
@@ -93,25 +88,9 @@ export default defineComponent({
                         </li>
                     </ul>
                 </nav>
-
-                <div class="app-header__account">
-                    <Link
-                        href="/recently-deleted"
-                        class="app-header__link"
-                        :aria-current="$page.url.startsWith('/recently-deleted') ? 'page' : undefined"
-                    >
-                        Recently deleted
-                    </Link>
-                    <Link
-                        href="/settings/profile"
-                        class="app-header__link"
-                        :aria-current="$page.url.startsWith('/settings') ? 'page' : undefined"
-                    >
-                        {{ userName }}
-                    </Link>
-                    <AppButton variant="ghost" @click="logout">Log out</AppButton>
-                </div>
             </div>
+
+            <AccountMenu class="app-header__account" />
         </div>
     </header>
 </template>
@@ -214,14 +193,17 @@ export default defineComponent({
     }
 }
 
+.app-header__brand {
+    margin-inline-end: auto;
+}
+
+/* Phones: brand, Menu, account on the first row; the open menu below. */
 .app-header__account {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-xs);
-    padding-block-start: var(--spacing-xs);
-    border-block-start: var(--border-width) solid var(--color-border);
+    order: 1;
+}
+
+.app-header__menu {
+    order: 2;
 }
 
 @media (min-width: 48rem) {
@@ -240,7 +222,6 @@ export default defineComponent({
         flex-basis: auto;
         flex-direction: row;
         align-items: center;
-        justify-content: space-between;
         padding-block: 0;
     }
 
@@ -248,9 +229,13 @@ export default defineComponent({
         flex-direction: row;
     }
 
-    .app-header__account {
-        padding-block-start: 0;
-        border-block-start: 0;
+    .app-header__brand {
+        margin-inline-end: 0;
+    }
+
+    .app-header__account,
+    .app-header__menu {
+        order: 0;
     }
 }
 </style>
