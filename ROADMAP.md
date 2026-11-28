@@ -47,6 +47,10 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
   can be restored from "Recently deleted" for 30 days, then `model:prune` deletes them
   for good. While deleted, a screen's devices can't sign in and a slide is hidden from
   its playlists.
+- Branding: the cleaned-up logo (icon, simplified icon for the header and favicon, and
+  wordmark), a palette drawn from it (the logo's navy, grays tinted toward it, LED blue
+  as the accent, status colors from the LED squares; every text pair meets WCAG AA), and
+  a dark theme that follows the system setting, `/docs` included.
 - `monitor.site` template: up or down and response time for up to eight websites, checked
   every five minutes (`sites:check`) and straight after the slide is saved.
 - `message.scroll` template: your own text scrolling across, with an optional title, its
@@ -105,7 +109,5 @@ previewer in the web UI, and C structs and parsers in the firmware. Today these 
 
 ## Later
 
-- Branding and theming pass (logo, color palette) over the CSS design tokens, including a
-  dark mode for the web UI and the `/docs` page (both are light-only for now).
 - More templates: a day planner (clock, date, next meeting and the rest of today's events
   from the calendar sources; to-dos need a source).

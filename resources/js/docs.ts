@@ -6,9 +6,11 @@ import { createApiReference } from '@scalar/api-reference';
 import '@scalar/api-reference/style.css';
 
 const element = document.getElementById('api-reference');
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+const theme = (): 'dark' | 'light' => (prefersDark.matches ? 'dark' : 'light');
 
 if (element) {
-    createApiReference(element, {
+    const configuration = {
         url: element.dataset.specUrl,
         // Nothing leaves the page: no analytics, no fonts from Scalar's CDN, no request
         // proxy (the API is on this same origin), and none of Scalar's hosted extras
@@ -24,13 +26,16 @@ if (element) {
         documentDownloadType: 'yaml',
         defaultOpenAllTags: true,
         metaData: { title: 'Marquee API' },
-        // Light only, like the web UI, whatever the system or a saved preference says.
-        // (Dark mode comes with the theming pass; see ROADMAP.md.)
-        darkMode: false,
-        forceDarkModeState: 'light',
+        // Light or dark with the system setting, like the web UI (no toggle of its own).
+        forceDarkModeState: theme(),
         hideDarkModeToggle: true,
         // No promotion on our docs: Scalar's footer link has no setting, so hide it here.
         // (The MIT license doesn't require a visible credit; it's kept in the package.)
         customCss: '.darklight-reference a[href*="scalar.com"] { display: none; }',
-    });
+    } as const;
+
+    const reference = createApiReference(element, configuration);
+
+    // Switch along with the system while the page is open.
+    prefersDark.addEventListener('change', () => reference.updateConfiguration({ ...configuration, forceDarkModeState: theme() }));
 }

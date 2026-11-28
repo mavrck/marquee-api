@@ -1,50 +1,74 @@
 /*
- * Design tokens. Neutral defaults for now; the branding pass changes values here.
+ * Design tokens.
  *
- * - Palette: raw colors (oklch). Components never use these directly.
+ * - Palette: raw colors (oklch). Components never use these directly. Grays are tinted
+ *   toward the logo's navy (#050719, hue 274); blue, green and red come from the logo's
+ *   LED squares, deepened where they're used as text so they stay readable.
  * - Semantic: what a color is for (surface, text, border, primary, danger...).
- *   Components only use these, so a theme only has to remap them.
+ *   Components only use these. The dark theme (below) only remaps them.
+ *
+ * Every text/background pair meets WCAG AA (4.5:1) in both themes.
  */
 :root {
     color-scheme: light;
 
     /* Palette */
-    --palette-neutral-0: oklch(100% 0 0);
-    --palette-neutral-50: oklch(98% 0.003 95);
-    --palette-neutral-100: oklch(96.5% 0.004 95);
-    --palette-neutral-200: oklch(91% 0.006 95);
-    --palette-neutral-300: oklch(84% 0.008 95);
-    --palette-neutral-500: oklch(55% 0.01 95);
-    --palette-neutral-700: oklch(37% 0.01 95);
-    --palette-neutral-900: oklch(21% 0.006 95);
-    --palette-amber-500: oklch(78% 0.16 75);
-    --palette-amber-100: oklch(95% 0.05 85);
-    --palette-green-600: oklch(52% 0.13 150);
-    --palette-green-100: oklch(95% 0.04 150);
-    --palette-red-600: oklch(55% 0.19 28);
-    --palette-red-100: oklch(95% 0.03 28);
-    --palette-blue-600: oklch(55% 0.16 260);
+    --palette-white: oklch(100% 0 0);
+    --palette-ink: oklch(13.89% 0.0398 273.74); /* the logo's navy, #050719 */
+    --palette-neutral-50: oklch(98.5% 0.003 275);
+    --palette-neutral-100: oklch(96.8% 0.006 275);
+    --palette-neutral-200: oklch(91.5% 0.01 275);
+    --palette-neutral-300: oklch(84.5% 0.014 275);
+    --palette-neutral-500: oklch(52% 0.025 275);
+    --palette-neutral-700: oklch(33% 0.035 275);
+    --palette-night-sunken: oklch(17.5% 0.035 275);
+    --palette-night-surface: oklch(20% 0.035 275);
+    --palette-night-border: oklch(29% 0.03 275);
+    --palette-night-border-strong: oklch(37% 0.03 275);
+    --palette-night-muted: oklch(74% 0.02 275);
+    --palette-night-text-hover: oklch(86% 0.01 275);
+    --palette-night-text: oklch(96.5% 0.005 275);
+    --palette-blue-led: oklch(60.48% 0.2166 257.21); /* #007BFF, the first LED square */
+    --palette-blue-600: oklch(52% 0.19 258);
+    --palette-blue-300: oklch(74% 0.13 250);
+    --palette-blue-100: oklch(95.5% 0.03 255);
+    --palette-blue-900: oklch(30% 0.08 258);
+    --palette-green-700: oklch(50% 0.14 150);
+    --palette-green-300: oklch(78% 0.17 150);
+    --palette-green-100: oklch(95.5% 0.045 150);
+    --palette-green-900: oklch(28% 0.06 150);
+    --palette-red-600: oklch(55% 0.21 27);
+    --palette-red-300: oklch(72% 0.17 25);
+    --palette-red-100: oklch(95.5% 0.03 25);
+    --palette-red-900: oklch(28% 0.07 25);
 
     /* Semantic colors */
     --color-background: var(--palette-neutral-100);
-    --color-surface: var(--palette-neutral-0);
+    --color-surface: var(--palette-white);
     --color-surface-sunken: var(--palette-neutral-50);
     --color-border: var(--palette-neutral-200);
     --color-border-strong: var(--palette-neutral-300);
-    --color-text: var(--palette-neutral-900);
+    --color-text: var(--palette-ink);
     --color-text-muted: var(--palette-neutral-500);
-    --color-text-inverse: var(--palette-neutral-0);
-    --color-primary: var(--palette-neutral-900);
+    --color-text-inverse: var(--palette-white);
+    --color-primary: var(--palette-ink);
     --color-primary-hover: var(--palette-neutral-700);
-    --color-accent: var(--palette-amber-500);
-    --color-accent-surface: var(--palette-amber-100);
-    --color-success: var(--palette-green-600);
+    /* The accent: LED blue for fills, a deeper blue for text (links, the current nav item). */
+    --color-accent: var(--palette-blue-led);
+    --color-accent-text: var(--palette-blue-600);
+    --color-accent-surface: var(--palette-blue-100);
+    --color-success: var(--palette-green-700);
     --color-success-surface: var(--palette-green-100);
     --color-danger: var(--palette-red-600);
     --color-danger-surface: var(--palette-red-100);
     --color-error: var(--color-danger);
     --color-focus: var(--palette-blue-600);
-    --color-backdrop: oklch(21% 0.006 95 / 45%);
+    --color-backdrop: oklch(13.89% 0.0398 273.74 / 45%);
+
+    /* Shadows: soft on light backgrounds. */
+    --shadow-sm: 0 1px 2px oklch(13.89% 0.0398 273.74 / 6%);
+    --shadow-md: 0 4px 16px oklch(13.89% 0.0398 273.74 / 8%);
+    --shadow-lg: 0 12px 40px oklch(13.89% 0.0398 273.74 / 18%);
 
     /* Typography: sizes grow slightly with the viewport between phone and desktop. */
     --font-family-base: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
@@ -71,15 +95,12 @@
     /* Page gutters: tighter on phones. */
     --spacing-gutter: clamp(1rem, 0.5rem + 2vw, 2rem);
 
-    /* Shape and depth */
+    /* Shape */
     --border-width: 1px;
     --border-radius-sm: 0.25rem;
     --border-radius: 0.5rem;
     --border-radius-lg: 0.75rem;
     --border-radius-pill: 999px;
-    --shadow-sm: 0 1px 2px oklch(0% 0 0 / 6%);
-    --shadow-md: 0 4px 16px oklch(0% 0 0 / 8%);
-    --shadow-lg: 0 12px 40px oklch(0% 0 0 / 18%);
 
     /* Motion */
     --transition-fast: 120ms ease;
@@ -90,4 +111,38 @@
     --layout-narrow-width: 26rem;
     --layout-form-width: 40rem;
     --tap-target: 2.75rem;
+}
+
+/*
+ * Dark theme: follows the system setting. The logo's navy is the page background; text
+ * and primary buttons turn light, and the accent and status colors brighten.
+ */
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+
+        --color-background: var(--palette-ink);
+        --color-surface: var(--palette-night-surface);
+        --color-surface-sunken: var(--palette-night-sunken);
+        --color-border: var(--palette-night-border);
+        --color-border-strong: var(--palette-night-border-strong);
+        --color-text: var(--palette-night-text);
+        --color-text-muted: var(--palette-night-muted);
+        --color-text-inverse: var(--palette-ink);
+        --color-primary: var(--palette-night-text);
+        --color-primary-hover: var(--palette-night-text-hover);
+        --color-accent: var(--palette-blue-led);
+        --color-accent-text: var(--palette-blue-300);
+        --color-accent-surface: var(--palette-blue-900);
+        --color-success: var(--palette-green-300);
+        --color-success-surface: var(--palette-green-900);
+        --color-danger: var(--palette-red-300);
+        --color-danger-surface: var(--palette-red-900);
+        --color-focus: var(--palette-blue-300);
+        --color-backdrop: oklch(0% 0 0 / 60%);
+
+        --shadow-sm: 0 1px 2px oklch(0% 0 0 / 30%);
+        --shadow-md: 0 4px 16px oklch(0% 0 0 / 40%);
+        --shadow-lg: 0 12px 40px oklch(0% 0 0 / 60%);
+    }
 }

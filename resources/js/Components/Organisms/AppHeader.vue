@@ -1,5 +1,6 @@
 <script lang="ts">
 import logoUrl from '../../../images/brand/marquee-icon-simple-light.svg';
+import logoDarkUrl from '../../../images/brand/marquee-icon-simple-transparent-white.svg';
 import { Link } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
 import AppButton from '@/Components/Atoms/AppButton.vue';
@@ -21,6 +22,7 @@ export default defineComponent({
     data() {
         return {
             logoUrl,
+            logoDarkUrl,
             menuOpen: false,
             navItems: [
                 { label: 'Screens', href: '/screens', match: ['/screens'] },
@@ -59,7 +61,10 @@ export default defineComponent({
     <header class="app-header">
         <div class="app-header__inner">
             <Link href="/screens" class="app-header__brand">
-                <img :src="logoUrl" class="app-header__logo" alt="" width="32" height="32" />
+                <picture>
+                    <source :srcset="logoDarkUrl" media="(prefers-color-scheme: dark)" />
+                    <img :src="logoUrl" class="app-header__logo" alt="" width="32" height="32" />
+                </picture>
                 {{ appName }}
             </Link>
 
@@ -142,6 +147,7 @@ export default defineComponent({
 }
 
 .app-header__logo {
+    display: block;
     inline-size: 2rem;
     block-size: 2rem;
 }
@@ -203,8 +209,8 @@ export default defineComponent({
     }
 
     &[aria-current='page'] {
-        background-color: var(--color-surface-sunken);
-        color: var(--color-text);
+        background-color: var(--color-accent-surface);
+        color: var(--color-accent-text);
     }
 }
 

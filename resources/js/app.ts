@@ -27,6 +27,7 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#f5a524',
+        // The logo's LED blue (--palette-blue-led).
+        color: '#007BFF',
     },
 });

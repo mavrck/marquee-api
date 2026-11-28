@@ -53,7 +53,8 @@ final class DocsTest extends TestCase
             'agent: { disabled: true }',
             "showDeveloperTools: 'never'",
             'hideClientButton: true',
-            "forceDarkModeState: 'light'",
+            'forceDarkModeState: theme()',
+            "matchMedia('(prefers-color-scheme: dark)')",
             'hideDarkModeToggle: true',
             'a[href*="scalar.com"] { display: none; }',
         ] as $setting) {

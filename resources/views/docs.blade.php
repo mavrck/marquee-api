@@ -10,6 +10,26 @@
         @vite('resources/js/docs.ts')
         <style>
             /* The bar above Scalar. Plain CSS: the app's stylesheet isn't loaded here. */
+            /* The app's palette (resources/css/tokens.css): light, or dark with the system. */
+            :root {
+                color-scheme: light dark;
+                --docs-bar-background: oklch(100% 0 0);
+                --docs-bar-text: oklch(13.89% 0.0398 273.74);
+                --docs-bar-border: oklch(91.5% 0.01 275);
+            }
+
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --docs-bar-background: oklch(13.89% 0.0398 273.74);
+                    --docs-bar-text: oklch(96.5% 0.005 275);
+                    --docs-bar-border: oklch(29% 0.03 275);
+                }
+            }
+
+            body {
+                margin: 0;
+            }
+
             .docs-bar {
                 display: flex;
                 flex-wrap: wrap;
@@ -17,7 +37,9 @@
                 justify-content: space-between;
                 gap: 0.5rem 1rem;
                 padding: 0.625rem clamp(1rem, 0.5rem + 2vw, 2rem);
-                border-block-end: 1px solid oklch(91% 0.006 95);
+                border-block-end: 1px solid var(--docs-bar-border);
+                background-color: var(--docs-bar-background);
+                color: var(--docs-bar-text);
                 font: 500 0.875rem/1.4 ui-sans-serif, system-ui, sans-serif;
             }
 
@@ -28,11 +50,10 @@
                 font-weight: 600;
             }
 
-            .docs-bar__mark {
-                inline-size: 0.75rem;
-                block-size: 0.75rem;
-                border-radius: 0.25rem;
-                background-color: oklch(78% 0.16 75);
+            .docs-bar__logo {
+                display: block;
+                inline-size: 1.5rem;
+                block-size: 1.5rem;
             }
 
             .docs-bar__links {
@@ -52,7 +73,7 @@
     </head>
     <body>
         <header class="docs-bar">
-            <span class="docs-bar__brand"><span class="docs-bar__mark" aria-hidden="true"></span>Marquee API</span>
+            <span class="docs-bar__brand"><img class="docs-bar__logo" src="/favicon.svg" alt="" width="24" height="24">Marquee API</span>
             <nav aria-label="Downloads">
                 <ul class="docs-bar__links">
                     <li><a class="docs-bar__link" href="{{ route('docs.openapi') }}" download>OpenAPI spec (YAML)</a></li>

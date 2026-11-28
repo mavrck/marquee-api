@@ -33,7 +33,7 @@ display is a thin client: it fetches a playlist, shows each slide in turn, and r
 | Back end | Laravel 13, PHP 8.5 (required), MySQL 8.4 (local via Sail) |
 | API | `/api/v1`, [JSON:API](https://jsonapi.org) via Laravel's `JsonApiResource`, Sanctum bearer tokens (one per device) |
 | Web UI auth | Fortify: email + password, password reset. Registration is off. |
-| Web UI | Inertia 3 + Vue 3 (Options API, TypeScript strict), FormKit (open-source) for forms, native `<dialog>` for modals. Atomic Design components with BEM scoped styles. Mobile-first CSS in cascade layers with oklch design tokens (`resources/css`). No Tailwind. |
+| Web UI | Inertia 3 + Vue 3 (Options API, TypeScript strict), FormKit (open-source) for forms, native `<dialog>` for modals. Atomic Design components with BEM scoped styles. Mobile-first CSS in cascade layers with oklch design tokens (`resources/css/tokens.css`): the logo's navy and LED colors, and a dark theme that follows the system setting. No Tailwind. |
 | API docs | Spec-first [OpenAPI 3.1](openapi/openapi.yaml), enforced in tests by [Spectator](https://github.com/hotmeteor/spectator), published at `/docs` with [Scalar](https://scalar.com) (telemetry and promotions off), plus a Postman collection built from the spec |
 | Calendars | `sabre/vobject` for ICS files (repeating events, time zones), fetched through the same SSRF-safe client |
 | Feeds | `php-feed-io/feed-io` behind an SSRF-safe fetcher (`App\Support\Http\SafeHttpClient`) using PHP 8.5's WHATWG URL parser |

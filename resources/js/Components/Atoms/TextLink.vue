@@ -22,13 +22,13 @@ export default defineComponent({
 
 <style scoped>
 .text-link {
-    color: var(--color-text-muted);
+    color: var(--color-accent-text);
     font-size: var(--font-size-sm);
     text-decoration: underline;
     text-underline-offset: 0.2em;
 }
 
 .text-link:hover {
-    color: var(--color-text);
+    text-decoration-thickness: 2px;
 }
 </style>

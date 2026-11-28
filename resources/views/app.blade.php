@@ -5,6 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="icon" href="/favicon.ico" sizes="48x48">
+        <meta name="theme-color" content="#F3F4F9" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#050719" media="(prefers-color-scheme: dark)">
 
         @fonts
 
