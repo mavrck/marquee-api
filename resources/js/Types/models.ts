@@ -162,7 +162,18 @@ export interface MonitorSiteSettings {
     show_response_time: boolean;
 }
 
-export type SlideSettings = WeatherTodaySettings | WeatherForecastSettings | NewsHeadlinesSettings | MessageScrollSettings | MonitorSiteSettings;
+export interface CityClocksSettings {
+    cities: Array<{ name: string; timezone: string }>;
+    style: 'analog' | 'digital';
+}
+
+export type SlideSettings =
+    | WeatherTodaySettings
+    | WeatherForecastSettings
+    | NewsHeadlinesSettings
+    | MessageScrollSettings
+    | MonitorSiteSettings
+    | CityClocksSettings;
 
 /** The data a slide form submits. `template` is only sent when creating. */
 export interface SlideFormData {

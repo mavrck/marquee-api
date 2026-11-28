@@ -19,7 +19,7 @@ final class TemplateRegistryTest extends TestCase
     public function test_the_templates_are_registered(): void
     {
         $this->assertSame(
-            ['weather.today', 'weather.forecast', 'news.headlines', 'message.scroll', 'monitor.site'],
+            ['weather.today', 'weather.forecast', 'news.headlines', 'message.scroll', 'monitor.site', 'clock.cities'],
             array_keys(app(TemplateRegistry::class)->all()),
         );
     }
@@ -58,7 +58,7 @@ final class TemplateRegistryTest extends TestCase
     public function test_defaults_satisfy_the_rules_except_for_choices_the_user_must_make(): void
     {
         $owner = User::factory()->create();
-        $mustChoose = ['location', 'location.name', 'location.latitude', 'location.longitude', 'news_source_ids', 'text', 'sites'];
+        $mustChoose = ['location', 'location.name', 'location.latitude', 'location.longitude', 'news_source_ids', 'text', 'sites', 'cities'];
 
         foreach (app(TemplateRegistry::class)->all() as $template) {
             $errors = Validator::make($template->defaults(), $template->rules($owner))->errors()->keys();

@@ -326,6 +326,34 @@ paths:
                               precip_chance: 0
                       links:
                         self: /api/v1/screen/views/itm_13vazt
+                cityClocks:
+                  summary: clock.cities
+                  value:
+                    data:
+                      type: views
+                      id: itm_c5kq2v
+                      attributes:
+                        template: clock.cities
+                        template_version: 1
+                        status: ok
+                        generated_at: 1795810500
+                        data_as_of: 1795810500
+                        content:
+                          cities:
+                            - name: Cincinnati
+                              timezone: America/New_York
+                              timezone_posix: 'EST5EDT,M3.2.0,M11.1.0'
+                              utc_offset_s: -18000
+                            - name: London
+                              timezone: Europe/London
+                              timezone_posix: 'GMT0BST,M3.5.0/1,M10.5.0'
+                              utc_offset_s: 0
+                            - name: Tokyo
+                              timezone: Asia/Tokyo
+                              timezone_posix: JST-9
+                              utc_offset_s: 32400
+                      links:
+                        self: /api/v1/screen/views/itm_c5kq2v
                 monitorSite:
                   summary: monitor.site
                   value:
@@ -636,7 +664,7 @@ components:
       description: Templates the firmware can draw, as `key@version`, comma-separated. Without it, every template is sent.
       schema:
         type: string
-        examples: ['weather.today@1, weather.forecast@1, news.headlines@1, message.scroll@1, monitor.site@1, alert@1']
+        examples: ['weather.today@1, weather.forecast@1, news.headlines@1, message.scroll@1, monitor.site@1, clock.cities@1, alert@1']
     IfNoneMatch:
       name: If-None-Match
       in: header
@@ -741,7 +769,7 @@ components:
     # ---- Shared -------------------------------------------------------------------
     TemplateKey:
       type: string
-      enum: [weather.today, weather.forecast, news.headlines, message.scroll, monitor.site]
+      enum: [weather.today, weather.forecast, news.headlines, message.scroll, monitor.site, clock.cities]
     DisplayText:
       description: Printable ASCII only (the firmware's fonts have nothing else).
       type: string
@@ -1074,6 +1102,7 @@ components:
                     - $ref: '#/components/schemas/NewsHeadlinesContent'
                     - $ref: '#/components/schemas/MessageScrollContent'
                     - $ref: '#/components/schemas/MonitorSiteContent'
+                    - $ref: '#/components/schemas/CityClocksContent'
             links:
               $ref: '#/components/schemas/SelfLinks'
 
@@ -1210,6 +1239,39 @@ components:
                 type: integer
                 minimum: 0
                 maximum: 100
+
+    CityClocksContent:
+      title: clock.cities
+      type: object
+      additionalProperties: false
+      required: [cities]
+      description: The device keeps the clocks ticking from its own clock; no times are sent.
+      properties:
+        cities:
+          type: array
+          minItems: 1
+          maxItems: 4
+          description: In the order the slide lists them.
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, timezone, timezone_posix, utc_offset_s]
+            properties:
+              name:
+                allOf:
+                  - $ref: '#/components/schemas/DisplayText'
+                  - maxLength: 12
+              timezone:
+                type: string
+                description: IANA time zone.
+                examples: ['Europe/London']
+              timezone_posix:
+                type: [string, 'null']
+                description: The same zone as a POSIX TZ string, which includes its daylight saving rules.
+                examples: ['GMT0BST,M3.5.0/1,M10.5.0']
+              utc_offset_s:
+                type: integer
+                description: Seconds ahead of UTC (negative behind) when the view was generated. Use timezone_posix to follow daylight saving changes.
 
     MonitorSiteContent:
       title: monitor.site

@@ -3,7 +3,7 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { defineComponent, toRaw, type PropType } from 'vue';
 import PageHeader from '@/Components/Molecules/PageHeader.vue';
 import SlideForm from '@/Components/Organisms/SlideForm.vue';
-import type { NewsSourceOption, SlideFormData, SlideSettings, TemplateSummary } from '@/Types/models';
+import type { NewsSourceOption, SlideFormData, SlideSettings, TemplateSummary, TimezoneGroup } from '@/Types/models';
 
 export default defineComponent({
     name: 'SlidesCreatePage',
@@ -19,6 +19,10 @@ export default defineComponent({
         },
         newsSources: {
             type: Array as PropType<NewsSourceOption[]>,
+            required: true,
+        },
+        timezones: {
+            type: Array as PropType<TimezoneGroup[]>,
             required: true,
         },
     },
@@ -44,5 +48,5 @@ export default defineComponent({
     <Head :title="`New ${template.name} slide`" />
 
     <PageHeader :title="`New ${template.name} slide`" :description="template.description" />
-    <SlideForm :form="form" :template="template" :news-sources="newsSources" submit-label="Add slide" @submit="save" />
+    <SlideForm :form="form" :template="template" :news-sources="newsSources" :timezones="timezones" submit-label="Add slide" @submit="save" />
 </template>

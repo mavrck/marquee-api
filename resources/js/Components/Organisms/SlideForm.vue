@@ -4,12 +4,13 @@ import { defineComponent, type Component, type PropType } from 'vue';
 import AppButton from '@/Components/Atoms/AppButton.vue';
 import ButtonLink from '@/Components/Atoms/ButtonLink.vue';
 import FormFieldset from '@/Components/Molecules/FormFieldset.vue';
+import CityClocksSettings from '@/Components/Organisms/SlideSettings/CityClocksSettings.vue';
 import MessageScrollSettings from '@/Components/Organisms/SlideSettings/MessageScrollSettings.vue';
 import MonitorSiteSettings from '@/Components/Organisms/SlideSettings/MonitorSiteSettings.vue';
 import NewsHeadlinesSettings from '@/Components/Organisms/SlideSettings/NewsHeadlinesSettings.vue';
 import WeatherForecastSettings from '@/Components/Organisms/SlideSettings/WeatherForecastSettings.vue';
 import WeatherTodaySettings from '@/Components/Organisms/SlideSettings/WeatherTodaySettings.vue';
-import type { NewsSourceOption, SlideFormData, TemplateSummary } from '@/Types/models';
+import type { NewsSourceOption, SlideFormData, TemplateSummary, TimezoneGroup } from '@/Types/models';
 import { errorsFor } from '@/Utils/forms';
 
 /** The settings form for each template, by template key. */
@@ -19,6 +20,7 @@ const SETTINGS_FORMS: Record<string, Component> = {
     'news.headlines': NewsHeadlinesSettings,
     'message.scroll': MessageScrollSettings,
     'monitor.site': MonitorSiteSettings,
+    'clock.cities': CityClocksSettings,
 };
 
 /**
@@ -39,6 +41,10 @@ export default defineComponent({
         },
         newsSources: {
             type: Array as PropType<NewsSourceOption[]>,
+            required: true,
+        },
+        timezones: {
+            type: Array as PropType<TimezoneGroup[]>,
             required: true,
         },
         submitLabel: {
@@ -87,6 +93,7 @@ export default defineComponent({
                 :settings="form.settings"
                 :errors="errors"
                 :news-sources="newsSources"
+                :timezones="timezones"
             />
 
             <p v-if="settingsErrorCount > 0" class="slide-form__summary" role="alert">

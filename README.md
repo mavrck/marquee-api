@@ -129,6 +129,7 @@ What's done and what's next: [ROADMAP.md](ROADMAP.md).
 | [docs/templates/weather.today.md](docs/templates/weather.today.md) | Today's weather: current conditions, high/low, sunrise/sunset, wind, humidity |
 | [docs/templates/weather.forecast.md](docs/templates/weather.forecast.md) | 5- or 7-day forecast |
 | [docs/templates/news.headlines.md](docs/templates/news.headlines.md) | Headlines from one or more sources, with logos and per-headline timing |
+| [docs/templates/clock.cities.md](docs/templates/clock.cities.md) | The time in one to four cities, analog or digital |
 | [docs/templates/monitor.site.md](docs/templates/monitor.site.md) | Up or down and response time for up to eight websites |
 | [docs/templates/message.scroll.md](docs/templates/message.scroll.md) | Your own text scrolling across, with an optional title |
 | [docs/templates/alert.md](docs/templates/alert.md) | What an interruption shows: a title and message in a strong color |

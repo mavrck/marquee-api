@@ -51,6 +51,8 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
   wordmark), a palette drawn from it (the logo's navy, grays tinted toward it, LED blue
   as the accent, status colors from the LED squares; every text pair meets WCAG AA), and
   a dark theme that follows the system setting, `/docs` included.
+- `clock.cities` template: the time in one to four cities, analog or digital; the device
+  keeps the clocks ticking from each city's POSIX time zone rule.
 - `monitor.site` template: up or down and response time for up to eight websites, checked
   every five minutes (`sites:check`) and straight after the slide is saved.
 - `message.scroll` template: your own text scrolling across, with an optional title, its

@@ -10,6 +10,7 @@ use App\Models\PlaylistItem;
 use App\Models\Slide;
 use App\Models\User;
 use App\Services\SlideService;
+use App\Support\TimezoneOptions;
 use App\Templates\Template;
 use App\Templates\TemplateRegistry;
 use Illuminate\Http\RedirectResponse;
@@ -68,6 +69,7 @@ final class SlideController extends Controller
             'template' => $this->presentTemplate($template),
             'settings' => $template->presentSettings($template->defaults()),
             'newsSources' => $this->newsSources($request->user()),
+            'timezones' => TimezoneOptions::grouped(),
         ]);
     }
 
@@ -100,6 +102,7 @@ final class SlideController extends Controller
             'template' => $this->presentTemplate($template),
             'settings' => $template->presentSettings($slide->settings),
             'newsSources' => $this->newsSources($request->user()),
+            'timezones' => TimezoneOptions::grouped(),
         ]);
     }
 

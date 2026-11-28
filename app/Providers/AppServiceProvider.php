@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Models\Device;
 use App\Support\Http\DnsHostResolver;
 use App\Support\Http\HostResolver;
+use App\Templates\CityClocksTemplate;
 use App\Templates\MessageScrollTemplate;
 use App\Templates\MonitorSiteTemplate;
 use App\Templates\NewsHeadlinesTemplate;
@@ -36,6 +37,7 @@ final class AppServiceProvider extends ServiceProvider
             new NewsHeadlinesTemplate,
             new MessageScrollTemplate,
             new MonitorSiteTemplate,
+            new CityClocksTemplate,
         ]));
     }
 

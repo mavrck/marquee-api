@@ -156,6 +156,7 @@ information (for people, and later the previewer), not a rule.
 | `news.headlines` | [news.headlines.md](templates/news.headlines.md) |
 | `message.scroll` | [message.scroll.md](templates/message.scroll.md) |
 | `monitor.site` | [monitor.site.md](templates/monitor.site.md) |
+| `clock.cities` | [clock.cities.md](templates/clock.cities.md) |
 
 ### NewsSource
 
