@@ -36,12 +36,15 @@ final class SlideService
 
         $template = $this->templates->get($templateKey);
 
-        return $owner->slides()->create([
+        $slide = $owner->slides()->create([
             'name' => $name,
             'template' => $template->key(),
             'template_version' => $template->version(),
             'settings' => $this->validateSettings($owner, $templateKey, $settings),
         ]);
+        $template->afterSave($slide);
+
+        return $slide;
     }
 
     /**
@@ -61,6 +64,7 @@ final class SlideService
             'template_version' => $template->version(),
             'settings' => $this->validateSettings($slide->user, $slide->template, $settings),
         ]);
+        $template->afterSave($slide);
 
         return $slide;
     }

@@ -326,6 +326,31 @@ paths:
                               precip_chance: 0
                       links:
                         self: /api/v1/screen/views/itm_13vazt
+                monitorSite:
+                  summary: monitor.site
+                  value:
+                    data:
+                      type: views
+                      id: itm_q7nc2d
+                      attributes:
+                        template: monitor.site
+                        template_version: 1
+                        status: ok
+                        generated_at: 1795810500
+                        data_as_of: 1795810380
+                        content:
+                          sites:
+                            - name: Website
+                              status: up
+                              response_ms: 182
+                            - name: Shop
+                              status: down
+                              response_ms: ~
+                            - name: Status page
+                              status: unknown
+                              response_ms: ~
+                      links:
+                        self: /api/v1/screen/views/itm_q7nc2d
                 messageScroll:
                   summary: message.scroll
                   value:
@@ -611,7 +636,7 @@ components:
       description: Templates the firmware can draw, as `key@version`, comma-separated. Without it, every template is sent.
       schema:
         type: string
-        examples: ['weather.today@1, weather.forecast@1, news.headlines@1, message.scroll@1, alert@1']
+        examples: ['weather.today@1, weather.forecast@1, news.headlines@1, message.scroll@1, monitor.site@1, alert@1']
     IfNoneMatch:
       name: If-None-Match
       in: header
@@ -716,7 +741,7 @@ components:
     # ---- Shared -------------------------------------------------------------------
     TemplateKey:
       type: string
-      enum: [weather.today, weather.forecast, news.headlines, message.scroll]
+      enum: [weather.today, weather.forecast, news.headlines, message.scroll, monitor.site]
     DisplayText:
       description: Printable ASCII only (the firmware's fonts have nothing else).
       type: string
@@ -1048,6 +1073,7 @@ components:
                     - $ref: '#/components/schemas/WeatherForecastContent'
                     - $ref: '#/components/schemas/NewsHeadlinesContent'
                     - $ref: '#/components/schemas/MessageScrollContent'
+                    - $ref: '#/components/schemas/MonitorSiteContent'
             links:
               $ref: '#/components/schemas/SelfLinks'
 
@@ -1184,6 +1210,35 @@ components:
                 type: integer
                 minimum: 0
                 maximum: 100
+
+    MonitorSiteContent:
+      title: monitor.site
+      type: object
+      additionalProperties: false
+      required: [sites]
+      properties:
+        sites:
+          type: array
+          minItems: 1
+          maxItems: 8
+          description: In the order the slide lists them.
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, status, response_ms]
+            properties:
+              name:
+                allOf:
+                  - $ref: '#/components/schemas/DisplayText'
+                  - maxLength: 20
+              status:
+                type: string
+                enum: [up, down, unknown]
+                description: '"unknown" until the site is first checked. Unknown values should be drawn as unknown.'
+              response_ms:
+                description: How long the last check took, in milliseconds; null unless up.
+                type: [integer, 'null']
+                minimum: 0
 
     MessageScrollContent:
       title: message.scroll

@@ -8,6 +8,7 @@ use App\Models\Device;
 use App\Support\Http\DnsHostResolver;
 use App\Support\Http\HostResolver;
 use App\Templates\MessageScrollTemplate;
+use App\Templates\MonitorSiteTemplate;
 use App\Templates\NewsHeadlinesTemplate;
 use App\Templates\TemplateRegistry;
 use App\Templates\WeatherForecastTemplate;
@@ -34,6 +35,7 @@ final class AppServiceProvider extends ServiceProvider
             new WeatherForecastTemplate,
             new NewsHeadlinesTemplate,
             new MessageScrollTemplate,
+            new MonitorSiteTemplate,
         ]));
     }
 

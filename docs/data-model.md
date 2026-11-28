@@ -60,6 +60,7 @@ They're encoded from the integer key with [Sqids](https://sqids.org) through
 | **Interruption** | Content that cuts into playlists until it expires: a message, later a weather alert or a meeting | user, source, level, all screens or linked screens, title, message, `duration_s`, `repeat_every_s`, `starts_at`, `expires_at` |
 | **WeatherAlertSource** | A US place whose National Weather Service alerts become interruptions | user, name, place, latitude, longitude, alert level (severe or all), all screens or linked screens, last checked, last error |
 | **CalendarSource** | A calendar (ICS link) whose events interrupt shortly before they start | user, name, ICS URL, time zone, minutes of notice, level, all screens or linked screens, last checked, last error |
+| **SiteCheck** | The latest check of one URL that website monitor slides list, shared by every slide listing it | URL (and its hash), up, HTTP status, response time, error, checked at |
 | **ScheduleBlock** | A recurring time when a screen shows another playlist, another brightness, or both | screen, days (ISO 1–7), `starts_at`, `ends_at`, playlist (optional), brightness (optional) |
 | **Playlist** | An ordered rotation of slides | user, name |
 | **PlaylistItem** | A slide's place in a playlist | playlist, slide, position, `duration_s` |
@@ -154,6 +155,7 @@ information (for people, and later the previewer), not a rule.
 | `weather.forecast` | [weather.forecast.md](templates/weather.forecast.md) |
 | `news.headlines` | [news.headlines.md](templates/news.headlines.md) |
 | `message.scroll` | [message.scroll.md](templates/message.scroll.md) |
+| `monitor.site` | [monitor.site.md](templates/monitor.site.md) |
 
 ### NewsSource
 

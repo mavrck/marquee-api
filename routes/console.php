@@ -16,5 +16,8 @@ Schedule::command('weather:alerts')->everyFiveMinutes()->withoutOverlapping();
 // Upcoming calendar events, as interruptions shortly before they start.
 Schedule::command('calendars:sync')->everyFiveMinutes()->withoutOverlapping();
 
+// Websites listed by website monitor slides: up or down, and how fast.
+Schedule::command('sites:check')->everyFiveMinutes()->withoutOverlapping();
+
 // Remove interruptions that expired more than a day ago.
 Schedule::command('model:prune')->daily();

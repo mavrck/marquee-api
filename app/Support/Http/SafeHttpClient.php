@@ -73,9 +73,9 @@ final class SafeHttpClient
                     ])
                     ->get($parsed->toAsciiString());
             } catch (ConnectionException|RequestException|TransferException) {
-                throw new FetchFailedException($tooLarge
-                    ? 'The response is too large.'
-                    : "Couldn't connect to {$parsed->getAsciiHost()}.");
+                throw $tooLarge
+                    ? new ResponseTooLargeException
+                    : new FetchFailedException("Couldn't connect to {$parsed->getAsciiHost()}.");
             }
 
             if ($response->redirect() && $response->header('Location') !== '') {
@@ -193,7 +193,7 @@ final class SafeHttpClient
     private function limitedBody(string $body, int $limit): string
     {
         if (strlen($body) > $limit) {
-            throw new FetchFailedException('The response is too large.');
+            throw new ResponseTooLargeException;
         }
 
         return $body;

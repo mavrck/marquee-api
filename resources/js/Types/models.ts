@@ -157,7 +157,12 @@ export interface MessageScrollSettings {
     speed_px_s: number;
 }
 
-export type SlideSettings = WeatherTodaySettings | WeatherForecastSettings | NewsHeadlinesSettings | MessageScrollSettings;
+export interface MonitorSiteSettings {
+    sites: Array<{ name: string; url: string }>;
+    show_response_time: boolean;
+}
+
+export type SlideSettings = WeatherTodaySettings | WeatherForecastSettings | NewsHeadlinesSettings | MessageScrollSettings | MonitorSiteSettings;
 
 /** The data a slide form submits. `template` is only sent when creating. */
 export interface SlideFormData {

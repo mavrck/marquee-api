@@ -60,8 +60,8 @@ npm run dev                          # Vite with hot reload
 | http://localhost:8080/docs | Public API reference, the OpenAPI spec, and the Postman collection |
 
 The `scheduler` container runs Laravel's scheduler (`news:collect` every ten minutes,
-`weather:alerts` and `calendars:sync` every five, and `model:prune` daily to remove old
-interruptions), and
+`weather:alerts`, `calendars:sync` and `sites:check` every five, and `model:prune` daily
+for old interruptions and anything deleted more than 30 days ago), and
 the `queue` container runs the jobs it queues. In production, use the usual cron entry
 (`* * * * * php artisan schedule:run`) and keep `php artisan queue:work` running under a
 process manager such as Supervisor.
@@ -89,6 +89,7 @@ A shell alias helps: `alias sail='sh $([ -f sail ] && echo sail || echo vendor/b
 | `sail artisan logo:convert` | Re-convert logos after changing `MARQUEE_LOGO_WIDTH`/`MARQUEE_LOGO_HEIGHT` |
 | `sail artisan weather:alerts` | Check the National Weather Service for every weather alert source now (every five minutes on the scheduler) |
 | `sail artisan calendars:sync` | Read every calendar source now and schedule its upcoming events (every five minutes on the scheduler) |
+| `sail artisan sites:check` | Check every website that website monitor slides list (every five minutes on the scheduler) |
 | `sail artisan news:collect` | Queue a refresh of every news source (`--sync` to fetch in-process, `--source=nws_…` for one, `--force` to include failing feeds) |
 
 Try the API with a device's token:
@@ -127,6 +128,7 @@ What's done and what's next: [ROADMAP.md](ROADMAP.md).
 | [docs/templates/weather.today.md](docs/templates/weather.today.md) | Today's weather: current conditions, high/low, sunrise/sunset, wind, humidity |
 | [docs/templates/weather.forecast.md](docs/templates/weather.forecast.md) | 5- or 7-day forecast |
 | [docs/templates/news.headlines.md](docs/templates/news.headlines.md) | Headlines from one or more sources, with logos and per-headline timing |
+| [docs/templates/monitor.site.md](docs/templates/monitor.site.md) | Up or down and response time for up to eight websites |
 | [docs/templates/message.scroll.md](docs/templates/message.scroll.md) | Your own text scrolling across, with an optional title |
 | [docs/templates/alert.md](docs/templates/alert.md) | What an interruption shows: a title and message in a strong color |
 | [docs/templates/weather-conditions.md](docs/templates/weather-conditions.md) | Shared weather condition codes and icon fallbacks |

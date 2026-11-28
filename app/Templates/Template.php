@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Templates;
 
+use App\Models\Slide;
 use App\Models\User;
 use App\SlideData\SlideDataProvider;
 
@@ -81,6 +82,12 @@ abstract class Template
     {
         return [];
     }
+
+    /**
+     * Runs after a slide with this template is created or updated, for templates that
+     * need to start fetching something for it.
+     */
+    public function afterSave(Slide $slide): void {}
 
     /**
      * Settings as the web UI sees them. Templates that store database IDs swap them

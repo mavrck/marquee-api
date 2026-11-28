@@ -5,6 +5,7 @@ import AppButton from '@/Components/Atoms/AppButton.vue';
 import ButtonLink from '@/Components/Atoms/ButtonLink.vue';
 import FormFieldset from '@/Components/Molecules/FormFieldset.vue';
 import MessageScrollSettings from '@/Components/Organisms/SlideSettings/MessageScrollSettings.vue';
+import MonitorSiteSettings from '@/Components/Organisms/SlideSettings/MonitorSiteSettings.vue';
 import NewsHeadlinesSettings from '@/Components/Organisms/SlideSettings/NewsHeadlinesSettings.vue';
 import WeatherForecastSettings from '@/Components/Organisms/SlideSettings/WeatherForecastSettings.vue';
 import WeatherTodaySettings from '@/Components/Organisms/SlideSettings/WeatherTodaySettings.vue';
@@ -17,6 +18,7 @@ const SETTINGS_FORMS: Record<string, Component> = {
     'weather.forecast': WeatherForecastSettings,
     'news.headlines': NewsHeadlinesSettings,
     'message.scroll': MessageScrollSettings,
+    'monitor.site': MonitorSiteSettings,
 };
 
 /**
