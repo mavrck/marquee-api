@@ -1,5 +1,5 @@
 <script lang="ts">
-import logoUrl from '../../../images/brand/marquee-icon-light.svg';
+import logoUrl from '../../../images/brand/marquee-icon-simple-light.svg';
 import { Link } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
 import AppButton from '@/Components/Atoms/AppButton.vue';
