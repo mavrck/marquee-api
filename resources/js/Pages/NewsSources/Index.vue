@@ -48,7 +48,7 @@ export default defineComponent({
 <template>
     <Head title="News Sources" />
 
-    <PageHeader title="News Sources" description="RSS and Atom feeds that news slides show headlines from.">
+    <PageHeader title="News Sources" description="A news source is an RSS, Atom or JSON feed, with a name, logo and accent color. Marquee checks each one every ten minutes, and news slides show the latest headlines from the sources you pick.">
         <template #actions>
             <ButtonLink href="/news-sources/create">Add News Source</ButtonLink>
         </template>

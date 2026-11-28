@@ -57,7 +57,7 @@ export default defineComponent({
 <template>
     <Head title="Playlists" />
 
-    <PageHeader title="Playlists" description="The order slides are shown in, and for how long. Each screen runs one playlist.">
+    <PageHeader title="Playlists" description="A playlist is the loop of slides a screen plays, in order, with how long each stays up. Each screen runs one playlist (or another at set times, from its schedule), and one playlist can run on many screens.">
         <template #actions>
             <AppButton @click="creating = true">New playlist</AppButton>
         </template>

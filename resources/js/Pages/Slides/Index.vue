@@ -44,7 +44,7 @@ export default defineComponent({
 <template>
     <Head title="Slides" />
 
-    <PageHeader title="Slides" description="Templates filled in with your settings, ready to add to playlists.">
+    <PageHeader title="Slides" description="A slide is a template (weather, news, a scrolling message, city clocks, a website monitor) filled in with your settings. Set it up once, then add it to as many playlists as you like.">
         <template #actions>
             <ButtonLink href="/slides/create">Add slide</ButtonLink>
         </template>

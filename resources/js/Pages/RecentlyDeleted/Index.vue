@@ -77,7 +77,7 @@ export default defineComponent({
 
     <PageHeader
         title="Recently deleted"
-        :description="`Screens, playlists, slides and sources you deleted. Restore them within ${restorableDays} days; after that they're deleted for good.`"
+        :description="`Screens, playlists, slides, news sources, weather alerts and calendars you delete stay here for ${restorableDays} days. Restore one to put it back as it was (a restored slide goes back into its playlists); after that it's deleted for good.`"
     />
 
     <p v-if="groups.length === 0" class="recently-deleted-page__empty">Nothing deleted in the last {{ restorableDays }} days.</p>

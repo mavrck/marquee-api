@@ -51,6 +51,8 @@ export default defineComponent({
 }
 
 .page-header__description {
+    /* A comfortable line length for a sentence or two. */
+    max-inline-size: 70ch;
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
 }

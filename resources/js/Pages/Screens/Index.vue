@@ -42,7 +42,7 @@ export default defineComponent({
 <template>
     <Head title="Screens" />
 
-    <PageHeader title="Screens" description="What each display shows, and the devices showing it.">
+    <PageHeader title="Screens" description="A screen is what one or more LED displays show: its size, time zone, brightness and playlist. Each physical display is a device on a screen with its own API token, so displays on the same screen always show the same thing.">
         <template #actions>
             <ButtonLink href="/screens/create">Add screen</ButtonLink>
         </template>

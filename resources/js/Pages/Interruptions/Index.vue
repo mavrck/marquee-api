@@ -131,7 +131,7 @@ export default defineComponent({
 
     <PageHeader
         title="Interruptions"
-        description="Shown straight away on screens that allow them, then again every so often until they stop. Devices check about every 30 seconds."
+        description="Interruptions cut into a screen's playlist: messages you send, severe weather alerts and upcoming calendar events. Each shows straight away, then repeats every few minutes until it stops, on screens that allow interruptions. Devices check about every 30 seconds."
     >
         <template #actions>
             <ButtonLink href="/interruptions/create">Send a message</ButtonLink>
