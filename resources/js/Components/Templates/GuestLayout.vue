@@ -1,9 +1,13 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
+import wordmarkUrl from '../../../images/brand/marquee-light.svg';
 
 /** Layout for the sign-in and password reset screens. */
 export default defineComponent({
     name: 'GuestLayout',
+    data() {
+        return { wordmarkUrl };
+    },
     computed: {
         appName(): string {
             return this.$page.props.name;
@@ -15,10 +19,7 @@ export default defineComponent({
 <template>
     <div class="guest-layout">
         <main class="guest-layout__panel">
-            <p class="guest-layout__brand">
-                <span class="guest-layout__mark" aria-hidden="true"></span>
-                {{ appName }}
-            </p>
+            <img :src="wordmarkUrl" class="guest-layout__wordmark" :alt="appName" />
             <slot />
         </main>
     </div>
@@ -45,17 +46,9 @@ export default defineComponent({
     box-shadow: var(--shadow-md);
 }
 
-.guest-layout__brand {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-xs);
-    font-weight: var(--font-weight-semibold);
-}
-
-.guest-layout__mark {
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: var(--border-radius-sm);
-    background-color: var(--color-accent);
+.guest-layout__wordmark {
+    inline-size: min(100%, 15rem);
+    block-size: auto;
+    align-self: center;
 }
 </style>

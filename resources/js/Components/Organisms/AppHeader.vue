@@ -1,4 +1,5 @@
 <script lang="ts">
+import logoUrl from '../../../images/brand/marquee-icon-light.svg';
 import { Link } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
 import AppButton from '@/Components/Atoms/AppButton.vue';
@@ -19,6 +20,7 @@ export default defineComponent({
     components: { AppButton, Link },
     data() {
         return {
+            logoUrl,
             menuOpen: false,
             navItems: [
                 { label: 'Screens', href: '/screens', match: ['/screens'] },
@@ -57,7 +59,7 @@ export default defineComponent({
     <header class="app-header">
         <div class="app-header__inner">
             <Link href="/screens" class="app-header__brand">
-                <span class="app-header__mark" aria-hidden="true"></span>
+                <img :src="logoUrl" class="app-header__logo" alt="" width="32" height="32" />
                 {{ appName }}
             </Link>
 
@@ -139,11 +141,9 @@ export default defineComponent({
     text-decoration: none;
 }
 
-.app-header__mark {
-    inline-size: 0.75rem;
-    block-size: 0.75rem;
-    border-radius: var(--border-radius-sm);
-    background-color: var(--color-accent);
+.app-header__logo {
+    inline-size: 2rem;
+    block-size: 2rem;
 }
 
 .app-header__menu-button {

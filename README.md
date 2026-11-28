@@ -113,6 +113,7 @@ app/Console/Commands/          app:* commands
 resources/js/Pages/            Inertia pages
 resources/js/Components/       Atoms / Molecules / Organisms / Templates
 resources/css/                 design tokens and base styles only
+resources/images/brand/        logo SVGs: icon (header), wordmark (sign-in), light/dark/transparent; public/favicon.svg and .ico
 ```
 
 ## Roadmap
