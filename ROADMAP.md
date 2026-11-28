@@ -47,6 +47,8 @@ Decisions still to make are in [docs/open-questions.md](docs/open-questions.md).
   can be restored from "Recently deleted" for 30 days, then `model:prune` deletes them
   for good. While deleted, a screen's devices can't sign in and a slide is hidden from
   its playlists.
+- `message.scroll` template: your own text scrolling across, with an optional title, its
+  colors and speed.
 - Realistic examples for every response in the API reference (a weather today, forecast
   and news slide, a playlist, errors), checked against the spec's schemas by a test.
 - API documentation: spec-first OpenAPI 3.1 (`openapi/openapi.yaml`), checked against
@@ -103,4 +105,6 @@ previewer in the web UI, and C structs and parsers in the firmware. Today these 
 
 - Branding and theming pass (logo, color palette) over the CSS design tokens, including a
   dark mode for the web UI and the `/docs` page (both are light-only for now).
-- More templates: day planner, website monitor, scrolling message.
+- More templates: a day planner (clock, date, next meeting and the rest of today's events
+  from the calendar sources; to-dos need a source) and a website monitor (up or down and
+  response time for listed URLs).

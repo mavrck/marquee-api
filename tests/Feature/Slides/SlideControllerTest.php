@@ -53,7 +53,7 @@ final class SlideControllerTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Slides/ChooseTemplate')
-                ->has('templates', 3)
+                ->has('templates', 4)
                 ->where('templates.0.key', 'weather.today')
                 ->missing('templates.0.sizes')
                 ->has('templates.0.description'));

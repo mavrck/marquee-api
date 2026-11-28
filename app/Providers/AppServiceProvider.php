@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Models\Device;
 use App\Support\Http\DnsHostResolver;
 use App\Support\Http\HostResolver;
+use App\Templates\MessageScrollTemplate;
 use App\Templates\NewsHeadlinesTemplate;
 use App\Templates\TemplateRegistry;
 use App\Templates\WeatherForecastTemplate;
@@ -32,6 +33,7 @@ final class AppServiceProvider extends ServiceProvider
             new WeatherTodayTemplate,
             new WeatherForecastTemplate,
             new NewsHeadlinesTemplate,
+            new MessageScrollTemplate,
         ]));
     }
 

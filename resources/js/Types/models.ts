@@ -148,7 +148,16 @@ export interface NewsHeadlinesSettings {
     timer_bar: boolean;
 }
 
-export type SlideSettings = WeatherTodaySettings | WeatherForecastSettings | NewsHeadlinesSettings;
+export interface MessageScrollSettings {
+    /** Blank for no title. */
+    title: string;
+    text: string;
+    text_color: string;
+    title_color: string;
+    speed_px_s: number;
+}
+
+export type SlideSettings = WeatherTodaySettings | WeatherForecastSettings | NewsHeadlinesSettings | MessageScrollSettings;
 
 /** The data a slide form submits. `template` is only sent when creating. */
 export interface SlideFormData {

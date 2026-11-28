@@ -153,6 +153,7 @@ information (for people, and later the previewer), not a rule.
 | `weather.today` | [weather.today.md](templates/weather.today.md) |
 | `weather.forecast` | [weather.forecast.md](templates/weather.forecast.md) |
 | `news.headlines` | [news.headlines.md](templates/news.headlines.md) |
+| `message.scroll` | [message.scroll.md](templates/message.scroll.md) |
 
 ### NewsSource
 

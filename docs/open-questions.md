@@ -45,6 +45,7 @@ Each has a recommendation to start from. Strike through or move into the docs on
 
 ## Later templates
 
-From the prototypes: `planner.day` (calendar, clock, next meeting, to-dos),
-`monitor.site` (status, CPU/memory, DB, users), and `hello.message` (scrolling text).
-Each needs a real data source behind it before its contract is worth writing.
+From the prototypes: `planner.day` (calendar, clock, next meeting, to-dos) and
+`monitor.site` (status, CPU/memory, DB, users). The scrolling text one is built as
+[`message.scroll`](templates/message.scroll.md). The planner can use the calendar
+sources; to-dos and the monitor's system stats need a data source first.

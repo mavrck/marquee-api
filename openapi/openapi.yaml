@@ -326,6 +326,23 @@ paths:
                               precip_chance: 0
                       links:
                         self: /api/v1/screen/views/itm_13vazt
+                messageScroll:
+                  summary: message.scroll
+                  value:
+                    data:
+                      type: views
+                      id: itm_m4ss8g
+                      attributes:
+                        template: message.scroll
+                        template_version: 1
+                        status: ok
+                        generated_at: 1795810500
+                        data_as_of: 1795806000
+                        content:
+                          title: WELCOME
+                          text: 'Visitors please sign in at the front desk. Wi-Fi: Guest / password on the card.'
+                      links:
+                        self: /api/v1/screen/views/itm_m4ss8g
                 newsHeadlines:
                   summary: news.headlines
                   value:
@@ -594,7 +611,7 @@ components:
       description: Templates the firmware can draw, as `key@version`, comma-separated. Without it, every template is sent.
       schema:
         type: string
-        examples: ['weather.today@1, weather.forecast@1, news.headlines@1']
+        examples: ['weather.today@1, weather.forecast@1, news.headlines@1, message.scroll@1, alert@1']
     IfNoneMatch:
       name: If-None-Match
       in: header
@@ -699,7 +716,7 @@ components:
     # ---- Shared -------------------------------------------------------------------
     TemplateKey:
       type: string
-      enum: [weather.today, weather.forecast, news.headlines]
+      enum: [weather.today, weather.forecast, news.headlines, message.scroll]
     DisplayText:
       description: Printable ASCII only (the firmware's fonts have nothing else).
       type: string
@@ -1030,6 +1047,7 @@ components:
                     - $ref: '#/components/schemas/WeatherTodayContent'
                     - $ref: '#/components/schemas/WeatherForecastContent'
                     - $ref: '#/components/schemas/NewsHeadlinesContent'
+                    - $ref: '#/components/schemas/MessageScrollContent'
             links:
               $ref: '#/components/schemas/SelfLinks'
 
@@ -1166,6 +1184,26 @@ components:
                 type: integer
                 minimum: 0
                 maximum: 100
+
+    MessageScrollContent:
+      title: message.scroll
+      type: object
+      additionalProperties: false
+      required: [title, text]
+      properties:
+        title:
+          description: Shown above the scrolling text; null for none.
+          oneOf:
+            - allOf:
+                - $ref: '#/components/schemas/DisplayText'
+                - maxLength: 24
+            - type: 'null'
+        text:
+          description: Scrolls right to left for the whole item duration, repeating.
+          allOf:
+            - $ref: '#/components/schemas/DisplayText'
+            - minLength: 1
+            - maxLength: 500
 
     NewsHeadlinesContent:
       title: news.headlines
