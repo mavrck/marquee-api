@@ -1,17 +1,21 @@
 <script lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
+import CardGrid from '@/Components/Molecules/CardGrid.vue';
+import ResourceCard from '@/Components/Molecules/ResourceCard.vue';
 import type { ScreenSummary } from '@/Types/models';
 
-/** The user's screens as cards: one column on phones, more as the screen widens. */
+/** The user's screens as cards. */
 export default defineComponent({
     name: 'ScreenList',
-    components: { Link },
+    components: { CardGrid, ResourceCard },
     props: {
         screens: {
             type: Array as PropType<ScreenSummary[]>,
             required: true,
         },
+    },
+    emits: {
+        delete: (screen: ScreenSummary) => Boolean(screen),
     },
     methods: {
         devices(count: number): string {
@@ -22,15 +26,12 @@ export default defineComponent({
 </script>
 
 <template>
-    <p v-if="screens.length === 0" class="screen-list__empty">
-        No screens yet. Add one for each display, or each group of displays that should show the same thing.
-    </p>
-    <ul v-else class="screen-list" role="list">
+    <CardGrid
+        :empty="screens.length === 0"
+        empty-text="No screens yet. Add one for each display, or each group of displays that should show the same thing."
+    >
         <li v-for="screen in screens" :key="screen.id">
-            <article class="screen-list__card" :aria-labelledby="`${screen.id}-name`">
-                <h2 :id="`${screen.id}-name`" class="screen-list__name">
-                    <Link :href="`/screens/${screen.id}/edit`" class="screen-list__link">{{ screen.name }}</Link>
-                </h2>
+            <ResourceCard :id="screen.id" :title="screen.name" :href="`/screens/${screen.id}/edit`" @delete="$emit('delete', screen)">
                 <dl class="screen-list__details">
                     <div class="screen-list__detail">
                         <dt>Size</dt>
@@ -45,54 +46,15 @@ export default defineComponent({
                         <dd :class="{ 'screen-list__muted': screen.device_count === 0 }">{{ devices(screen.device_count) }}</dd>
                     </div>
                 </dl>
-            </article>
+            </ResourceCard>
         </li>
-    </ul>
+    </CardGrid>
 </template>
 
 <style scoped>
-.screen-list {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-md);
-}
-
-.screen-list__empty {
-    padding: var(--spacing-lg);
-    border: var(--border-width) dashed var(--color-border-strong);
-    border-radius: var(--border-radius-lg);
-    color: var(--color-text-muted);
-    text-align: center;
-    overflow-wrap: anywhere;
-}
-
-.screen-list__card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
-    padding: var(--spacing-md);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--border-radius-lg);
-    background-color: var(--color-surface);
-}
-
-.screen-list__name {
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-semibold);
-}
-
-.screen-list__link {
-    text-decoration: none;
-
-    &:hover {
-        text-decoration: underline;
-    }
-}
-
 .screen-list__details {
     display: grid;
     gap: var(--spacing-2xs);
-    font-size: var(--font-size-sm);
 }
 
 .screen-list__detail {
@@ -100,12 +62,9 @@ export default defineComponent({
     justify-content: space-between;
     gap: var(--spacing-sm);
 
-    & dt {
-        color: var(--color-text-muted);
-    }
-
     & dd {
         margin: 0;
+        color: var(--color-text);
         text-align: end;
     }
 }
@@ -114,19 +73,7 @@ export default defineComponent({
     font-family: var(--font-family-mono);
 }
 
-.screen-list__muted {
+.screen-list__detail .screen-list__muted {
     color: var(--color-text-muted);
-}
-
-@media (min-width: 48rem) {
-    .screen-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (min-width: 80rem) {
-    .screen-list {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
 }
 </style>

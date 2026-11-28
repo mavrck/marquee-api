@@ -50,8 +50,7 @@ export default defineComponent({
         </template>
     </PageHeader>
 
-    <p v-if="slides.length === 0" class="slides-page__empty">No slides yet. Add one to start building a playlist.</p>
-    <SlideList v-else :slides="slides" @delete="deleting = $event" />
+    <SlideList :slides="slides" @delete="deleting = $event" />
 
     <ConfirmDialog
         :open="deleting !== null"
@@ -66,13 +65,3 @@ export default defineComponent({
         <p>You can restore it from Recently deleted for 30 days.</p>
     </ConfirmDialog>
 </template>
-
-<style scoped>
-.slides-page__empty {
-    padding: var(--spacing-lg);
-    border: var(--border-width) dashed var(--color-border-strong);
-    border-radius: var(--border-radius-lg);
-    color: var(--color-text-muted);
-    text-align: center;
-}
-</style>

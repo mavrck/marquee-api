@@ -54,10 +54,7 @@ export default defineComponent({
         </template>
     </PageHeader>
 
-    <p v-if="sources.length === 0" class="news-sources-page__empty">
-        No News Sources yet. Add a feed by its URL, or paste a site's homepage and Marquee will find its feed.
-    </p>
-    <NewsSourceList v-else :sources="sources" @delete="deleting = $event" />
+    <NewsSourceList :sources="sources" @delete="deleting = $event" />
 
     <ConfirmDialog
         :open="deleting !== null"
@@ -72,14 +69,6 @@ export default defineComponent({
 </template>
 
 <style scoped>
-.news-sources-page__empty {
-    padding: var(--spacing-lg);
-    border: var(--border-width) dashed var(--color-border-strong);
-    border-radius: var(--border-radius-lg);
-    color: var(--color-text-muted);
-    text-align: center;
-}
-
 .news-sources-page__error {
     margin-block-start: var(--spacing-xs);
     color: var(--color-error);

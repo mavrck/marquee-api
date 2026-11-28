@@ -63,8 +63,7 @@ export default defineComponent({
         </template>
     </PageHeader>
 
-    <p v-if="playlists.length === 0" class="playlists-page__empty">No playlists yet. Create one, then add slides to it.</p>
-    <PlaylistList v-else :playlists="playlists" @delete="deleting = $event" />
+    <PlaylistList :playlists="playlists" @delete="deleting = $event" />
 
     <AppDialog :open="creating" title="New playlist" @close="closeCreate">
         <FormKit type="form" :actions="false" :incomplete-message="false" @submit="create">
@@ -101,14 +100,6 @@ export default defineComponent({
 </template>
 
 <style scoped>
-.playlists-page__empty {
-    padding: var(--spacing-lg);
-    border: var(--border-width) dashed var(--color-border-strong);
-    border-radius: var(--border-radius-lg);
-    color: var(--color-text-muted);
-    text-align: center;
-}
-
 .playlists-page__dialog-actions {
     display: flex;
     flex-wrap: wrap-reverse;
