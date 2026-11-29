@@ -70,6 +70,10 @@ Returned as the `content` attribute of the view resource (see [View data](../api
 }
 ```
 
+`today` is the screen's current date in its time zone, found by date in the weather
+data (cached data fetched before midnight starts with yesterday). If the data doesn't
+include today at all, the view is a `503` and the device skips the item.
+
 Every field is always present. Numbers the provider didn't give are `null`, so the
 device should be ready for `null` in any of them (draw `--`, or leave the line out).
 

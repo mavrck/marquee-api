@@ -66,7 +66,7 @@ Returned as the `content` attribute of the view resource (see [View data](../api
 |---|---|---|
 | `location.name` | string ≤ 12 | Printable ASCII, as the slide names it |
 | `units.temp` | string | `F` or `C` |
-| `days` | array, 1–7 | In date order: the slide's 5 or 7 days (fewer only if the provider returned fewer). The device sizes columns to the array length. |
+| `days` | array, 1–7 | In date order, starting from the screen's current date (or the day after): the slide's 5 or 7 days, fewer only if the weather data doesn't reach that far. If it doesn't include today, the view is a `503`. The device sizes columns to the array length. |
 | `days[].date` | string | `YYYY-MM-DD`, display time zone |
 | `days[].label` | string ≤ 5 | Upper case, printable ASCII, as shown: the slide's `today_label` for today, otherwise the weekday (`SAT`) |
 | `days[].is_today` | bool | |

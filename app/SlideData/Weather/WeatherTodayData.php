@@ -9,7 +9,9 @@ use App\Models\PlaylistItem;
 use App\Models\Screen;
 use App\SlideData\SlideContent;
 use App\SlideData\SlideDataProvider;
+use App\SlideData\SlideDataUnavailable;
 use App\Support\DisplayFormat;
+use Carbon\CarbonImmutable;
 
 /**
  * Content for weather.today. See docs/templates/weather.today.md.
@@ -27,6 +29,8 @@ final class WeatherTodayData implements SlideDataProvider
         $result = $this->weather->forecast((float) $settings['location']['latitude'], (float) $settings['location']['longitude'], $units, $screen->timezone);
         $current = $result->data['current'];
         $daily = $result->data['daily'];
+        $today = CarbonImmutable::now($screen->timezone)->toDateString();
+        $i = $result->dayIndex($today) ?? throw new SlideDataUnavailable('The weather data doesn\'t include today.');
         $isDay = (int) $current['is_day'] === 1;
         $condition = WeatherConditions::for((int) $current['weather_code'], $isDay);
 
@@ -48,14 +52,14 @@ final class WeatherTodayData implements SlideDataProvider
                     ],
                 ],
                 'today' => [
-                    'date' => $daily['time'][0],
-                    'high' => DisplayFormat::round($daily['temperature_2m_max'][0]),
-                    'low' => DisplayFormat::round($daily['temperature_2m_min'][0]),
-                    'precip_chance' => DisplayFormat::round($daily['precipitation_probability_max'][0] ?? null),
-                    'precip_total' => isset($daily['precipitation_sum'][0]) ? round((float) $daily['precipitation_sum'][0], 1) : null,
-                    'uv_index' => DisplayFormat::round($daily['uv_index_max'][0] ?? null),
-                    'sunrise' => DisplayFormat::clock($daily['sunrise'][0], $screen->clock_24h),
-                    'sunset' => DisplayFormat::clock($daily['sunset'][0], $screen->clock_24h),
+                    'date' => $daily['time'][$i],
+                    'high' => DisplayFormat::round($daily['temperature_2m_max'][$i]),
+                    'low' => DisplayFormat::round($daily['temperature_2m_min'][$i]),
+                    'precip_chance' => DisplayFormat::round($daily['precipitation_probability_max'][$i] ?? null),
+                    'precip_total' => isset($daily['precipitation_sum'][$i]) ? round((float) $daily['precipitation_sum'][$i], 1) : null,
+                    'uv_index' => DisplayFormat::round($daily['uv_index_max'][$i] ?? null),
+                    'sunrise' => DisplayFormat::clock($daily['sunrise'][$i], $screen->clock_24h),
+                    'sunset' => DisplayFormat::clock($daily['sunset'][$i], $screen->clock_24h),
                 ],
             ],
             dataAsOf: $result->fetchedAt,

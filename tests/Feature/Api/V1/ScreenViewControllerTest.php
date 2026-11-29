@@ -129,6 +129,41 @@ final class ScreenViewControllerTest extends TestCase
             ->assertJsonPath('data.attributes.content.days.0.is_today', false);
     }
 
+    public function test_after_midnight_weather_fetched_the_day_before_starts_from_the_new_today(): void
+    {
+        $this->travelTo('2026-11-27 23:55:00 America/New_York');
+        $this->fakeWeather();
+        $today = $this->item('weather.today', ['location' => self::CINCINNATI], 30);
+        $week = $this->item('weather.forecast', ['location' => self::CINCINNATI, 'days' => 5], 20);
+        $this->fetchView($today)->assertOk()->assertJsonPath('data.attributes.content.today.date', '2026-11-27');
+
+        // 00:03 in Cincinnati: the cached response (fetched at 23:55) still starts with the 27th.
+        $this->travelTo('2026-11-28 00:03:00 America/New_York');
+
+        $this->fetchView($today)
+            ->assertOk()
+            ->assertJsonPath('data.attributes.content.today.date', '2026-11-28')
+            ->assertJsonPath('data.attributes.content.today.high', 49);
+        $this->fetchView($week)
+            ->assertOk()
+            ->assertJsonCount(5, 'data.attributes.content.days')
+            ->assertJsonPath('data.attributes.content.days.0.date', '2026-11-28')
+            ->assertJsonPath('data.attributes.content.days.0.is_today', true)
+            ->assertJsonPath('data.attributes.content.days.0.label', 'TODAY');
+        Http::assertSentCount(1);
+    }
+
+    public function test_weather_data_that_does_not_include_today_is_a_503(): void
+    {
+        $this->fakeWeather();   // the fixture covers 2026-11-27 to 2026-12-04
+        $this->travelTo('2026-12-10 12:00:00');
+        $today = $this->item('weather.today', ['location' => self::CINCINNATI], 30);
+        $week = $this->item('weather.forecast', ['location' => self::CINCINNATI], 20);
+
+        $this->fetchView($today)->assertStatus(503);
+        $this->fetchView($week)->assertStatus(503);
+    }
+
     public function test_weather_is_cached_and_shared_between_templates(): void
     {
         $this->fakeWeather();
