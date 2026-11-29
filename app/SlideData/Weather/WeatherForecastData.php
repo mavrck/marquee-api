@@ -33,8 +33,9 @@ final class WeatherForecastData implements SlideDataProvider
         for ($i = $first; $i < $first + (int) $settings['days'] && isset($daily['time'][$i]); $i++) {
             $isToday = $i === 0;
             $condition = WeatherConditions::for((int) $daily['weather_code'][$i]);
-            $label = $isToday && ($settings['today_label'] ?? null)
-                ? strtoupper((string) $settings['today_label'])
+            $todayLabel = DisplayFormat::ascii((string) ($settings['today_label'] ?? ''), 5);
+            $label = $isToday && $todayLabel !== ''
+                ? strtoupper($todayLabel)
                 : strtoupper(CarbonImmutable::parse($daily['time'][$i])->format('D'));
 
             $days[] = [
@@ -50,7 +51,7 @@ final class WeatherForecastData implements SlideDataProvider
 
         return new SlideContent(
             content: [
-                'location' => ['name' => $settings['location']['name']],
+                'location' => ['name' => DisplayFormat::ascii((string) $settings['location']['name'], 12)],
                 'units' => ['temp' => $units->labels()['temp']],
                 'days' => $days,
             ],

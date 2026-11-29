@@ -32,7 +32,7 @@ final class WeatherTodayData implements SlideDataProvider
 
         return new SlideContent(
             content: [
-                'location' => ['name' => $settings['location']['name']],
+                'location' => ['name' => DisplayFormat::ascii((string) $settings['location']['name'], 12)],
                 'units' => $units->labels(),
                 'current' => [
                     'temp' => DisplayFormat::round($current['temperature_2m']),

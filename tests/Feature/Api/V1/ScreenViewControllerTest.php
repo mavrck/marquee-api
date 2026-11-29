@@ -104,6 +104,20 @@ final class ScreenViewControllerTest extends TestCase
             ->assertJsonPath('data.attributes.content.days.2.precip_chance', 100);
     }
 
+    public function test_weather_place_names_and_labels_reach_the_device_as_printable_ascii(): void
+    {
+        $this->fakeWeather();
+        $zurich = ['name' => 'Zürich', 'latitude' => 47.3769, 'longitude' => 8.5417];
+        $today = $this->item('weather.today', ['location' => $zurich], 30);
+        $week = $this->item('weather.forecast', ['location' => $zurich, 'today_label' => 'Hoy é'], 20);
+
+        $this->fetchView($today)->assertOk()->assertJsonPath('data.attributes.content.location.name', 'Zurich');
+        $this->fetchView($week)
+            ->assertOk()
+            ->assertJsonPath('data.attributes.content.location.name', 'Zurich')
+            ->assertJsonPath('data.attributes.content.days.0.label', 'HOY E');
+    }
+
     public function test_a_forecast_can_start_tomorrow(): void
     {
         $this->fakeWeather();
