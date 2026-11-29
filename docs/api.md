@@ -49,9 +49,11 @@ forever:
 - The playlist is fetched again at the start of every cycle, so changes on the server
   (including the screen's schedule) take effect within one rotation. The server applies
   the schedule: the playlist and brightness in the response are the ones for that moment.
-- **Interruptions:** about every 30 seconds, also `GET /api/v1/screen/interruptions`
-  with `If-None-Match`. When one appears, cut in right away (see
-  [Interruptions](#interruptions)).
+- **Interruptions:** also poll `GET /api/v1/screen/interruptions` with `If-None-Match`,
+  at an interval set in the firmware's configuration (30 seconds in its example). When
+  one appears, cut in right away (see [Interruptions](#interruptions)). Each poll wakes
+  the server if it's asleep, so a longer interval costs less, at the price of
+  interruptions starting a little later.
 - **Data fetch fails:** reuse the last good data for that item if it's younger than
   `max_stale_s` (from the playlist). Otherwise skip the item.
 - **Unknown template or version:** skip the item.
@@ -288,8 +290,9 @@ How content is produced (`app/SlideData`):
 ### Interruptions
 
 Content that skips the playlist queue: a message sent from the web UI, a severe weather
-alert (`source: weather`), or an event about to start (`source: calendar`). Poll about every 30 seconds with
-`If-None-Match`; the answer is `304 Not Modified` until one starts, changes or ends.
+alert (`source: weather`), or an event about to start (`source: calendar`). Poll at the
+firmware's configured interval (30 seconds in its example) with `If-None-Match`; the
+answer is `304 Not Modified` until one starts, changes or ends.
 
 ```json
 {

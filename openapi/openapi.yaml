@@ -533,7 +533,8 @@ paths:
       summary: Interruptions showing now
       description: |
         Content that skips the playlist queue, such as a message or a severe weather
-        alert. Poll this about every 30 seconds with `If-None-Match`; it answers
+        alert. Poll this with `If-None-Match` at the firmware's configured interval
+        (30 seconds in its example); it answers
         `304 Not Modified` until an interruption starts, changes or ends.
 
         When one appears, show it straight away for `duration_s` seconds, then go back to
