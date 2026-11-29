@@ -76,8 +76,9 @@ forever:
 - Errors are JSON:API error objects (see [Errors](#errors)).
 - UTF-8.
 - **Text is printable ASCII** (0x20–0x7E). The firmware fonts are ASCII-only, so the
-  server converts curly quotes, dashes, accented letters and HTML entities. Each template
-  lists maximum lengths.
+  server converts curly quotes, dashes, accented letters and HTML entities, and drops
+  anything else (emoji). Each template lists maximum lengths; text longer than its limit
+  is cut to fit and ends in `...`.
 - **No degree sign in text.** The device draws degree marks itself next to temperatures.
 - **Timestamps** are integer Unix seconds (UTC) in fields ending `_at`.
 - **Times that don't tick** (sunrise, a meeting's start) also come pre-formatted as
@@ -95,7 +96,7 @@ forever:
 |---|---|
 | `Authorization: Bearer <token>` | Each device has its own token: a Sanctum token owned by the `Device` model. The token identifies the device and therefore its screen, so URLs don't include an id. Create one with `screen:create --device=…` or `device:create`, and replace one with `device:rotate-token`. |
 | `Accept: application/vnd.api+json` | Recommended. API errors come back as JSON:API either way. |
-| `X-Matrix-Templates: weather.today@1, weather.forecast@1, news.headlines@1` | Templates this firmware can draw. The server leaves out other items. |
+| `X-Matrix-Templates: weather.today@1, weather.forecast@1, news.headlines@1, message.scroll@1, monitor.site@1, clock.cities@1, alert@1` | Templates this firmware can draw. The server leaves out other playlist items, and sends no interruptions without `alert@1`. **Always send it:** without it, every template is assumed to be supported. |
 | `If-None-Match: "<etag>"` | The server answers `304 Not Modified` when nothing changed, which saves parsing |
 
 The API accepts bearer tokens only. A signed-in web session can't call it.
@@ -350,15 +351,18 @@ Logos are delivered as raw bitmaps so the firmware can draw them directly with
 An asset is referenced in JSON like this:
 
 ```json
-{ "id": "logo-ars-40", "url": "/api/v1/assets/logo-ars-40?h=9c1e04", "format": "rgb565le", "width": 40, "height": 40, "hash": "9c1e04" }
+{ "id": "76a3b24eed7218c1", "url": "/api/v1/assets/76a3b24eed7218c1", "format": "rgb565le", "width": 40, "height": 40, "hash": "76a3b24eed7218c1" }
 ```
+
+The ID is the hash of the bitmap's bytes (16 hex characters), so a logo that changes gets
+a new ID and URL.
 
 - `rgb565le`: width × height × 2 bytes, row by row, little-endian 16-bit RGB565 (the
   ESP32's native order). Transparency is turned black. A 40 × 40 logo is 3,200 bytes. The size is a server setting (`MARQUEE_LOGO_WIDTH`,
   `MARQUEE_LOGO_HEIGHT`, default 40 × 40); each logo reference states its `width` and
   `height`.
-- The URL includes the hash and is served with `Cache-Control: immutable`. The device
-  caches assets by hash (in PSRAM, maybe later in flash) and downloads only new hashes.
+- The URL is the hash, and is served with `Cache-Control: immutable`. The device caches
+  assets by hash (in PSRAM, maybe later in flash) and downloads only new hashes.
 - Logos are found automatically (the feed's image, then the website's icons:
   apple-touch-icon, `<link rel="icon">`, `/favicon.ico`), or set by the user (an upload or
   an image URL), which automatic lookups never replace. Automatic logos are looked for

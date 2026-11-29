@@ -36,13 +36,13 @@ prototype.
 | `accent_day` | `"#FFAA28"` | |
 | `accent_night` | `"#AA96FF"` | |
 | `details` | `["feels_like", "humidity", "precip_chance"]` | Which values rotate on the detail line. Always in this order: `feels_like`, `humidity`, `precip_chance`, `uv_index`, `wind_gust`. |
-| `detail_cycle_s` | `4` | Time per detail |
+| `detail_cycle_s` | `4` | Seconds per detail, 1–60 |
 | `show_clock` | `true` | The device draws the clock from its own time |
 | `animate_icon` | `true` | |
 
 ## Data
 
-Returned as the `content` attribute of the view resource (see [View data](../api.md#view-data-planned)).
+Returned as the `content` attribute of the view resource (see [View data](../api.md#view-data)).
 
 ```json
 {
@@ -70,23 +70,26 @@ Returned as the `content` attribute of the view resource (see [View data](../api
 }
 ```
 
+Every field is always present. Numbers the provider didn't give are `null`, so the
+device should be ready for `null` in any of them (draw `--`, or leave the line out).
+
 | Field | Type | Notes |
 |---|---|---|
-| `location.name` | string ≤ 12 | |
+| `location.name` | string ≤ 12 | Printable ASCII, as the slide names it (`Zürich` arrives as `Zurich`) |
 | `units.temp` / `speed` / `precip` | string | `F`/`C`, `mph`/`km/h`, `in`/`mm` |
-| `current.temp`, `feels_like` | int | Rounded |
+| `current.temp`, `feels_like` | int, or null | Rounded |
 | `current.condition` | string | See [weather-conditions.md](weather-conditions.md) |
 | `current.label` | string ≤ 16 | Already chosen for day or night ("Sunny" vs "Clear") |
 | `current.is_day` | bool | |
-| `current.humidity` | int 0–100 | Percent |
-| `current.wind.speed`, `gust` | int | `gust` optional |
-| `current.wind.dir` | string ≤ 2 | 8-point compass: `N`, `NE`, `E`… |
+| `current.humidity` | int 0–100, or null | Percent |
+| `current.wind.speed`, `gust` | int, or null | Rounded |
+| `current.wind.dir` | string | 8-point compass: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW` |
 | `today.date` | string | `YYYY-MM-DD` in the display's time zone |
-| `today.high`, `low` | int | |
-| `today.precip_chance` | int 0–100 | Highest hourly chance today |
-| `today.precip_total` | number | Expected total, 1 decimal place. Optional. |
-| `today.uv_index` | int | Daily maximum. Optional. |
-| `today.sunrise`, `sunset` | string ≤ 7 | Pre-formatted in the display's clock format |
+| `today.high`, `low` | int, or null | Rounded |
+| `today.precip_chance` | int 0–100, or null | Highest hourly chance today |
+| `today.precip_total` | number, or null | Expected total, 1 decimal place |
+| `today.uv_index` | int, or null | Daily maximum |
+| `today.sunrise`, `sunset` | string ≤ 7 | Pre-formatted for the screen's clock: `7:31AM`, or `7:31` on a 24-hour screen |
 
 ## Possible additions
 

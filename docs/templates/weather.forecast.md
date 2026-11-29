@@ -6,7 +6,8 @@ no firmware prototype yet.
 
 ## Layout (256 × 64)
 
-The firmware lays out however many days arrive (3–7). Columns run across panel seams,
+The firmware lays out however many days arrive: the slide's 5 or 7, or fewer if the
+weather provider returned fewer (1–7). Columns run across panel seams,
 which is fine because the four panels form one continuous surface.
 
 **7 days**: 36 px columns (7 × 36 = 252, 2 px margin each side)
@@ -47,7 +48,7 @@ Today's column is highlighted (brighter label, or a subtle background) when
 
 ## Data
 
-Returned as the `content` attribute of the view resource (see [View data](../api.md#view-data-planned)).
+Returned as the `content` attribute of the view resource (see [View data](../api.md#view-data)).
 
 ```json
 {
@@ -55,21 +56,23 @@ Returned as the `content` attribute of the view resource (see [View data](../api
   "units": { "temp": "F" },
   "days": [
     { "date": "2026-11-27", "label": "TODAY", "is_today": true,  "condition": "rain",          "high": 48, "low": 35, "precip_chance": 80 },
-    { "date": "2026-11-28", "label": "FRI",   "is_today": false, "condition": "clear",         "high": 52, "low": 38, "precip_chance": 5 },
-    { "date": "2026-11-29", "label": "SAT",   "is_today": false, "condition": "partly_cloudy", "high": 45, "low": 30, "precip_chance": 20 }
+    { "date": "2026-11-28", "label": "SAT",   "is_today": false, "condition": "clear",         "high": 52, "low": 38, "precip_chance": 5 },
+    { "date": "2026-11-29", "label": "SUN",   "is_today": false, "condition": "partly_cloudy", "high": 45, "low": 30, "precip_chance": 20 }
   ]
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| `days` | array, 3–7 | In date order. The device sizes columns to the array length. |
+| `location.name` | string ≤ 12 | Printable ASCII, as the slide names it |
+| `units.temp` | string | `F` or `C` |
+| `days` | array, 1–7 | In date order: the slide's 5 or 7 days (fewer only if the provider returned fewer). The device sizes columns to the array length. |
 | `days[].date` | string | `YYYY-MM-DD`, display time zone |
-| `days[].label` | string ≤ 5 | Upper case, as shown |
+| `days[].label` | string ≤ 5 | Upper case, printable ASCII, as shown: the slide's `today_label` for today, otherwise the weekday (`SAT`) |
 | `days[].is_today` | bool | |
 | `days[].condition` | string | See [weather-conditions.md](weather-conditions.md). Daytime condition; icons always use the day variant. |
-| `days[].high`, `low` | int | Rounded |
-| `days[].precip_chance` | int 0–100 | |
+| `days[].high`, `low` | int, or null | Rounded; null if the provider gave none |
+| `days[].precip_chance` | int 0–100 | 0 if the provider gave none |
 
 Icons are drawn small and static here. Animation is optional and probably too busy across
 seven columns.

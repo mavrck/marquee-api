@@ -1191,9 +1191,13 @@ components:
               type: [integer, 'null']
             sunrise:
               type: string
-              examples: ['7:34AM', '07:34']
+              maxLength: 7
+              description: Formatted for the screen's clock (`g:iA` or `G:i`).
+              examples: ['7:34AM', '7:34']
             sunset:
               type: string
+              maxLength: 7
+              description: Formatted for the screen's clock (`g:iA` or `G:i`).
               examples: ['5:16PM', '17:16']
 
     WeatherForecastContent:
@@ -1215,6 +1219,7 @@ components:
           type: array
           minItems: 1
           maxItems: 7
+          description: The slide's number of days (5 or 7), from today or tomorrow. Fewer only if the weather provider returns fewer.
           items:
             type: object
             additionalProperties: false
@@ -1357,7 +1362,9 @@ components:
             required: [id, source, title, published_at, position, display_s]
             properties:
               id:
+                description: Stable per story; the first 10 characters of a SHA-1 of its guid (or link, or title).
                 type: string
+                pattern: '^[0-9a-f]{10}$'
               source:
                 $ref: '#/components/schemas/NewsSourceId'
               title:
