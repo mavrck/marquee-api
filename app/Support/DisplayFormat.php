@@ -30,7 +30,8 @@ final class DisplayFormat
 
     /**
      * Printable ASCII only (0x20–0x7E): accents and curly quotes become their plain
-     * equivalents, anything else is dropped, whitespace is collapsed.
+     * equivalents, anything else is dropped, whitespace is collapsed. With a limit, text
+     * longer than it is cut to fit, ending in "..."; text that fits is left alone.
      */
     public static function ascii(string $text, int $limit = 0): string
     {
@@ -38,6 +39,11 @@ final class DisplayFormat
         $text = (string) preg_replace('/[^\x20-\x7E]+/', ' ', $text);
         $text = trim((string) preg_replace('/\s+/', ' ', $text));
 
-        return $limit > 0 ? Str::limit($text, $limit - 3, '...') : $text;
+        if ($limit <= 0 || strlen($text) <= $limit) {
+            return $text;
+        }
+
+        // Printable ASCII is one byte per character, so byte functions are exact here.
+        return rtrim(substr($text, 0, max(0, $limit - 3))).'...';
     }
 }
