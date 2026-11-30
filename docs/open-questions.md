@@ -21,7 +21,8 @@ Each has a recommendation to start from. Strike through or move into the docs on
    and end time) that change its playlist and/or brightness; the server applies them at
    each playlist fetch. See [data-model.md](data-model.md#schedule).
 7. ~~**Interruptions.**~~ Decided: devices poll `GET /api/v1/screen/interruptions` with an
-   ETag about every 30 s; an interruption shows straight away, then repeats until it
+   ETag at an interval set in the firmware's configuration (30 s in its example); an
+   interruption shows straight away, then repeats until it
    expires, and follows the scheduled brightness. See [api.md](api.md#interruptions).
 8. **Transitions between items.** A cut, or a slide or wipe? Should the transition
    be a playlist setting?

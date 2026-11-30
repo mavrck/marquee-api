@@ -9,6 +9,7 @@ use App\Models\PlaylistItem;
 use App\Models\Screen;
 use App\SlideData\SlideContent;
 use App\SlideData\SlideDataProvider;
+use App\SlideData\SlideDataUnavailable;
 use App\Support\DisplayFormat;
 use Carbon\CarbonImmutable;
 
@@ -27,14 +28,17 @@ final class WeatherForecastData implements SlideDataProvider
         $units = WeatherUnits::from($settings['units']);
         $result = $this->weather->forecast((float) $settings['location']['latitude'], (float) $settings['location']['longitude'], $units, $screen->timezone);
         $daily = $result->data['daily'];
-        $first = $settings['include_today'] ? 0 : 1;
+        $today = CarbonImmutable::now($screen->timezone)->toDateString();
+        $todayIndex = $result->dayIndex($today) ?? throw new SlideDataUnavailable('The weather data doesn\'t include today.');
+        $first = $todayIndex + ($settings['include_today'] ? 0 : 1);
         $days = [];
 
         for ($i = $first; $i < $first + (int) $settings['days'] && isset($daily['time'][$i]); $i++) {
-            $isToday = $i === 0;
+            $isToday = $i === $todayIndex;
             $condition = WeatherConditions::for((int) $daily['weather_code'][$i]);
-            $label = $isToday && ($settings['today_label'] ?? null)
-                ? strtoupper((string) $settings['today_label'])
+            $todayLabel = DisplayFormat::ascii((string) ($settings['today_label'] ?? ''), 5);
+            $label = $isToday && $todayLabel !== ''
+                ? strtoupper($todayLabel)
                 : strtoupper(CarbonImmutable::parse($daily['time'][$i])->format('D'));
 
             $days[] = [
@@ -50,7 +54,7 @@ final class WeatherForecastData implements SlideDataProvider
 
         return new SlideContent(
             content: [
-                'location' => ['name' => $settings['location']['name']],
+                'location' => ['name' => DisplayFormat::ascii((string) $settings['location']['name'], 12)],
                 'units' => ['temp' => $units->labels()['temp']],
                 'days' => $days,
             ],

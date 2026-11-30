@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Current conditions and an 8-day daily forecast from Open-Meteo (free, no key).
+ * Current conditions and a 9-day daily forecast from Open-Meteo (free, no key).
  * One request serves both weather templates. Responses are cached per location, units
  * and time zone; the last good response is kept so an outage serves stale data
  * instead of nothing.
@@ -50,7 +50,7 @@ final class OpenMeteoClient
                     'daily' => self::DAILY,
                     ...$units->openMeteoParameters(),
                     'timezone' => $timezone,
-                    'forecast_days' => 8,
+                    'forecast_days' => 9,  // today plus 7 more, and a spare day for cached data after midnight
                 ]);
 
             if (! $response->successful() || ! is_array($response->json('current')) || ! is_array($response->json('daily'))) {

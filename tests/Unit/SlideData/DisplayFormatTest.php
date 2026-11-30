@@ -19,6 +19,15 @@ final class DisplayFormatTest extends TestCase
         $this->assertSame('abcdefg...', DisplayFormat::ascii('abcdefghijklmnop', 10));
     }
 
+    public function test_text_that_fits_its_limit_is_not_cut(): void
+    {
+        $this->assertSame('CINCINNATI', DisplayFormat::ascii('CINCINNATI', 12));
+        $this->assertSame('abcdefghij', DisplayFormat::ascii('abcdefghij', 10), 'Exactly the limit fits.');
+        $this->assertSame('abcdefg...', DisplayFormat::ascii('abcdefghijk', 10), 'One over is cut to the limit.');
+        $this->assertSame('Zurich', DisplayFormat::ascii('Zürich', 12));
+        $this->assertSame('ab...', DisplayFormat::ascii('ab cdef', 5), 'No space before the dots.');
+    }
+
     public function test_clock_times(): void
     {
         $this->assertSame('5:19PM', DisplayFormat::clock('2026-11-27T17:19', false));

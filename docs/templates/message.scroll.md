@@ -47,7 +47,7 @@ Returned as the `content` attribute of the view resource (see [View data](../api
 
 | Field | Type | Notes |
 |---|---|---|
-| `title` | string ≤ 24, or null | Printable ASCII |
+| `title` | string ≤ 24, or null | Printable ASCII; null when the slide has no title (or nothing printable is left of it) |
 | `text` | string, 1–500 | Printable ASCII. Accented letters arrive without accents (`Café` → `Cafe`), `€` as `EUR`; other symbols are dropped. |
 
 `data_as_of` is when the slide was last edited. The status is always `ok`: there's no

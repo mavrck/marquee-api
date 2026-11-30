@@ -20,4 +20,16 @@ final readonly class OpenMeteoForecast
         public CarbonImmutable $fetchedAt,
         public bool $stale,
     ) {}
+
+    /**
+     * Where a date (YYYY-MM-DD in the screen's time zone) is in the daily forecast, or null
+     * if the data doesn't include it. Day 0 isn't always today: cached data fetched before
+     * midnight starts with yesterday.
+     */
+    public function dayIndex(string $date): ?int
+    {
+        $index = array_search($date, $this->data['daily']['time'] ?? [], true);
+
+        return is_int($index) ? $index : null;
+    }
 }
